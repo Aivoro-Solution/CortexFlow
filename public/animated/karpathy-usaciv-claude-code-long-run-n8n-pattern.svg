@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Animated schematic of a hex grid being pressed">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- hex grid -->
+  <g fill="none" stroke="#111111" stroke-width="3">
+    <polygon points="400,150 460,185 460,255 400,290 340,255 340,185"/>
+    <polygon points="460,185 520,220 520,290 460,325 400,290 400,220"/>
+    <polygon points="340,185 400,220 400,290 340,325 280,290 280,220"/>
+    <polygon points="400,290 460,325 460,395 400,430 340,395 340,325" transform="translate(0,-70)"/>
+  </g>
+  <polygon points="400,150 460,185 460,255 400,290 340,255 340,185" fill="#FF4D00" fill-opacity="0.85">
+    <animate attributeName="fill-opacity" values="0.25;0.9;0.25" dur="8s" repeatCount="indefinite"/>
+  </polygon>
+  <!-- press beam -->
+  <g>
+    <rect x="300" y="60" width="200" height="26" fill="#111111"/>
+    <rect x="385" y="86" width="30" height="40" fill="#111111"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 18;0 0" dur="10s" repeatCount="indefinite"/>
+  </g>
+  <!-- clock -->
+  <g transform="translate(640,120)">
+    <circle r="42" fill="none" stroke="#111111" stroke-width="4"/>
+    <line x1="0" y1="0" x2="0" y2="-30" stroke="#FF4D00" stroke-width="5" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/>
+    </line>
+    <circle r="5" fill="#111111"/>
+  </g>
+  <!-- code stack -->
+  <g fill="#111111">
+    <rect x="110" y="330" width="120" height="14"/>
+    <rect x="110" y="310" width="95" height="14"/>
+    <rect x="110" y="290" width="110" height="14"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="170" cy="150" r="10" fill="#FF4D00">
+    <animate attributeName="cy" values="150;170;150" dur="7s" repeatCount="indefinite"/>
+  </circle>
+</svg>

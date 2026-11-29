@@ -25,6 +25,10 @@ This was filed as [GitHub issue #44398](https://github.com/n8n-io/n8n/issues/443
 
 Anthropic announced the retirement on September 30, 2026, with `claude-sonnet-5-5` as the recommended replacement. The issue notes two complications with simply changing the default in n8n itself, which matter for your fix below: on node versions before 1.5, the Enable Thinking setting sends thinking configurations that Sonnet 5.5 rejects with a 400 error, and Sonnet 5.5 thinks by default when no thinking field is sent, so the node's `max_tokens` default of 4096 is worth revisiting. As of this writing the issue is open and no fixed n8n release has changed the v1.3 default — so do not wait for an update to save you. The fix is a two-minute edit in each affected node.
 
+![A retirement press: the press lifts the retiring Sonnet 4.5 cartridge out of the Anthropic node bay while a lit orange Sonnet 5.5 cartridge slides in on the rail toward the empty slot, the small thinking lever in front of the bay is the trap to notice, and the workflow canvas on the right keeps running. The calendar dial reads NOV 30 and the error gauge reads 404.](/figures/fix-n8n-anthropic-sonnet-4-5-model-retires-nov-30-retirement-press.svg)
+
+The figure is the whole fix in one machine. The press lifts the Sonnet 4.5 cartridge out of the node bay before its November 30 retirement; the orange Sonnet 5.5 cartridge on the rail is the replacement sliding in. The small lever in front of the bay is the part to notice — left in its old Enable Thinking position on a pre-1.5 node, it turns the clean swap into a 400 error. After November 30, the old cartridge earns only a 404.
+
 ## The fix: move every Sonnet 4.5 node to Sonnet 5.5
 
 ### Step 1 - Find every exposed node

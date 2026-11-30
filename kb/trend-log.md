@@ -1,3 +1,52 @@
+## 2026-11-30 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 03:20–03:23 UTC; page "Updated Nov 30, 8:50 AM", showing 1–25 of 546): sports dominate; **no AI/tech/automation entry in top 25** (only tech-adjacent: "aviation" 100K+).
+- **Explore, US, past 7 days** (multi-seed "AI agent, n8n, AI automation, MCP server"): read via live browser. **No CAPTCHA; no sign-in. Rising lists differed between two renders and panels intermittently failed ("Oops! Something went wrong"); renders labeled, never merged.** Interest-over-time averages: AI agent 18, n8n 3, AI automation 5, MCP server 3.
+
+### Rising / breakout queries found
+- **Render 1:** "AI agent" — "ai agent orchestration" +130%, "google ai pro" +60% (rest noise). "n8n" — **"perplexity" +600%**, "n8n sign in" +250%, "cursor" +100%, "n8n alternatives" +90%, "elevenlabs" +60%, "claude api" +30%. "AI automation" — "ai automation agency" +450%, "how to start ai automation agency" +50%. "MCP server" — "atlassian mcp server status" Breakout, "sequential thinking mcp server" Breakout, "tradingview mcp server" +250%, "context7 mcp server" +200%, "mcp inspector server" +120%.
+- **Render 2 (reload):** "AI agent" — "what is the purpose of an orchestrator agent" +4,000%, "linger ai agent" +300%. "n8n" — "metricool" Breakout, "openbot" +120%, "relevance ai" +110%, "perplexity" +80%, "elevenlabs" +70%, "zapier" +40%. "AI automation" panel failed. "MCP server" — "atlassian mcp server status" Breakout, "antigravity" +90%.
+
+### PICKED — PUBLISHED 2026-11-30 (morning run)
+- **"perplexity" (+600% #2 rising related query for "n8n" in render 1, +80% in render 2, Google Trends Explore US past 7 days)** → article `perplexity-time-machine-n8n-agent-backtest.md` — "Perplexity Time Machine Freezes the Web at a Date — Backtest Your n8n Agent Without Hindsight". Verified via Perplexity official Time Machine launch post (read directly) + official Time Machine docs, updated Nov 26, 2026 (read directly) + Computing.net report (read directly): **Time Machine launched Nov 25, 2026** in Search API + Context API; `snapshot_as_of` RFC 3339 cutoff, up to 365 days back, compared against copy save time not page date; Context returns stored copy, live site never contacted, missing copy = `no_content`; Agent API `web_search`/`fetch_url` filters accept it; pricing unchanged (Search $5/1,000, Context $1/1,000 URLs); **limits kept central** — Tiers 1–5 get 50 Time Machine requests per API (429 over limit), cannot combine with recency/date filters, fewer-than-max results normal, SDK floors perplexityai 0.50.0 / TS 0.45.0; vendor experiment GLM-5.3 Flash 0.94 live → 0.77 cutoff → 0.80 after training vs market 0.79, leakage flags 0.25% vs Exa 1.10% (Perplexity's own tests, flagged as such). Builder angle: 5-part n8n backtest lane (pinned cutoffs → same-cutoff Search+Context → frozen evidence only → score after run → full log; 429 as budget signal, Wait-node gate before acting). Honest limits kept — pattern-verified from official docs, not live-tested with an API key. No license-verified in-article stock images — 2 image-search queries returned only commercial/blog sources, skipped per standing rule; AI hero + animated SVG + Anatomy figure (cutoff-press.svg, Fig 1, 74 solids, audit passed, line-ends 0/370, readout "NOV 25, 2026 · 365-DAY WINDOW · 1 CUTOFF FIELD (SNAPSHOT_AS_OF) · 2 APIS · 50 REQUESTS/API LIMIT · 0 LIVE FETCHES") shipped. Live: https://cortexflow.tech/blog/perplexity-time-machine-n8n-agent-backtest/ (HTTP 200) — Telegram 'Published Blog' sent.
+
+### Skipped (notable)
+- "tradingview mcp server" +250% — verified this run: official Pine Script tools Nov 16, 2026 + daily limits from Nov 17; older event than Perplexity's Nov 25 launch, narrower trading angle; runner-up.
+- "context7 mcp server" +200% — verified this run: latest @upstash/context7-mcp 4.9.1 Nov 27, 2026 is a patch (snapshot-version header); thinner dated event than the pick; runner-up.
+- "what is the purpose of an orchestrator agent" +4,000% (render 2 only) — informational query, no dated event; single-render signal.
+- "ai automation agency" +450% / "how to start ai automation agency" +50% — generic business-intent queries, no dated event.
+- "atlassian mcp server status" / "sequential thinking mcp server" / "metricool" / "openbot" / "linger ai agent" — published Nov 28 / Nov 27 / Nov 26 / Nov 29 / Nov 25; same stories, no new angle.
+- "ai agent orchestration" +130% / "relevance ai" +110% / "mcp inspector server" +120% / "google ai pro" +60% / "elevenlabs" +60-70% / "cursor" / "claude api" / "zapier" — weak or generic signals, no dated event verified this run.
+- "n8n sign in" / "n8n alternatives" / "n8n 3.0" / "what is n8n used for" / "n8n 是 什么" / "google sheets" — already covered or definitional/navigational.
+- "best pizza recipe" / "best coffee maker" / "best hiking boots" / "best budget phone" / "best running shoes" / "best office chair" / "best seo tool" / "how to bake a cake" / "best pizza near me" / "udemy" / "airtable" / "n8n desktop app" — noise, off-niche, or no dated event.
+
+## 2026-11-29 — EVENING run (~16:50 IST / 11:21 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 11:21–11:22 UTC; page "Updated Nov 29, 4:51 PM", showing 1–25 of 200): only AI/tech entry in top 25 — **#24 "andrej karpathy" — 20K+ searches, 800%, started 16 hours ago, Active.**
+- **Explore, US, past 7 days** (multi-seed "AI agent, n8n, AI automation, MCP server"): data read via live browser 11:21–11:22 UTC. **No CAPTCHA / unusual-traffic check; no sign-in; no panel failed; single render.** Interest-over-time averages (index 0–100): AI agent 18, n8n 3, AI automation 5, MCP server 3.
+
+### Rising / breakout queries found
+- **"AI agent"** (7): "best pizza recipe" Breakout, "best coffee maker" Breakout, "best running shoes" +350%, "best seo tool" +150%, "ai agent orchestration" +120%, "antigravity" +70%, "lm studio" +60%.
+- **"n8n"** (9): "openbot" Breakout, "best running shoes" Breakout, "google sheets" +190%, "elevenlabs" +100%, "n8n community edition" +90%, "n8n 是 什么" +80%, "n8n alternatives" +80%, "n8n valuation" +60%, "n8n tutorial" +40%.
+- **"AI automation"** (9): "best coffee maker" Breakout, "best hiking boots" Breakout, "what is the purpose of an orchestrator agent" Breakout, "best pizza recipe" +950%, "best office chair" +750%, "best travel backpack" +600%, "best budget phone" +500%, "best laptops" +400%, "best running shoes" +400%.
+- **"MCP server"** (7): "how to make sushi" Breakout, "best pizza recipe" Breakout, "godot mcp server" +400%, "tailscale" +400%, "tradingview mcp server" +400%, "sequential thinking mcp server" +250%, "atlassian mcp server" +60%.
+
+### PICKED — PUBLISHED 2026-11-29 (evening run)
+- **"andrej karpathy" (Trending Now US #24, 20K+ searches, +800%, past 24h, Active)** → article `karpathy-usaciv-claude-code-long-run-n8n-pattern.md` — "Karpathy Let Claude Code Run for 7 Hours and Got a 45,000-Line Map — Steal the Long-Run Pattern for n8n". Verified via Mathrubhumi English report (read directly, published Nov 29, 2026) + mlllm.io explainer (read directly, updated Nov 29, 2026) + FourWeekMBA report sourcing Karpathy's own X post of Nov 26, 2026 (read directly) + official usaciv page (opened directly, loads): **Karpathy shared usaciv Nov 26, 2026**; Claude Code desktop app, Opus 5.5 medium + ultracode, regular subscription; ~7 hours, ~45,000 lines (Karpathy's own figures, not independently audited); 31 public sources (Census, BEA, BLS, EIA, NOAA, USGS, DoD, NPS, FAA, FEMA, CDC) reconciled onto one 25 km hex grid; 19 lenses, 524 metro areas, Explorer for 3,100+ counties; gold yield = GDP, San Jose Campus, Detroit Motor City; MIT-licensed source zip; **catches kept central** — run used ~half his weekly Claude quota, Claude skipped a few states and territories, no session log/token count/accuracy metric published, demonstration not benchmark. Builder angle: 5-part long-run pattern for n8n (coverage list outside the agent → one shared record shape → quota cap → draft-then-approve → log skips). Honest limits kept — pattern-verified from reporting, not a reproduced run. No license-verified in-article stock images — 2 image-search queries returned only commercial/blog sources, skipped per standing rule; AI hero + animated SVG + Anatomy figure (longrun-press.svg, Fig 1, 80 solids, audit passed, line-ends 0/268, readout "NOV 26, 2026 · 31 SOURCES · 25 KM HEX · 7 HOURS · 45K LINES · 19 LENSES · 0 WITHOUT COVERAGE CHECK") shipped. Live: https://cortexflow.tech/blog/karpathy-usaciv-claude-code-long-run-n8n-pattern/ — Telegram 'Published Blog' sent.
+
+### Skipped (notable)
+- "openbot" (n8n Breakout) — published this morning; same story, never twice in a day.
+- "tailscale" +400% (MCP server) — verified this run: Grok Bot Tailscale plugin Nov 4, 2026 + Tailscale OAuth apps GA Nov 9; persistent signal but older event than Karpathy's Nov 26 build + Trending Now entry; runner-up, watch item.
+- "tradingview mcp server" +400% — verified this run: official TradingView MCP Pine Script tools Nov 16, 2026 + daily limits from Nov 17; older event, narrower trading angle; runner-up.
+- "godot mcp server" +400% — verified this run: fragmented community servers, no official Godot MCP server, latest dated releases early November; weaker authority than the pick.
+- "what is the purpose of an orchestrator agent" (AI automation Breakout) — informational query, no dated event; weaker than a Trending Now entry with a dated build.
+- "sequential thinking mcp server" +250% / "atlassian mcp server" +60% — published Nov 27 / Nov 28; same stories, no new angle.
+- "ai agent orchestration" +120% / "antigravity" +70% / "lm studio" +60% / "elevenlabs" +100% / "google sheets" +190% — generic or weak signals, no dated event verified this run.
+- "n8n community edition" / "n8n alternatives" / "n8n valuation" / "n8n tutorial" / "n8n 是 什么" — already covered or definitional/navigational.
+- "best pizza recipe" / "best coffee maker" / "best running shoes" / "best seo tool" / "best hiking boots" / "best office chair" / "best travel backpack" / "best budget phone" / "best laptops" / "how to make sushi" — noise, off-niche.
+
 ## 2026-11-29 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

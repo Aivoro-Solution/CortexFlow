@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- document cards -->
+  <g stroke="#111" stroke-width="4" fill="#fff">
+    <rect x="90" y="120" width="150" height="200">
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -10; 0 0" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="120" y="95" width="150" height="200" fill="#FFFDF5">
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 10; 0 0" dur="9s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <g stroke="#111" stroke-width="3">
+    <line x1="140" y1="140" x2="250" y2="140"/>
+    <line x1="140" y1="175" x2="250" y2="175"/>
+    <line x1="140" y1="210" x2="220" y2="210"/>
+  </g>
+  <!-- vector dots -->
+  <g fill="#111">
+    <circle cx="430" cy="140" r="7"><animate attributeName="r" values="7;10;7" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="500" cy="180" r="7"><animate attributeName="r" values="7;10;7" dur="7s" repeatCount="indefinite"/></circle>
+    <circle cx="460" cy="240" r="7"><animate attributeName="r" values="7;10;7" dur="8s" repeatCount="indefinite"/></circle>
+    <circle cx="550" cy="260" r="7"><animate attributeName="r" values="7;10;7" dur="6.5s" repeatCount="indefinite"/></circle>
+    <circle cx="620" cy="170" r="7"><animate attributeName="r" values="7;10;7" dur="7.5s" repeatCount="indefinite"/></circle>
+    <circle cx="660" cy="280" r="7"><animate attributeName="r" values="7;10;7" dur="9s" repeatCount="indefinite"/></circle>
+  </g>
+  <g stroke="#111" stroke-width="2" stroke-opacity="0.5">
+    <line x1="430" y1="140" x2="500" y2="180"/>
+    <line x1="500" y1="180" x2="460" y2="240"/>
+    <line x1="500" y1="180" x2="550" y2="260"/>
+    <line x1="550" y1="260" x2="620" y2="170"/>
+    <line x1="620" y1="170" x2="660" y2="280"/>
+    <line x1="550" y1="260" x2="660" y2="280"/>
+  </g>
+  <!-- search ring -->
+  <g>
+    <circle cx="500" cy="205" r="85" fill="none" stroke="#FF4D00" stroke-width="6">
+      <animate attributeName="r" values="85;95;85" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.6;1" dur="10s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="565" y1="270" x2="640" y2="345" stroke="#FF4D00" stroke-width="10" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 15 -10; 0 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- flow arrow -->
+  <path d="M285 200 H400" stroke="#111" stroke-width="4" fill="none" stroke-dasharray="10 8">
+    <animate attributeName="stroke-dashoffset" values="36;0" dur="6s" repeatCount="indefinite"/>
+  </path>
+  <path d="M385 188 L402 200 L385 212" stroke="#111" stroke-width="4" fill="none"/>
+  <rect x="40" y="40" width="720" height="370" fill="none" stroke="#111" stroke-width="3"/>
+</svg>

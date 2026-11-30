@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- left table -->
+  <g stroke="#111" stroke-width="4" fill="#fff">
+    <rect x="110" y="130" width="220" height="180"/>
+  </g>
+  <g stroke="#111" stroke-width="3">
+    <line x1="110" y1="175" x2="330" y2="175"/>
+    <line x1="110" y1="220" x2="330" y2="220"/>
+    <line x1="110" y1="265" x2="330" y2="265"/>
+    <line x1="183" y1="130" x2="183" y2="310"/>
+    <line x1="257" y1="130" x2="257" y2="310"/>
+  </g>
+  <rect x="110" y="130" width="220" height="45" fill="#111"/>
+  <!-- right table -->
+  <g stroke="#111" stroke-width="4" fill="#fff">
+    <rect x="470" y="130" width="220" height="180"/>
+  </g>
+  <g stroke="#111" stroke-width="3">
+    <line x1="470" y1="175" x2="690" y2="175"/>
+    <line x1="470" y1="220" x2="690" y2="220"/>
+    <line x1="470" y1="265" x2="690" y2="265"/>
+    <line x1="543" y1="130" x2="543" y2="310"/>
+    <line x1="617" y1="130" x2="617" y2="310"/>
+  </g>
+  <rect x="470" y="130" width="220" height="45" fill="#111"/>
+  <!-- highlighted row on the right table -->
+  <rect x="470" y="220" width="220" height="45" fill="#FF4D00">
+    <animate attributeName="opacity" values="0.25;0.85;0.25" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <!-- selector frame sliding between the tables -->
+  <g>
+    <rect x="100" y="120" width="240" height="200" fill="none" stroke="#FF4D00" stroke-width="6"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 360 0; 360 0; 0 0" keyTimes="0;0.4;0.6;1" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <!-- dashed connector -->
+  <path d="M345 220 H455" stroke="#111" stroke-width="4" fill="none" stroke-dasharray="10 8">
+    <animate attributeName="stroke-dashoffset" values="36;0" dur="6s" repeatCount="indefinite"/>
+  </path>
+  <path d="M440 208 L457 220 L440 232" stroke="#111" stroke-width="4" fill="none"/>
+  <!-- marker dots -->
+  <g fill="#111">
+    <circle cx="220" cy="360" r="7"><animate attributeName="r" values="7;10;7" dur="7s" repeatCount="indefinite"/></circle>
+    <circle cx="580" cy="360" r="7"><animate attributeName="r" values="7;10;7" dur="9s" repeatCount="indefinite"/></circle>
+  </g>
+  <rect x="40" y="40" width="720" height="370" fill="none" stroke="#111" stroke-width="3"/>
+</svg>

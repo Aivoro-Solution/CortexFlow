@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract browser window inspected by a magnifying lens with a slow performance trace">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.5" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="800" height="450" fill="#FFFDF5"/>
+  <rect x="0" y="0" width="800" height="450" fill="url(#grid)"/>
+  <!-- browser frame -->
+  <g fill="none" stroke="#111111" stroke-width="4">
+    <rect x="140" y="90" width="420" height="270" fill="#FFFDF5"/>
+    <line x1="140" y1="140" x2="560" y2="140"/>
+    <circle cx="168" cy="115" r="7" fill="#111111"/>
+    <circle cx="196" cy="115" r="7"/>
+    <circle cx="224" cy="115" r="7"/>
+    <rect x="260" y="104" width="260" height="22"/>
+  </g>
+  <!-- page lines -->
+  <g stroke="#111111" stroke-width="3" opacity="0.55">
+    <line x1="170" y1="185" x2="470" y2="185"/>
+    <line x1="170" y1="215" x2="520" y2="215"/>
+    <line x1="170" y1="245" x2="440" y2="245"/>
+    <line x1="170" y1="275" x2="500" y2="275"/>
+  </g>
+  <!-- trace bars rising slowly -->
+  <g fill="#111111">
+    <rect x="180" y="330" width="26" height="0">
+      <animate attributeName="height" values="0;34;34;0" keyTimes="0;0.35;0.8;1" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="330;296;296;330" keyTimes="0;0.35;0.8;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="226" y="330" width="26" height="0">
+      <animate attributeName="height" values="0;58;58;0" keyTimes="0;0.45;0.8;1" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="330;272;272;330" keyTimes="0;0.45;0.8;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="272" y="330" width="26" height="0" fill="#FF4D00">
+      <animate attributeName="height" values="0;84;84;0" keyTimes="0;0.55;0.8;1" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="330;246;246;330" keyTimes="0;0.55;0.8;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="318" y="330" width="26" height="0">
+      <animate attributeName="height" values="0;46;46;0" keyTimes="0;0.65;0.8;1" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="330;284;284;330" keyTimes="0;0.65;0.8;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <line x1="165" y1="330" x2="545" y2="330" stroke="#111111" stroke-width="3"/>
+  <!-- magnifier drifting slowly across the frame -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; -70 26; 0 0" dur="18s" repeatCount="indefinite"/>
+    <circle cx="560" cy="250" r="74" fill="#FFFDF5" fill-opacity="0.35" stroke="#111111" stroke-width="5"/>
+    <circle cx="560" cy="250" r="74" fill="none" stroke="#FF4D00" stroke-width="2" stroke-dasharray="10 14">
+      <animateTransform attributeName="transform" type="rotate" from="0 560 250" to="360 560 250" dur="40s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="612" y1="304" x2="676" y2="368" stroke="#111111" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="560" cy="250" r="6" fill="#FF4D00"/>
+  </g>
+  <!-- gauge needle sweep -->
+  <g fill="none" stroke="#111111" stroke-width="3">
+    <path d="M96 392 A44 44 0 0 1 184 392"/>
+    <line x1="140" y1="392" x2="140" y2="360" stroke="#FF4D00" stroke-width="4">
+      <animateTransform attributeName="transform" type="rotate" values="-52 140 392; 52 140 392; -52 140 392" dur="14s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="140" cy="392" r="5" fill="#111111"/>
+  </g>
+</svg>

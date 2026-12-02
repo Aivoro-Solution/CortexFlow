@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.5" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- package box -->
+  <g>
+    <rect x="250" y="150" width="300" height="180" fill="none" stroke="#111111" stroke-width="6"/>
+    <rect x="262" y="162" width="300" height="180" fill="none" stroke="#111111" stroke-width="2" opacity="0.25"/>
+    <line x1="250" y1="200" x2="550" y2="200" stroke="#111111" stroke-width="4"/>
+    <line x1="400" y1="150" x2="400" y2="330" stroke="#111111" stroke-width="3" opacity="0.6"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <!-- inside blocks -->
+  <rect x="285" y="230" width="70" height="55" fill="#111111"/>
+  <rect x="375" y="230" width="70" height="55" fill="none" stroke="#111111" stroke-width="5"/>
+  <!-- missing piece slot -->
+  <rect x="465" y="230" width="55" height="55" fill="none" stroke="#FF4D00" stroke-width="5" stroke-dasharray="10 7">
+    <animate attributeName="stroke-dashoffset" values="0;34" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <!-- dangling cable to outside piece -->
+  <path d="M520 257 C 590 257, 600 180, 650 180" fill="none" stroke="#111111" stroke-width="4" stroke-dasharray="8 6">
+    <animate attributeName="stroke-dashoffset" values="0;-28" dur="7s" repeatCount="indefinite"/>
+  </path>
+  <!-- outside piece slowly rotating -->
+  <g>
+    <rect x="628" y="158" width="44" height="44" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 650 180" to="360 650 180" dur="36s" repeatCount="indefinite"/>
+  </g>
+  <!-- gate bar -->
+  <line x1="590" y1="120" x2="590" y2="330" stroke="#111111" stroke-width="3" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.15;0.5" dur="9s" repeatCount="indefinite"/>
+  </line>
+  <circle cx="400" cy="105" r="10" fill="#FF4D00" stroke="#111111" stroke-width="3">
+    <animate attributeName="cy" values="105;118;105" dur="8s" repeatCount="indefinite"/>
+  </circle>
+</svg>

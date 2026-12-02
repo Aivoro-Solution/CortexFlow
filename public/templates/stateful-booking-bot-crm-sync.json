@@ -1,0 +1,1862 @@
+{
+  "name": "Stateful Booking Bot — Slot Lock, Conflict Recovery & CRM Dedup",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📅 STATEFUL BOOKING BOT — SLOT LOCK, CONFLICT RECOVERY & CRM DEDUP\n**What it does:** A customer messages your Telegram bot → the chat state is saved to Google Sheets BEFORE any slot is locked → a slot-lock check catches double bookings (cancelled slots never block) → if the slot is taken, the bot offers the next 3 open alternatives and the customer's next message resumes mid-booking instead of restarting → confirmed bookings sync to a CRM tab matched by email, so repeat customers never create duplicate contacts → you get an admin digest of every outcome.\n\n**You'll need:**\n- Telegram bot token (@BotFather → /newbot) + your admin chat ID (@userinfobot)\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credentials\n\n**Status flow:** `RECEIVED` → `STATE_SAVED` → `CONFIRMED` (+ `CRM_SYNCED`) / `CONFLICT_PROMPTED` / `AWAITING_DETAILS` / `CANCELLED`\n**Sheets tabs:** `Sessions` (chat state) · `Bookings` (slot ledger) · `CRM` (deduped contacts)",
+        "height": 220,
+        "width": 5600,
+        "color": 5
+      },
+      "id": "070c53c4-a8fc-4f4d-94e4-56a659cae1ba",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Telegram trigger + CONFIG + intake log\nTelegram message → CONFIG — Booking (business name, spreadsheet, slot length, capacity) → intake logged to the Bookings tab with status `RECEIVED`.",
+        "height": 420,
+        "width": 1200,
+        "color": 4
+      },
+      "id": "653316f5-8cf0-4130-8564-a9cc247f02db",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Session lookup + AI parse + state merge\nRead the Sessions tab → look up the sender's chat ID → AI Agent parses intent (book / pick_alternative / cancel / other), service, date, time, name, email via a Structured Output Parser → Code merges the parse with any saved session, so a reply at step AWAITING_SLOT_CHOICE resumes the same booking.",
+        "height": 420,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "0cef35d2-218c-4608-85cd-a93c3c7c1458",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Save state BEFORE the slot lock\nThe merged booking state is written to Sessions with status `STATE_SAVED` before any slot check runs — this is the state-continuity core. Missing date/time/email → Telegram asks for the missing detail, session `AWAITING_DETAILS`. Cancel intent → the customer's CONFIRMED booking is marked `CANCELLED`, which frees the slot.",
+        "height": 420,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "84e0c751-3adb-49de-aeae-2956de430809",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Slot lock: conflict check\nRead the Bookings ledger → Code checks overlapping CONFIRMED bookings for the same service + date + time window (slot_minutes), EXCLUDING rows with status CANCELLED, and enforces capacity_per_slot.",
+        "height": 420,
+        "width": 1200,
+        "color": 4
+      },
+      "id": "b31e5451-4d59-4da5-81e0-c76830eb456c",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3920,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Confirm + CRM dedup, or offer alternatives\nFree → append booking `CONFIRMED` → CRM sync matched by normalized email (update the existing contact, never duplicate) → Telegram confirmation, session cleared. Conflict/full → Telegram offers the next 3 open slots, session stays at AWAITING_SLOT_CHOICE (`CONFLICT_PROMPTED`).",
+        "height": 420,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "8423601b-4cec-469a-ae75-472e18acb2b6",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5160,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Admin digest\nAll outcome branches merge → one digest (confirmed / conflict prompted / cancelled / CRM action) → Telegram to the admin chat ID from CONFIG — Booking.",
+        "height": 420,
+        "width": 900,
+        "color": 4
+      },
+      "id": "1da08e22-8bac-4b6a-9a2b-ef4dbcf5422b",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6600,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "additionalFields": {},
+        "updates": [
+          "message",
+          "callback_query"
+        ]
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "5148acd3-5bff-43bc-8812-b66b8e686528",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c8124f6-4192-49e7-851b-7b16928ad8dc",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "f2a9e670-5ca7-4dd9-9201-510a0d661275",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "4c9bd11d-f9d7-4bab-9afd-a6d222fc86e6",
+              "name": "admin_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_ADMIN_CHAT_ID"
+            },
+            {
+              "id": "a4e65460-0278-448e-bd85-941185436d8f",
+              "name": "timezone",
+              "type": "string",
+              "value": "Asia/Calcutta"
+            },
+            {
+              "id": "a05667c7-cb6c-4c3d-8953-042f8a6c0387",
+              "name": "slot_minutes",
+              "type": "string",
+              "value": "60"
+            },
+            {
+              "id": "0d5e90c6-1a6f-4108-a420-244474e02db9",
+              "name": "capacity_per_slot",
+              "type": "string",
+              "value": "1"
+            },
+            {
+              "id": "7154142f-645e-4d45-8b04-c13b943cebfd",
+              "name": "sessions_sheet",
+              "type": "string",
+              "value": "Sessions"
+            },
+            {
+              "id": "7880f123-e18a-43d5-9022-168757cfa32f",
+              "name": "bookings_sheet",
+              "type": "string",
+              "value": "Bookings"
+            },
+            {
+              "id": "1bbf0986-3ffe-4b80-8c8f-0ed30d4ef5a3",
+              "name": "crm_sheet",
+              "type": "string",
+              "value": "CRM"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "199e0489-9e84-4c39-b612-ce8ecff5d9f5",
+      "name": "CONFIG — Booking",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Booking ID": "={{ 'BK-' + $now.toMillis() }}",
+            "Chat ID": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+            "Name": "={{ $('Telegram Trigger').first().json.message.from.first_name }}",
+            "Email": "",
+            "Service": "",
+            "Slot Date": "",
+            "Slot Time": "",
+            "Status": "RECEIVED",
+            "CRM Action": ""
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "184e1ed7-7858-4f3c-a2a4-aacb2dd965f8",
+      "name": "Log Intake — RECEIVED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.sessions_sheet }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "c0dc65d3-3141-425f-9ed9-88884e4a9ff5",
+      "name": "Read Sessions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Look the sender up in the Sessions tab: Chat ID | Step | Name | Email | Service | Slot Date | Slot Time | Status | Updated\nconst msg = $('Telegram Trigger').first().json.message || {};\nconst chatId = String(msg.chat ? msg.chat.id : '');\nconst rows = $('Read Sessions').all().map(i => i.json);\nconst s = rows.find(r => String(r['Chat ID'] || '').trim() === chatId) || null;\nreturn [{ json: {\n  chat_id: chatId,\n  message_text: msg.text || '',\n  sender_name: (msg.from && msg.from.first_name) || '',\n  has_session: !!s,\n  session_step: s ? (s.Step || '') : '',\n  session_name: s ? (s.Name || '') : '',\n  session_email: s ? (s.Email || '') : '',\n  session_service: s ? (s.Service || '') : '',\n  session_date: s ? (s['Slot Date'] || '') : '',\n  session_time: s ? (s['Slot Time'] || '') : '',\n  session_status: s ? (s.Status || '') : '',\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "20d40d31-f314-41d8-9403-82175b670b33",
+      "name": "Code — Lookup Session",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the booking assistant for {{ $('CONFIG — Booking').first().json.business_name }}. A customer just wrote on Telegram. Extract their booking intent precisely:\n- 'book' = they want to BOOK a service (with or without full details)\n- 'pick_alternative' = they are choosing one of the alternative slots the bot offered (e.g. a time, a date, or 'the second one')\n- 'cancel' = they want to CANCEL an existing booking\n- 'other' = anything else (prices, greetings, questions)\n\nToday is {{ $now.toFormat('yyyy-MM-dd') }} and the business timezone is {{ $('CONFIG — Booking').first().json.timezone }}. Convert any mentioned date/time into YYYY-MM-DD and 24-hour HH:MM in that timezone (assume upcoming dates when ambiguous; 'tomorrow' means the next calendar day). Leave fields empty when not mentioned. Output ONLY via the structured output parser."
+        },
+        "text": "=Incoming Telegram message:\n\n{{ $('Code — Lookup Session').first().json.message_text }}"
+      },
+      "id": "e605557e-84d0-4d62-8e17-9328fda922dc",
+      "name": "AI Agent — Parse Booking Message",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "70ac503e-a78e-4d98-a5e8-44346a61ba5b",
+      "name": "OpenAI Chat Model — Booking Parse",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"intent\": \"one of: book | pick_alternative | cancel | other\",\n  \"service\": \"service being booked, or empty string if not given\",\n  \"date\": \"YYYY-MM-DD date, or empty string if no date mentioned\",\n  \"time\": \"HH:MM 24-hour time, or empty string if no time mentioned\",\n  \"name\": \"customer's name, or empty string if not given\",\n  \"email\": \"customer's email address, or empty string if not given\",\n  \"phone\": \"phone number if given, or empty string\"\n}"
+      },
+      "id": "a3d23f35-06cb-430b-915e-00e04e0d1acc",
+      "name": "Structured Output Parser — Booking",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge the AI parse with any saved session state.\n// If a session is waiting at AWAITING_SLOT_CHOICE, this reply is an\n// alternative-slot pick: keep the saved service/name/email and apply the\n// newly chosen date/time, resuming the SAME booking instead of restarting.\nconst out = ($('AI Agent \\u2014 Parse Booking Message').first().json.output) || {};\nconst s = $('Code \\u2014 Lookup Session').first().json;\nconst resuming = s.session_step === 'AWAITING_SLOT_CHOICE';\nlet intent = (out.intent || 'other').trim();\nif (resuming && intent !== 'cancel') intent = 'pick_alternative';\nconst pick = (fresh, saved) => (fresh && String(fresh).trim()) ? String(fresh).trim() : (saved || '');\nconst service = pick(out.service, resuming ? s.session_service : '');\nconst date = pick(out.date, resuming ? s.session_date : '');\nconst time = pick(out.time, resuming ? s.session_time : '');\nconst name = pick(out.name, s.session_name || s.sender_name);\nconst email = pick(out.email, s.session_email).toLowerCase();\nconst phone = pick(out.phone, '');\nconst missing = [];\nif (intent !== 'cancel') {\n  if (!service) missing.push('service');\n  if (!date) missing.push('date');\n  if (!time) missing.push('time');\n  if (!email) missing.push('email');\n}\nreturn [{ json: {\n  chat_id: s.chat_id, intent, resuming,\n  service, date, time, name, email, phone,\n  missing, details_complete: missing.length === 0,\n  message_text: s.message_text,\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ff0bd5fc-a550-48d5-bddd-2ef8f1fd2273",
+      "name": "Code — Merge Session State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2621b826-c3f4-4dff-ab97-ef6bef328c37",
+              "leftValue": "={{ $json.intent }}",
+              "rightValue": "cancel",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "680603ed-6bd8-42cb-97cb-bca9a48c374f",
+      "name": "IF — Intent Cancel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "81f7b1e1-f3c6-45fe-9463-7b8d17776874",
+      "name": "Read Bookings — Cancel Lookup",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find the customer's upcoming CONFIRMED booking by chat ID (email as fallback).\nconst m = $('Code \\u2014 Merge Session State').first().json;\nconst today = new Date().toISOString().slice(0, 10);\nconst rows = $('Read Bookings \\u2014 Cancel Lookup').all().map(i => i.json)\n  .filter(b => (b.Status || '').toUpperCase() === 'CONFIRMED')\n  .filter(b => String(b['Chat ID'] || '').trim() === String(m.chat_id) || (m.email && String(b.Email || '').trim().toLowerCase() === m.email))\n  .filter(b => String(b['Slot Date'] || '') >= today)\n  .sort((a, b) => String(a['Slot Date'] || '').localeCompare(String(b['Slot Date'] || '')) || String(a['Slot Time'] || '').localeCompare(String(b['Slot Time'] || '')));\nconst hit = rows[0] || null;\nreturn [{ json: {\n  found: !!hit,\n  booking_id: hit ? (hit['Booking ID'] || '') : '',\n  service: hit ? (hit.Service || '') : '',\n  date: hit ? (hit['Slot Date'] || '') : '',\n  time: hit ? (hit['Slot Time'] || '') : '',\n  name: m.name, email: m.email, chat_id: m.chat_id,\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "321d7085-b623-4e15-9ef7-d173aa9aac78",
+      "name": "Code — Find Booking To Cancel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8c00de69-f2a2-46ec-9cf4-59835d7e8e04",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "e796ab3d-5280-41f9-9f5a-b2ddc976f9af",
+      "name": "IF — Booking To Cancel Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Booking ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Booking ID": "={{ $json.booking_id }}",
+            "Status": "CANCELLED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "2e6fcc65-780b-4dc2-b65b-6d54fa04e1f7",
+      "name": "Update Booking — CANCELLED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=❌ Booking cancelled at {{ $('CONFIG — Booking').first().json.business_name }}.\n\n*{{ $('Code — Find Booking To Cancel').first().json.service }}* — {{ $('Code — Find Booking To Cancel').first().json.date }} · {{ $('Code — Find Booking To Cancel').first().json.time }}\n\nThat slot is now free again. Message us any time to book a new one.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "2d0b7e32-882f-48c3-9c8a-ca7feae84b1a",
+      "name": "Telegram — Confirm Cancellation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Code \\u2014 Find Booking To Cancel').first().json;\nreturn [{ json: { outcome: 'cancelled', crm_action: 'none', service: c.service, date: c.date, time: c.time, name: c.name, email: c.email, booking_id: c.booking_id, chat_id: c.chat_id } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ced2b5b6-5443-47fb-beab-5a4259c17721",
+      "name": "Code — Set Cancelled Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=I could not find an upcoming confirmed booking for you at {{ $('CONFIG — Booking').first().json.business_name }}. 🤔\n\nIf you booked with a different email, reply with that email and I will look again — or tell me the service, date and time to make a new booking.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "669dc68a-1b42-4911-9bfe-2111b8443e2c",
+      "name": "Telegram — No Booking To Cancel",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Code \\u2014 Merge Session State').first().json;\nreturn [{ json: { outcome: 'cancel_not_found', crm_action: 'none', service: m.service, date: m.date, time: m.time, name: m.name, email: m.email, booking_id: '', chat_id: m.chat_id } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "96d75250-d961-4d97-a636-1615e6c75744",
+      "name": "Code — Set No-Cancel Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6cdb5fcc-3f7f-4e0a-b773-6347b802d3c6",
+              "leftValue": "={{ $json.details_complete }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "f802c081-650f-4282-ad33-bd9609ccfc8b",
+      "name": "IF — Details Complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.sessions_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Chat ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Chat ID": "={{ $json.chat_id }}",
+            "Step": "COLLECTING_DETAILS",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Service": "={{ $json.service }}",
+            "Slot Date": "={{ $json.date }}",
+            "Slot Time": "={{ $json.time }}",
+            "Status": "AWAITING_DETAILS",
+            "Updated": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "a283d638-3eeb-4adf-bbc1-c7bfd4ade106",
+      "name": "Save Session — AWAITING_DETAILS",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=Thanks for messaging {{ $('CONFIG — Booking').first().json.business_name }}! 😊 I saved what you sent so far.\n\nTo finish your booking I still need: *{{ $('Code — Merge Session State').first().json.missing.join(', ') }}*\n\nJust reply with the missing detail — no need to repeat everything. Example: “Haircut, tomorrow 3pm, plus your email address”.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "333c455f-a3cf-4354-b55e-b2b3e9092420",
+      "name": "Telegram — Ask Missing Details",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Code \\u2014 Merge Session State').first().json;\nreturn [{ json: { outcome: 'awaiting_details', crm_action: 'none', service: m.service, date: m.date, time: m.time, name: m.name, email: m.email, booking_id: '', chat_id: m.chat_id, missing: m.missing } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "4836ee0a-aaf2-45e2-8c0b-2d6da2e0f086",
+      "name": "Code — Set Awaiting Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.sessions_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Chat ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Chat ID": "={{ $json.chat_id }}",
+            "Step": "READY_TO_LOCK",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Service": "={{ $json.service }}",
+            "Slot Date": "={{ $json.date }}",
+            "Slot Time": "={{ $json.time }}",
+            "Status": "STATE_SAVED",
+            "Updated": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d9aaa4b5-00a2-440a-9c9d-ac47c7c908b6",
+      "name": "Save Session — STATE_SAVED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "ec48c189-4b4a-4e96-959c-a3d88dce151f",
+      "name": "Read Bookings Ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Slot lock: count overlapping CONFIRMED bookings for the same service +\n// date whose time window [start, start+slot_minutes) overlaps the request.\n// Rows with status CANCELLED are excluded, so a cancelled slot never blocks\n// availability. The slot is free while the overlap count < capacity_per_slot.\nconst cfg = $('CONFIG \\u2014 Booking').first().json;\nconst m = $('Code \\u2014 Merge Session State').first().json;\nconst slotMinutes = parseInt(cfg.slot_minutes || '60', 10) || 60;\nconst capacity = parseInt(cfg.capacity_per_slot || '1', 10) || 1;\nconst rows = $('Read Bookings Ledger').all().map(i => i.json);\nconst toMin = t => { const p = String(t || '').split(':'); return p.length === 2 ? (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0) : -1; };\nconst toHHMM = mins => String(Math.floor(mins/60)).padStart(2,'0') + ':' + String(mins%60).padStart(2,'0');\nfunction overlapCount(service, date, time) {\n  const start = toMin(time); if (start < 0) return capacity;\n  const end = start + slotMinutes;\n  return rows.filter(b => {\n    const st = String(b.Status || '').toUpperCase();\n    if (st === 'CANCELLED') return false;          // cancelled slots never block\n    if (st !== 'CONFIRMED') return false;          // only confirmed bookings hold a slot\n    if (String(b.Service || '').trim().toLowerCase() !== String(service).trim().toLowerCase()) return false;\n    if (String(b['Slot Date'] || '').trim() !== date) return false;\n    const bs = toMin(b['Slot Time']); if (bs < 0) return false;\n    return bs < end && start < bs + slotMinutes;   // windows overlap\n  }).length;\n}\nconst taken = overlapCount(m.service, m.date, m.time);\nconst slot_free = taken < capacity;\nlet alternatives = [];\nif (!slot_free) {\n  // Next 3 open slots: step forward by slot_minutes, rolling to the next day.\n  let d = new Date(m.date + 'T00:00:00'); let t = toMin(m.time);\n  for (let guard = 0; guard < 96 && alternatives.length < 3; guard++) {\n    t += slotMinutes;\n    if (t >= 24*60) { t = 9*60; d.setDate(d.getDate() + 1); }\n    const ds = d.toISOString().slice(0,10), ts = toHHMM(t);\n    if (overlapCount(m.service, ds, ts) < capacity) alternatives.push({ date: ds, time: ts });\n  }\n}\nconst biz = cfg.business_name;\nconst confirm_text = '\\u2705 Booking confirmed at ' + biz + '!' + '\\n\\n*' + m.service + '*\\n\\U0001F4C5 ' + m.date + ' \\u00b7 ' + m.time + '\\n\\nA confirmation is saved under ' + m.email + '. Reply CANCEL any time to cancel.';\nconst conflict_text = 'Sorry, *' + m.service + '* on ' + m.date + ' at ' + m.time + ' is already booked. \\U0001F615\\n\\nHere are the next open slots:\\n'\n  + alternatives.map((a,i) => (i+1) + '. ' + a.date + ' \\u00b7 ' + a.time).join('\\n')\n  + '\\n\\nJust reply with the slot you prefer (e.g. \\u201c' + (alternatives[0] ? alternatives[0].time : '') + '\\u201d) \\u2014 your booking details are saved, no need to start over.';\nreturn [{ json: {\n  chat_id: m.chat_id, name: m.name, email: m.email, phone: m.phone,\n  service: m.service, date: m.date, time: m.time,\n  booking_id: 'BK-' + Date.now(),\n  slot_free, taken, capacity, alternatives, confirm_text, conflict_text,\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "c2a46bd5-f85b-4046-9d1c-f613593bc754",
+      "name": "Code — Slot Lock Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ced66646-46c0-4fd1-86f0-0d9f50499605",
+              "leftValue": "={{ $json.slot_free }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "4568a387-de44-4f60-b192-2d8e8ad8fcc8",
+      "name": "IF — Slot Free?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Booking ID": "={{ $json.booking_id }}",
+            "Chat ID": "={{ $json.chat_id }}",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Service": "={{ $json.service }}",
+            "Slot Date": "={{ $json.date }}",
+            "Slot Time": "={{ $json.time }}",
+            "Status": "CONFIRMED",
+            "CRM Action": "PENDING"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1731fcf5-8115-4293-ab3c-a4740308bb55",
+      "name": "Append Booking — CONFIRMED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.crm_sheet }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "26334d8b-3cfa-4009-99db-15b0bd2774fc",
+      "name": "Read CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// CRM dedup: match by normalized email. Existing contact -> update it\n// (name/phone/last booking/count+1). No match -> append a new contact.\n// Repeat submissions therefore never create duplicate CRM records.\nconst b = $('Code \\u2014 Slot Lock Check').first().json;\nconst email = String(b.email || '').trim().toLowerCase();\nconst rows = $('Read CRM').all().map(i => i.json);\nconst hit = rows.find(r => String(r.Email || '').trim().toLowerCase() === email) || null;\nreturn [{ json: {\n  crm_exists: !!hit,\n  crm_action: hit ? 'updated' : 'created',\n  email, name: b.name, phone: b.phone || (hit ? (hit.Phone || '') : ''),\n  last_booking: b.date + ' ' + b.time,\n  bookings_count: hit ? (parseInt(hit['Bookings Count'] || '0', 10) || 0) + 1 : 1,\n  booking_id: b.booking_id, service: b.service, date: b.date, time: b.time, chat_id: b.chat_id,\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7138ea4a-cd48-4300-8e80-89b14ebddc38",
+      "name": "Code — CRM Dedup Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "54b86f98-eea1-44ec-8c09-9956a39e1561",
+              "leftValue": "={{ $json.crm_exists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "bc9a8c37-7972-4904-a709-cf3a8c1bae17",
+      "name": "IF — CRM Contact Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.crm_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Email": "={{ $json.email }}",
+            "Name": "={{ $json.name }}",
+            "Phone": "={{ $json.phone }}",
+            "Last Booking": "={{ $json.last_booking }}",
+            "Bookings Count": "={{ $json.bookings_count }}",
+            "Status": "ACTIVE"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "619e1fb7-d455-45f0-9188-c30fcbe5bcb5",
+      "name": "Update CRM — Existing Contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.crm_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Email": "={{ $json.email }}",
+            "Name": "={{ $json.name }}",
+            "Phone": "={{ $json.phone }}",
+            "Last Booking": "={{ $json.last_booking }}",
+            "Bookings Count": "={{ $json.bookings_count }}",
+            "Status": "ACTIVE"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "bb4fdfb7-d431-48f7-b390-9575960bf8a4",
+      "name": "Append CRM — New Contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "884840df-ab55-4b72-9d45-37aa2dc8b7d1",
+      "name": "Merge — CRM Done",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.bookings_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Booking ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Booking ID": "={{ $('Code — CRM Dedup Check').first().json.booking_id }}",
+            "CRM Action": "={{ 'CRM_SYNCED (' + $('Code — CRM Dedup Check').first().json.crm_action + ')' }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "118279c5-7444-4b3a-8a18-343115e961f2",
+      "name": "Update Booking — CRM_SYNCED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $('Code — Slot Lock Check').first().json.confirm_text }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "1cd6ef98-3ea9-46b2-b450-89cc8e227317",
+      "name": "Telegram — Confirm Booking",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.sessions_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Chat ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Chat ID": "={{ $('Code — Slot Lock Check').first().json.chat_id }}",
+            "Step": "CLEARED",
+            "Name": "={{ $('Code — Slot Lock Check').first().json.name }}",
+            "Email": "={{ $('Code — Slot Lock Check').first().json.email }}",
+            "Service": "={{ $('Code — Slot Lock Check').first().json.service }}",
+            "Slot Date": "={{ $('Code — Slot Lock Check').first().json.date }}",
+            "Slot Time": "={{ $('Code — Slot Lock Check').first().json.time }}",
+            "Status": "CONFIRMED",
+            "Updated": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "50820604-5b9c-4e83-b9af-431f3dd11bec",
+      "name": "Save Session — CONFIRMED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Code \\u2014 CRM Dedup Check').first().json;\nreturn [{ json: { outcome: 'confirmed', crm_action: c.crm_action, service: c.service, date: c.date, time: c.time, name: c.name, email: c.email, booking_id: c.booking_id, chat_id: c.chat_id } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "1e6fb5bb-5ba7-49a8-80ff-9dbf6545100e",
+      "name": "Code — Set Confirmed Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('CONFIG — Booking').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Booking').first().json.sessions_sheet }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Chat ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Chat ID": "={{ $json.chat_id }}",
+            "Step": "AWAITING_SLOT_CHOICE",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Service": "={{ $json.service }}",
+            "Slot Date": "={{ $json.date }}",
+            "Slot Time": "={{ $json.time }}",
+            "Status": "CONFLICT_PROMPTED",
+            "Updated": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "ec432459-5a25-4967-9764-02908e063cf7",
+      "name": "Save Session — CONFLICT_PROMPTED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $('Code — Slot Lock Check').first().json.conflict_text }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "eb7b8bde-25ed-48e4-a531-6859a26b91a8",
+      "name": "Telegram — Offer Alternatives",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $('Code \\u2014 Slot Lock Check').first().json;\nreturn [{ json: { outcome: 'conflict_prompted', crm_action: 'none', service: b.service, date: b.date, time: b.time, name: b.name, email: b.email, booking_id: '', chat_id: b.chat_id, alternatives: b.alternatives } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "0289b9f2-cdb6-4556-be7c-6105911caaf7",
+      "name": "Code — Set Conflict Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "af5957d5-d70d-4c87-9e03-f97c9f624ca6",
+      "name": "Merge — All Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        5520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One admin digest per handled message: outcome + CRM action taken.\nconst o = $input.first().json;\nconst biz = $('CONFIG \\u2014 Booking').first().json.business_name;\nconst icon = { confirmed: '\\u2705', conflict_prompted: '\\u26A0\\uFE0F', cancelled: '\\u274C', awaiting_details: '\\u2753', cancel_not_found: '\\u2753' }[o.outcome] || '\\U0001F4E9';\nconst lines = [\n  icon + ' *Booking bot \\u2014 ' + biz + '*',\n  'Outcome: *' + o.outcome + '*',\n  o.name ? 'Customer: ' + o.name + (o.email ? ' (' + o.email + ')' : '') : '',\n  o.service ? 'Service: ' + o.service + (o.date ? ' \\u00b7 ' + o.date + ' ' + o.time : '') : '',\n  o.booking_id ? 'Booking ID: ' + o.booking_id : '',\n  'CRM: ' + (o.crm_action === 'none' ? 'no change' : 'contact ' + o.crm_action),\n  o.outcome === 'conflict_prompted' && o.alternatives ? 'Alternatives offered: ' + o.alternatives.map(a => a.date + ' ' + a.time).join(', ') : '',\n  o.outcome === 'awaiting_details' && o.missing ? 'Waiting on: ' + o.missing.join(', ') : '',\n].filter(Boolean);\nreturn [{ json: { digest: lines.join('\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "005c7dcc-56af-4cb8-b583-4db71f2bfd95",
+      "name": "Code — Build Admin Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Booking').first().json.admin_chat_id }}",
+        "text": "={{ $json.digest }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "1d77809a-2f79-44d1-bd8f-314fa7e1216f",
+      "name": "Telegram — Admin Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6000,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Booking": {
+      "main": [
+        [
+          {
+            "node": "Log Intake — RECEIVED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Intake — RECEIVED": {
+      "main": [
+        [
+          {
+            "node": "Read Sessions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sessions": {
+      "main": [
+        [
+          {
+            "node": "Code — Lookup Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Lookup Session": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Parse Booking Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Parse Booking Message": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge Session State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge Session State": {
+      "main": [
+        [
+          {
+            "node": "IF — Intent Cancel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Intent Cancel?": {
+      "main": [
+        [
+          {
+            "node": "Read Bookings — Cancel Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Details Complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bookings — Cancel Lookup": {
+      "main": [
+        [
+          {
+            "node": "Code — Find Booking To Cancel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Find Booking To Cancel": {
+      "main": [
+        [
+          {
+            "node": "IF — Booking To Cancel Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Booking To Cancel Found?": {
+      "main": [
+        [
+          {
+            "node": "Update Booking — CANCELLED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram — No Booking To Cancel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Booking — CANCELLED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Confirm Cancellation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Confirm Cancellation": {
+      "main": [
+        [
+          {
+            "node": "Code — Set Cancelled Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Set Cancelled Outcome": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — No Booking To Cancel": {
+      "main": [
+        [
+          {
+            "node": "Code — Set No-Cancel Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Set No-Cancel Outcome": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "IF — Details Complete?": {
+      "main": [
+        [
+          {
+            "node": "Save Session — STATE_SAVED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Session — AWAITING_DETAILS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session — AWAITING_DETAILS": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Ask Missing Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Ask Missing Details": {
+      "main": [
+        [
+          {
+            "node": "Code — Set Awaiting Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Set Awaiting Outcome": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Save Session — STATE_SAVED": {
+      "main": [
+        [
+          {
+            "node": "Read Bookings Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bookings Ledger": {
+      "main": [
+        [
+          {
+            "node": "Code — Slot Lock Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Slot Lock Check": {
+      "main": [
+        [
+          {
+            "node": "IF — Slot Free?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Slot Free?": {
+      "main": [
+        [
+          {
+            "node": "Append Booking — CONFIRMED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Session — CONFLICT_PROMPTED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Booking — CONFIRMED": {
+      "main": [
+        [
+          {
+            "node": "Read CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CRM": {
+      "main": [
+        [
+          {
+            "node": "Code — CRM Dedup Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — CRM Dedup Check": {
+      "main": [
+        [
+          {
+            "node": "IF — CRM Contact Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — CRM Contact Exists?": {
+      "main": [
+        [
+          {
+            "node": "Update CRM — Existing Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append CRM — New Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update CRM — Existing Contact": {
+      "main": [
+        [
+          {
+            "node": "Merge — CRM Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append CRM — New Contact": {
+      "main": [
+        [
+          {
+            "node": "Merge — CRM Done",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — CRM Done": {
+      "main": [
+        [
+          {
+            "node": "Update Booking — CRM_SYNCED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Booking — CRM_SYNCED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Confirm Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Confirm Booking": {
+      "main": [
+        [
+          {
+            "node": "Save Session — CONFIRMED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session — CONFIRMED": {
+      "main": [
+        [
+          {
+            "node": "Code — Set Confirmed Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Set Confirmed Outcome": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Save Session — CONFLICT_PROMPTED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Offer Alternatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Offer Alternatives": {
+      "main": [
+        [
+          {
+            "node": "Code — Set Conflict Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Set Conflict Outcome": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge — All Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Admin Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Admin Digest": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Admin Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Booking Parse": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Parse Booking Message",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Booking": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Parse Booking Message",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

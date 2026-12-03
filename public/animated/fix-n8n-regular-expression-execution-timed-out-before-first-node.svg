@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract workflow stopped at a preflight gate with a slowly turning stopwatch">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <g fill="none" stroke="#111111" stroke-width="4">
+    <rect x="90" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <rect x="320" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <rect x="550" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <path d="M200 225 H320"/>
+    <path d="M430 225 H550"/>
+    <circle cx="145" cy="225" r="16"/>
+    <circle cx="605" cy="225" r="16"/>
+  </g>
+  <g>
+    <rect x="252" y="150" width="14" height="150" fill="#FF4D00" stroke="#111111" stroke-width="3">
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -60;0 -60;0 0" keyTimes="0;0.4;0.75;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="259" cy="225" r="7" fill="#111111"/>
+  </g>
+  <g fill="#FF4D00">
+    <circle cx="220" cy="225" r="7">
+      <animate attributeName="cx" values="205;245;205" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.3;1" dur="9s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g fill="none" stroke="#111111" stroke-width="3">
+    <circle cx="375" cy="105" r="36"/>
+    <path d="M375 69 V55 M360 55 H390"/>
+    <g>
+      <path d="M375 105 L375 82"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 375 105" to="360 375 105" dur="36s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="375" cy="105" r="5" fill="#FF4D00" stroke="none"/>
+  </g>
+  <g fill="none" stroke="#111111" stroke-width="3" stroke-opacity="0.5">
+    <circle cx="670" cy="330" r="30">
+      <animateTransform attributeName="transform" type="rotate" from="0 670 330" to="360 670 330" dur="40s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M670 306 V354 M646 330 H694"/>
+  </g>
+</svg>

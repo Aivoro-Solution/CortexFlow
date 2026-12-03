@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract workflow nodes with one blocked slot whose barrier slowly lifts">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <g fill="none" stroke="#111111" stroke-width="4">
+    <rect x="90" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <rect x="90" y="185" width="110" height="80" fill="none" transform="translate(8 8)" stroke-opacity="0.35"/>
+    <rect x="300" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <rect x="510" y="185" width="110" height="80" fill="#FFFDF5"/>
+    <path d="M200 225 H300"/>
+    <path d="M410 225 H510"/>
+    <circle cx="145" cy="225" r="16"/>
+    <circle cx="565" cy="225" r="16"/>
+    <path d="M338 240 L358 210 L378 240"/>
+  </g>
+  <g>
+    <rect x="292" y="168" width="126" height="14" fill="#FF4D00" stroke="#111111" stroke-width="3">
+      <animateTransform attributeName="transform" type="rotate" values="-38 355 175; 0 355 175; 0 355 175; -38 355 175" keyTimes="0;0.35;0.75;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="355" cy="175" r="7" fill="#111111"/>
+  </g>
+  <g fill="#FF4D00">
+    <circle cx="250" cy="225" r="7">
+      <animate attributeName="cx" values="205;295;205" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.25;1" dur="9s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g fill="none" stroke="#111111" stroke-width="3" stroke-opacity="0.5">
+    <circle cx="660" cy="120" r="34">
+      <animateTransform attributeName="transform" type="rotate" from="0 660 120" to="360 660 120" dur="36s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M660 92 V148 M632 120 H688"/>
+  </g>
+</svg>

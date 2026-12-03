@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animated motif: sound waves passing through a stamping press gate">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.5" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="800" height="450" fill="#FFFDF5"/>
+  <rect x="0" y="0" width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor line -->
+  <line x1="40" y1="330" x2="760" y2="330" stroke="#111111" stroke-width="4"/>
+  <line x1="40" y1="342" x2="760" y2="342" stroke="#111111" stroke-width="2"/>
+  <!-- sound wave bars, slow breathing -->
+  <g fill="#111111">
+    <rect x="90" y="200" width="14" height="60">
+      <animate attributeName="height" values="60;110;60" dur="8s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="200;175;200" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="116" y="180" width="14" height="100">
+      <animate attributeName="height" values="100;50;100" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="180;205;180" dur="9s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="142" y="210" width="14" height="40" fill="#FF4D00">
+      <animate attributeName="height" values="40;120;40" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="210;170;210" dur="7s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="168" y="190" width="14" height="80">
+      <animate attributeName="height" values="80;130;80" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="190;165;190" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="194" y="205" width="14" height="50">
+      <animate attributeName="height" values="50;90;50" dur="8s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="205;185;205" dur="8s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <!-- code blocks feeding in -->
+  <g stroke="#111111" stroke-width="3" fill="#FFFDF5">
+    <rect x="250" y="235" width="52" height="34"/>
+    <rect x="258" y="275" width="52" height="34"/>
+  </g>
+  <g stroke="#111111" stroke-width="3">
+    <line x1="260" y1="247" x2="292" y2="247"/>
+    <line x1="260" y1="257" x2="284" y2="257"/>
+    <line x1="268" y1="287" x2="300" y2="287"/>
+    <line x1="268" y1="297" x2="292" y2="297"/>
+  </g>
+  <!-- press gate frame -->
+  <g stroke="#111111" stroke-width="5" fill="none">
+    <line x1="360" y1="120" x2="360" y2="330"/>
+    <line x1="520" y1="120" x2="520" y2="330"/>
+    <line x1="345" y1="120" x2="535" y2="120"/>
+  </g>
+  <!-- press head, slow stamp -->
+  <g>
+    <rect x="400" y="140" width="80" height="46" fill="#111111"/>
+    <rect x="428" y="186" width="24" height="40" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 46;0 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- card on conveyor, slow slide -->
+  <g>
+    <rect x="380" y="262" width="120" height="62" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <circle cx="440" cy="293" r="14" fill="none" stroke="#FF4D00" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;150 0;0 0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <!-- stamped stack -->
+  <g stroke="#111111" stroke-width="4" fill="#FFFDF5">
+    <rect x="610" y="300" width="110" height="26"/>
+    <rect x="618" y="272" width="110" height="26"/>
+    <rect x="610" y="244" width="110" height="26"/>
+  </g>
+  <circle cx="665" cy="257" r="8" fill="#FF4D00">
+    <animate attributeName="opacity" values="1;0.35;1" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <!-- slow rotating gear -->
+  <g transform="translate(680 130)">
+    <g stroke="#111111" stroke-width="4" fill="none">
+      <circle r="30"/>
+      <line x1="0" y1="-38" x2="0" y2="-30"/>
+      <line x1="0" y1="30" x2="0" y2="38"/>
+      <line x1="-38" y1="0" x2="-30" y2="0"/>
+      <line x1="30" y1="0" x2="38" y2="0"/>
+      <line x1="-27" y1="-27" x2="-21" y2="-21"/>
+      <line x1="21" y1="21" x2="27" y2="27"/>
+      <line x1="27" y1="-27" x2="21" y2="-21"/>
+      <line x1="-21" y1="21" x2="-27" y2="27"/>
+    </g>
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="40s" repeatCount="indefinite" additive="sum"/>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animated motif: an agent shape inside a containment cage with a slow gate">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.5" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="800" height="450" fill="#FFFDF5"/>
+  <rect x="0" y="0" width="800" height="450" fill="url(#grid)"/>
+  <!-- platform -->
+  <line x1="60" y1="350" x2="740" y2="350" stroke="#111111" stroke-width="4"/>
+  <line x1="60" y1="362" x2="740" y2="362" stroke="#111111" stroke-width="2"/>
+  <!-- cage -->
+  <g stroke="#111111" stroke-width="4" fill="none">
+    <rect x="300" y="120" width="220" height="230"/>
+    <line x1="344" y1="120" x2="344" y2="350"/>
+    <line x1="388" y1="120" x2="388" y2="350"/>
+    <line x1="432" y1="120" x2="432" y2="350"/>
+    <line x1="476" y1="120" x2="476" y2="350"/>
+  </g>
+  <!-- agent shape inside, slow drift -->
+  <g>
+    <circle cx="410" cy="235" r="34" fill="#FF4D00" stroke="#111111" stroke-width="3">
+      <animate attributeName="cy" values="235;215;235" dur="9s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="398" cy="228" r="5" fill="#111111">
+      <animate attributeName="cy" values="228;208;228" dur="9s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="422" cy="228" r="5" fill="#111111">
+      <animate attributeName="cy" values="228;208;228" dur="9s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <!-- policy card outside the cage -->
+  <g stroke="#111111" stroke-width="3" fill="#FFFDF5">
+    <rect x="120" y="180" width="90" height="120"/>
+    <line x1="136" y1="208" x2="194" y2="208" stroke-width="3"/>
+    <line x1="136" y1="232" x2="194" y2="232" stroke-width="3"/>
+    <line x1="136" y1="256" x2="178" y2="256" stroke-width="3"/>
+  </g>
+  <!-- slow rotating seal on the policy card -->
+  <g>
+    <circle cx="165" cy="180" r="16" fill="none" stroke="#111111" stroke-width="3"/>
+    <line x1="165" y1="164" x2="165" y2="180" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 165 180" to="360 165 180" dur="36s" repeatCount="indefinite"/>
+  </g>
+  <!-- approval gate arm, slow sway -->
+  <g stroke="#111111" stroke-width="4">
+    <line x1="620" y1="350" x2="620" y2="210"/>
+    <g>
+      <line x1="620" y1="210" x2="700" y2="210"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 620 210; -18 620 210; 0 620 210" dur="12s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <circle cx="620" cy="210" r="8" fill="#111111"/>
+  <!-- blocked attempts bouncing off the cage -->
+  <circle cx="270" cy="200" r="7" fill="#111111">
+    <animate attributeName="cx" values="270;292;270" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="560" cy="280" r="7" fill="#111111">
+    <animate attributeName="cx" values="560;528;560" dur="8s" repeatCount="indefinite"/>
+  </circle>
+</svg>

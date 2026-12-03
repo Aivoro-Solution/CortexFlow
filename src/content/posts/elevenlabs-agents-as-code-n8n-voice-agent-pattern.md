@@ -9,7 +9,7 @@ featured: false
 image: "/og/elevenlabs-agents-as-code-n8n-voice-agent-pattern.webp"
 ---
 
-"elevenlabs" is a +70% rising related query for "n8n" in Google Trends Explore (US, past 7 days, checked December 3, 2026). The dated event behind the interest is a developer-workflow release: on November 23, 2026, [ElevenLabs](https://try.elevenlabs.io/cortexflow) listed "Agents as code" in its changelog, shipped in the Python and JavaScript SDKs from version 2.80.0.
+"elevenlabs" is a Breakout rising related query for "n8n" in Google Trends Explore (US, past 30 days, checked December 3, 2026). The dated event behind the interest is a developer-workflow release: on November 23, 2026, [ElevenLabs](https://try.elevenlabs.io/cortexflow) listed "Agents as code" in its changelog, shipped in the Python and JavaScript SDKs from version 2.80.0.
 
 That matters because building an ElevenAgents voice agent by hand means assembling three separate things — a large nested config, webhook and client tools created one by one, and a workflow that refers to those tools by ID — then copying the returned IDs into the right places. By the end of this article you will know what one `push()` call actually does, where the pattern stops, and how to wire a code-defined voice agent into n8n so the agent talks and n8n does the deterministic work.
 

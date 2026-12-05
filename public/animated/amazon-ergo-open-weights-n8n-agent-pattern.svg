@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract expert routing animation">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <path id="route-a" d="M118 226 C230 150 330 150 430 196 S610 250 690 214"/>
+    <path id="route-b" d="M118 250 C240 310 350 300 455 252 S610 190 690 226"/>
+    <path id="route-c" d="M118 202 C250 190 360 220 470 226 S620 226 690 238"/>
+  </defs>
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect x="42" y="42" width="716" height="366" fill="none" stroke="#111111" stroke-width="3"/>
+  <g fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round">
+    <path d="M96 226 H704" stroke-opacity="0.18"/>
+    <path d="M118 226 C230 150 330 150 430 196 S610 250 690 214" stroke-opacity="0.45"/>
+    <path d="M118 250 C240 310 350 300 455 252 S610 190 690 226" stroke-opacity="0.32"/>
+    <path d="M118 202 C250 190 360 220 470 226 S620 226 690 238" stroke="#FF4D00" stroke-opacity="0.9"/>
+  </g>
+  <g stroke="#111111" stroke-width="3">
+    <rect x="82" y="188" width="72" height="76" fill="#FFFFFF"/>
+    <rect x="646" y="188" width="72" height="76" fill="#FFFFFF"/>
+    <circle cx="118" cy="226" r="12" fill="#FF4D00"/>
+    <circle cx="682" cy="226" r="12" fill="#111111"/>
+  </g>
+  <g transform="translate(400 226)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/>
+      <circle r="82" fill="none" stroke="#111111" stroke-width="3" stroke-dasharray="10 14"/>
+      <circle r="54" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <path d="M0 -54 V-82 M38 -38 L58 -58 M54 0 H82 M38 38 L58 58 M0 54 V82 M-38 38 L-58 58 M-54 0 H-82 M-38 -38 L-58 -58" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle r="16" fill="#FF4D00" stroke="#111111" stroke-width="3">
+      <animate attributeName="r" values="14;18;14" dur="6s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g stroke="#111111" stroke-width="3">
+    <rect x="500" y="96" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="566" y="96" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="500" y="142" width="54" height="34" fill="#FF4D00"/>
+    <rect x="566" y="142" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="500" y="276" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="566" y="276" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="500" y="322" width="54" height="34" fill="#FFFFFF"/>
+    <rect x="566" y="322" width="54" height="34" fill="#FF4D00"/>
+  </g>
+  <g fill="#111111">
+    <circle r="7">
+      <animateMotion dur="18s" repeatCount="indefinite"><mpath href="#route-a"/></animateMotion>
+    </circle>
+    <circle r="6" fill="#FF4D00">
+      <animateMotion dur="22s" repeatCount="indefinite"><mpath href="#route-c"/></animateMotion>
+    </circle>
+    <circle r="5">
+      <animateMotion dur="26s" repeatCount="indefinite"><mpath href="#route-b"/></animateMotion>
+    </circle>
+  </g>
+  <g fill="#FF4D00" stroke="#111111" stroke-width="2">
+    <circle cx="527" cy="159" r="5"><animate attributeName="opacity" values="0.25;1;0.25" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="593" cy="339" r="5"><animate attributeName="opacity" values="1;0.25;1" dur="8s" repeatCount="indefinite"/></circle>
+    <circle cx="400" cy="226" r="4"><animate attributeName="opacity" values="0.4;1;0.4" dur="7s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>

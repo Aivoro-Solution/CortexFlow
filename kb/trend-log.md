@@ -1,3 +1,26 @@
+## 2026-12-05 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 03:20–03:31 UTC; latest render showing 1–25 of 445 rows): **no AI/tech/automation/chatbot/developer-tool/model entries in the top 25**.
+- **Explore, US + Worldwide, past 7 days + past 30 days** (Group A "AI agent, n8n, AI automation, MCP server"; Group B "chatbot, AI workflow, workflow automation"): read via live browser. **US 7d Render 1 panels failed ("Oops, something went wrong"); Render 2 still had Interest + AI-automation failures; recheck render loaded averages AI agent 24, n8n 4, AI automation 6, MCP server 5. Worldwide 7d initially hit Google unusual-traffic reCAPTCHA, cleared without sign-in. Renders labeled, never merged.**
+
+### Rising / breakout queries found
+- **US 7d recheck:** "AI agent" — **"amazon ergo" Breakout**, "stanford ai agent course" +250%, "ai workspace" +200%, "dot ai agent" +110%, "starnet ai agent" +100%, "hark ai agent" +100%, "muse charm" +80%, "instinct ai" +50%. "n8n" — "composio" Breakout, "n9n" Breakout, "vercel" +250%, "n8n local install" +180%, "n8n releases" +170%, "tailscale" +170%, "n8n pricing" +170%, "n8n api" +160%, "google sheets node n8n" +150%, "n8n version 2" +140%, "n8n docs" +130%, "n8n docker" +120%, "n8n github" +110%, "n8n vs zapier" +100%, "n8n templates" +90%, "n8n cloud" +80%, "n8n tutorial" +70%, "n8n nodes" +60%, "n8n community" +50%. "AI automation" — "ai workflow automation" Breakout (plus noise). "MCP server" — "tableau mcp server" Breakout, "sentry mcp server" Breakout.
+- **US 30d recheck:** averages AI agent 80, n8n 13, AI automation 22, MCP server 19. "n8n" first page — "composio" Breakout, "n9n" Breakout, "vercel" +250%, "n8n local install" +180%, "n8n releases" +170%. "MCP server" first page — "tableau mcp server" Breakout, "sentry mcp server" Breakout, "miro mcp server" +50%, "mcp server nedir" +40%, "ui ux pro max skill" +30%. AI-agent/AI-automation panels were not present in that text render; no numbers inferred.
+- **Worldwide 7d recheck:** averages AI agent 56, n8n 28, AI automation 13, MCP server 14. "AI agent" first page — **"amazon ergo" +1,450%**, "stanford ai agent course" +250% (plus noise). "n8n" — "google opal" +170%, "heygen" +50%, "hugging face" +40%. "MCP server" — "ui ux pro max skill" +110%, "miro mcp server" +50%, "mcp server nedir" +40%.
+
+### PICKED — PUBLISHED 2026-12-05 (morning run)
+- **"amazon ergo" (Breakout rising related query for "AI agent", Google Trends Explore US past 7 days recheck; +1,450% Worldwide past 7 days)** → article `amazon-ergo-open-weights-n8n-agent-pattern.md` — "Amazon Ergo Is a 1.1T Open-Weights Agent Model — Wire It Into n8n Without the 626 GB Surprise". No prior dedicated Amazon Ergo article. Verified via AWS What's New (read directly) + AWS Ergo product/FAQ page (read directly) + Amazon-FMR Hugging Face model card (read directly) + AWS AgentCore harness note (read directly) + VentureBeat pricing/speed context (read directly): **Ergo released Dec 1, 2026** by Amazon Frontier Model Research; MoE 1.1T total / 55B active, 256 routed experts (8 active + 1 shared), 1,048,576 context, 131,072 max output, text-only, June 2026 HF cutoff; Bedrock global $1 input / $0.03 cached / $3 output per 1M tokens, over 400 output tok/sec claimed, Turbo 2,200 tok/sec limited preview with pricing later; weights MXFP4 626 GB / MXFP8 1.17 TB / BF16 2.22 TB; license free commercial use with MaaS >US$20M separate-agreement clause; benchmarks kept vendor-led (DeepSWE 74.2 vs Kimi 77.9, Terminal-Bench 46.2 vs Kimi 63.3, internal FMR-Bench 65.4). Builder angle: choose Bedrock US/Global lane → n8n AWS Bedrock Chat Model with inference profile → cap jobs and log cost → tests + human gate before writes → score on own evals. Honest limits kept — pattern-verified from official docs, not live-tested. No license-verified in-article stock images — 2 image-search queries returned only non-free-source/commercial results, skipped per standing rule; AI hero + animated SVG + Anatomy figure (expert-switchyard.svg, Fig 1, 80 solids, 699 paths, line-ends 0/52, readout "DEC 1, 2026 · 1.1T TOTAL · 55B ACTIVE · 8 OF 256 + 1 SHARED · 626 GB MXFP4") shipped. Live: https://cortexflow.tech/blog/amazon-ergo-open-weights-n8n-agent-pattern/ (HTTP 200).
+
+### Skipped (notable)
+- "composio" Breakout (US 7/30) — published Dec 2 evening; same story, no new angle verified.
+- "tableau mcp server" Breakout / "sentry mcp server" Breakout — official servers verified, but dated hooks were weaker/older than Ergo's Dec 1 model release (Tableau Nov 2026 2026.3.1 authoring context; Sentry registry/version signals Nov 24–27).
+- "ai workflow automation" Breakout — generic query, no dated event.
+- "stanford ai agent course" +250% — education intent, weaker builder angle than a Dec 1 model release.
+- "google opal" +170% (Worldwide) — Opal shutdown/graduation story is Nov 17, older than the pick.
+- "n8n local install" / "n8n releases" / "n8n version 2" / "google sheets node n8n" — already covered or navigational/how-to intent without a fresher dated event.
+- "miro mcp server" +50% / "ui ux pro max skill" +110% / "vercel" +250% / "tailscale" +170% — weaker or generic brand signals.
+
 ## 2026-12-04 — EVENING run (~16:50 IST / 11:21 UTC)
 
 ### Checked

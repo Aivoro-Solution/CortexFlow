@@ -1,3 +1,28 @@
+## 2026-12-06 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 11:20–11:23 UTC; "Showing 1 to 25 of 529 rows", all Active): niche-relevant only — "nvidia stock price prediction 2026" 20K+, +400%, 21h ago; "ai movie 2026" 20K+, +500%, 22h ago. No automation/chatbot/developer-tool entries in top 25.
+- **Explore, US + Worldwide, past 7 days + past 30 days** (seeds "AI agent", "n8n", "AI automation", "MCP server", "chatbot", "AI workflow", "workflow automation"): read via live browser, no sign-in, no CAPTCHA. Renders A–I labeled, never merged; first-page (1–5) Rising per panel. Only failure: Worldwide 30d "AI automation" panel "Oops!" in Render G (Render I separate retry, unrelated results). Several low-volume panels returned unrelated generic queries ("best pizza recipe", "walmart near me") — reported as rendered, not treated as niche signals.
+
+### Rising / breakout queries found
+- **US 7d (Render A):** "AI agent" — "amazon ergo" Breakout, "muse charm" +300%, "dot ai agent" +170%, "stanford ai agent course" +170%, "starnet ai agent" +140%. "n8n" — **"windmill" Breakout, "trigger.dev" Breakout, "flowise" Breakout, "sim ai" Breakout, "n8n ai" Breakout** (page 2: "glean" Breakout, "comfyui" +4,800%, "base44" +4,650%, "n8n competitors" +200%). "chatbot" — "roleplay ai chat bot characters free" +4,750%, "ai enma" +500%.
+- **US 30d (Render C):** "AI agent" — "muse — your personal ai agent" Breakout, "chinese ai agent industry status" Breakout, "google ai agent cyber exploit report" +4,850%. "MCP server" — "firecrawl mcp server" Breakout, "tableau mcp server" Breakout, "gemini cli" Breakout. "chatbot" — "emma"/"nuance chatbot"/"nora ai" Breakouts.
+- **Worldwide 7d (Render E):** "amazon ergo" Breakout, "dot ai agent" +70%, "heygen" +70%, "grok bot" +110%.
+- **Workflow automation (thin):** "email workflow automation" +60% (US 7d + Worldwide 7d), "accounting workflow automation" +250% (US 30d).
+
+### PICKED — PUBLISHED 2026-12-06 (evening run)
+- **"trigger.dev" (Breakout rising related query for "n8n", Google Trends Explore US past 7 days, Render A)** → article `triggerdev-493-sandboxed-tasks-secret-proxy-n8n-pattern.md` — "Trigger.dev 4.9 Sandboxes the Task and Hides the Secret — Steal the Pattern for n8n". Distinct from this morning's n8n v3 pick; no prior dedicated Trigger.dev article. Verified via official Trigger.dev v4.9.0 release notes Dec 1, 2026 (read directly) + v4.9.1 Dec 2 (read directly) + Alerts announcement Dec 3 (read directly) + v4.9.3 Dec 4 (read directly): **v4.9.0 (Dec 1)** sandboxed tasks preview (`sandbox: true`, payload/output only, explicit `sandbox.envVars`/`sandbox.scopes` grants, `basic`/`oidc` scopes; network `"restricted"` default = Trigger services + granted Vault domains, HTTPS 443 only, blocked = 403 + `x-trigger-network-denied`; `trigger dev` not an isolation boundary) + buffered tasks preview + Session Trace tab + MCP Access page; **v4.9.1 (Dec 2)** Secret Proxy preview (placeholder to task, real value substituted into allowed headers at call time; `--secret-proxy --allowed-domain`, defaults Authorization/x-api-key); **Alerts (Dec 3, GA)** 3 states (Active/Needs attention/Inactive), raise-once until resolved, 5 areas (Runs/Queues/Health/Limits/Errors), TRQL query alerts, groups any/all, legacy alerts keep working, webhook handlers need `alert.raised`; **v4.9.3 (Dec 4)** processKeepAlive preloading (`TRIGGER_PRELOAD_DISABLED=1` opt-out). Catches kept central — preview surfaces can move, dev runs unisolated, grants widen the cell, raise-once can hide a second incident. Builder angle: scoped credential per workflow → single allowlisted outbound lane with logged denials → deterministic guard before writes → stateful raise-once alerts → log boundary decisions. Honest limits kept — pattern-verified from official docs, not live-tested. No license-verified in-article stock images — 2 image-search queries returned only non-free-source/commercial results, skipped per standing rule; AI hero + animated SVG + Anatomy figure (sandbox-press.svg, Fig 1, 61 solids, audit passed, line-ends 0/484, readout "DEC 1-4, 2026 · v4.9.3 · PORT 443 ONLY · 3 ALERT STATES · 5 AREAS") shipped. Internal template link: `/templates/ai-agent-safety-guard/` beside Step 3 (genuinely safeguards outbound writes; source exists; verified on live page). Live: https://cortexflow.tech/blog/triggerdev-493-sandboxed-tasks-secret-proxy-n8n-pattern/ (HTTP 200).
+
+### Skipped (notable)
+- "n8n v3" / "n8n releases" — published this morning; same day, never twice.
+- "amazon ergo" Breakout — published Dec 5 morning; same story, no new angle.
+- "windmill" Breakout / "sim ai" Breakout — verified: Windmill v1.895–1.896 Dec 2, 2026 (MCP image visibility, resume-URL signing) and Sim v0.9.74–0.9.75 Dec 5, 2026; both real but incremental/pre-1.0 cadence weaker than the pick's Dec 1–4 security-pattern release train. Runners-up.
+- "flowise" Breakout — no fresh dated Flowise release verified (search returned unrelated products + a <3.1.0 RCE plugin note); skipped.
+- "glean" Breakout / "comfyui" +4,800% / "base44" +4,650% — no dated event verified stronger than the pick this run.
+- "firecrawl mcp server" / "tableau mcp server" / "gemini cli" Breakouts (30d) — Firecrawl MCP already published; Tableau/Gemini no Dec event verified stronger than the pick.
+- "dot ai agent" +170% / "emma"/"nuance"/"nora ai" / "google ai agent cyber exploit report" — already published or consumer intent; no new angle.
+- "nvidia stock price prediction 2026" / "ai movie 2026" (Trending Now) — finance/consumer intent, off the builder angle.
+
 ## 2026-12-06 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

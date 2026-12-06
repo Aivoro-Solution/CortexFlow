@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract migration gate animation">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect x="28" y="28" width="744" height="394" fill="none" stroke="#111111" stroke-width="6"/>
+  <path d="M90 318 H710" stroke="#111111" stroke-width="7" stroke-linecap="square"/>
+  <path d="M90 342 H710" stroke="#111111" stroke-width="4" stroke-linecap="square"/>
+  <path d="M130 318 v28 M210 318 v28 M290 318 v28 M370 318 v28 M450 318 v28 M530 318 v28 M610 318 v28 M690 318 v28" stroke="#111111" stroke-width="4"/>
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="6">
+    <rect x="118" y="252" width="74" height="58"/>
+    <rect x="206" y="238" width="74" height="72"/>
+    <rect x="294" y="258" width="74" height="52"/>
+    <animateTransform attributeName="transform" type="translate" values="-36 0; 36 0; -36 0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <g fill="none" stroke="#111111" stroke-width="7">
+    <path d="M430 318 V150 H590 V318"/>
+    <path d="M458 318 V178 H562 V318"/>
+    <path d="M430 150 L510 104 L590 150"/>
+  </g>
+  <g stroke="#111111" stroke-width="5">
+    <path d="M472 178 v54"><animateTransform attributeName="transform" type="rotate" values="-4 472 178; 4 472 178; -4 472 178" dur="36s" repeatCount="indefinite"/></path>
+    <path d="M492 178 v68"><animateTransform attributeName="transform" type="rotate" values="4 492 178; -4 492 178; 4 492 178" dur="36s" repeatCount="indefinite"/></path>
+    <path d="M512 178 v82"><animateTransform attributeName="transform" type="rotate" values="-3 512 178; 3 512 178; -3 512 178" dur="36s" repeatCount="indefinite"/></path>
+    <path d="M532 178 v68"><animateTransform attributeName="transform" type="rotate" values="3 532 178; -3 532 178; 3 532 178" dur="36s" repeatCount="indefinite"/></path>
+    <path d="M552 178 v54"><animateTransform attributeName="transform" type="rotate" values="-4 552 178; 4 552 178; -4 552 178" dur="36s" repeatCount="indefinite"/></path>
+  </g>
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="6">
+    <rect x="620" y="286" width="104" height="34"/>
+    <rect x="640" y="246" width="58" height="40"/>
+  </g>
+  <g>
+    <path d="M604 286 L656 232" stroke="#FF4D00" stroke-width="12" stroke-linecap="square">
+      <animateTransform attributeName="transform" type="rotate" values="-5 604 286; 7 604 286; -5 604 286" dur="30s" repeatCount="indefinite"/>
+    </path>
+    <circle cx="604" cy="286" r="13" fill="#FFFDF5" stroke="#111111" stroke-width="6"/>
+    <circle cx="656" cy="232" r="14" fill="#FF4D00" stroke="#111111" stroke-width="5">
+      <animate attributeName="r" values="13;16;13" dur="6s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <path d="M510 104 l0 0" stroke="#FF4D00" stroke-width="10">
+    <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="8s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="510" cy="104" r="17" fill="#FF4D00" stroke="#111111" stroke-width="5">
+    <animate attributeName="r" values="15;19;15" dur="8s" repeatCount="indefinite"/>
+  </circle>
+</svg>

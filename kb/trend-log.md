@@ -1,3 +1,33 @@
+## 2026-12-07 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 03:20–03:21 UTC; header "Trends · 12/7/26, 8:50 AM", showing 1–25 of 631 rows, all Active): **no AI/tech/automation/chatbot/developer-tool/model entries in the top 25** — NFL Sunday dominated (14 of 25 rows are NFL games). Tech-adjacent only — "grand theft auto 6 player retention" #16, 50K+, 1,000%, 19h ago; "delisted games" #18, 50K+, 1,000%, 23h ago.
+- **Explore, multi-seed US 7d + 30d** (seeds "AI agent, n8n, AI automation, MCP server"): read via live browser — **new Explore showed "Welcome to the new Explore" + "Sign in to continue" (no sign-in done); Classic Explore returned "Oops! There was a problem displaying this page" twice for both the 7-day and 30-day comparisons** (banner: "Classic Explore is expiring soon"). No numbers from those renders; none inferred.
+- **Explore, single-seed retry** (read via live browser 03:22–03:24 UTC, separate renders, no sign-in, no CAPTCHA, no "Oops!", no reloads needed): all six renders loaded cleanly. Interest over time was chart-only on every render (no average shown as a number, none inferred); Related topics showed "Hmm, your search doesn't have enough data to show here" on every render.
+
+### Rising / breakout queries found (single-seed renders)
+- **"n8n" US 7d (Render 1, 1–5 of 18):** "vapi" Breakout, "n8n sign in" Breakout, **"tailscale" +350%**, "vps" +100%, "grokbot" +80%.
+- **"AI agent" US 7d (Render 2, 1–5 of 7):** "amazon ergo" Breakout, "autonomous ai agent workflow updates" +4,500%, "dot ai agent" +190%, "ai workspace" +170%, "muse charm" +130%.
+- **"MCP server" US 7d (Render 3, 1–5):** "mongodb mcp server" +250%, "azure devops mcp server" +50%, "servicenow mcp server" +50%, "blender download" +50% (unrelated as rendered), "azure mcp server" +40%.
+- **"chatbot" US 7d (Render 4, 1–5 of 10):** "ai enma" +500%, "britannica chatbot" +250%, "nuance chatbot" +130%, "ai emma" +130%, "nora ai" +90%.
+- **"n8n" Worldwide 7d (Render 5):** only one row shown — "walmart near me" +100% (unrelated generic query, not a niche signal).
+- **"n8n" US 30d (Render 6, 1–5 of 20):** all Breakout — "nod", "n8n nod", "que es n8n", "lovable", "elevenlabs".
+
+### PICKED — (to be filled after publish)
+- **"tailscale" (+350% rising related query for "n8n", Google Trends Explore US past 7 days, single-seed Render 1)** → article `tailscale-1106-post-quantum-handshake-n8n-tunnel-pattern.md`. No prior dedicated Tailscale article (only passing mentions in the Censys hardening checklist, the Ollama tunnel guide, and the phishing-flag fix). Fresh dated event verified: **Tailscale client v1.106.3, first stable release Dec 2, 2026** (v1.106.0–1.106.2 were release candidates) + **official Tailscale blog post Dec 3, 2026** by Mike Shaver (contributor David Anderson, reviewed with cryptographer Deirdre Connolly). Verified via the full official blog text (read directly via the Hacker News mirror) + corroborating secondary reports (Zeniteq, Navsplace, DIYLabHub, iMasters, Pithwire, Technobezz, Chip Dispatch) + the official post URL https://tailscale.com/blog/pqc-key-exchange (browser.open returned 403; live-browser read requested to confirm the `hybrid-pq` verification label).
+
+### Skipped (notable)
+- "vapi" Breakout (US 7d) — Vapi covered Nov 10 (Vapicon 2026 / Agent Loop); the Dec 2 Vapi blog post is a recap of the Nov 11–12 announcement, and the week-of-Nov-30 changelog is incremental (transcript replay simulations, custom Azure OpenAI deployment names, Cartesia Ink 2 turn settings). No new angle.
+- "amazon ergo" Breakout — published Dec 5 morning; same story, no new angle.
+- "autonomous ai agent workflow updates" +4,500% — informational query, no dated event.
+- "dot ai agent" +190% — OpenAI Dots already has a dedicated article; Dec 2 expansion covered.
+- "mongodb mcp server" +250% — Atlas MCP v3.4.0 Nov 24–25, 2026; older and narrower than the pick.
+- "ai enma" +500% / "britannica chatbot" +250% / "nuance chatbot" +130% / "ai emma" +130% / "nora ai" +90% — consumer chatbot intent, no builder event.
+- "nod" / "elevenlabs" Breakouts (US 30d) — Nod covered (dedicated article); ElevenLabs covered Dec 3 morning.
+- "grokbot" +80% / "vps" +100% / "n8n sign in" Breakout / "lovable" Breakout / "que es n8n" Breakout — older event (Grok Bot 1.0 Nov 11), generic, navigational, or already covered.
+- "walmart near me" (Worldwide 7d) / "blender download" (MCP 7d) — unrelated generic queries as rendered.
+- "grand theft auto 6 player retention" / "delisted games" (Trending Now) — gaming intent, off-niche.
+
 ## 2026-12-06 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

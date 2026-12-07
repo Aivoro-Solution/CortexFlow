@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="A mail server whose cable to an envelope breaks and reconnects while a watchdog dial turns">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.6" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect x="18" y="18" width="764" height="414" fill="none" stroke="#111111" stroke-width="3"/>
+
+  <!-- mail server tower (left) -->
+  <g>
+    <rect x="90" y="110" width="150" height="230" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <rect x="78" y="98" width="174" height="24" fill="#111111"/>
+    <rect x="110" y="150" width="110" height="14" fill="none" stroke="#111111" stroke-width="3"/>
+    <rect x="110" y="190" width="110" height="14" fill="none" stroke="#111111" stroke-width="3"/>
+    <rect x="110" y="230" width="110" height="14" fill="none" stroke="#111111" stroke-width="3"/>
+    <circle cx="200" cy="157" r="5" fill="#FF4D00">
+      <animate attributeName="opacity" values="1;0.15;1" dur="7s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="200" cy="197" r="5" fill="#111111"/>
+    <circle cx="200" cy="237" r="5" fill="#111111"/>
+    <rect x="110" y="280" width="110" height="34" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+  </g>
+
+  <!-- cable from server to the right, with a break gap -->
+  <g>
+    <path d="M240 225 H380" fill="none" stroke="#111111" stroke-width="4" stroke-dasharray="12 8"/>
+    <path d="M460 225 H560" fill="none" stroke="#111111" stroke-width="4" stroke-dasharray="12 8"/>
+    <!-- reconnecting plug bridging the gap, sliding in and out slowly -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;40 0;40 0;0 0" keyTimes="0;0.25;0.5;0.75;1" dur="16s" repeatCount="indefinite"/>
+      <rect x="380" y="209" width="80" height="32" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+      <rect x="396" y="219" width="12" height="12" fill="#FF4D00"/>
+      <rect x="420" y="219" width="12" height="12" fill="#FF4D00"/>
+    </g>
+    <!-- spark at the gap when disconnected -->
+    <circle cx="420" cy="225" r="8" fill="#FF4D00">
+      <animate attributeName="opacity" values="0;0.9;0" dur="8s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- envelope travelling the cable (right side) -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;60 0;0 0" dur="12s" repeatCount="indefinite"/>
+    <g transform="translate(560,180)">
+      <rect x="0" y="0" width="120" height="84" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+      <polyline points="0,4 60,52 120,4" fill="none" stroke="#111111" stroke-width="4"/>
+      <rect x="46" y="34" width="28" height="20" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- watchdog dial (top right) -->
+  <g>
+    <circle cx="640" cy="110" r="46" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <circle cx="640" cy="110" r="34" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="8 6">
+      <animateTransform attributeName="transform" type="rotate" from="0 640 110" to="360 640 110" dur="40s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="640" y1="110" x2="640" y2="78" stroke="#FF4D00" stroke-width="5" stroke-linecap="square">
+      <animateTransform attributeName="transform" type="rotate" from="-50 640 110" to="50 640 110" dur="10s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="640" cy="110" r="6" fill="#111111"/>
+  </g>
+
+  <!-- ground line -->
+  <line x1="60" y1="370" x2="740" y2="370" stroke="#111111" stroke-width="4"/>
+  <g opacity="0.6">
+    <line x1="120" y1="370" x2="100" y2="392" stroke="#111111" stroke-width="2"/>
+    <line x1="260" y1="370" x2="240" y2="392" stroke="#111111" stroke-width="2"/>
+    <line x1="400" y1="370" x2="380" y2="392" stroke="#111111" stroke-width="2"/>
+    <line x1="540" y1="370" x2="520" y2="392" stroke="#111111" stroke-width="2"/>
+    <line x1="680" y1="370" x2="660" y2="392" stroke="#111111" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- hopper: the session drops in -->
+  <g fill="none" stroke="#111" stroke-width="4">
+    <path d="M70 90 L210 90 L175 150 L105 150 Z" fill="#FFFDF5"/>
+    <line x1="105" y1="150" x2="175" y2="150"/>
+    <rect x="128" y="150" width="24" height="34" fill="#FFFDF5"/>
+  </g>
+  <!-- requester badge drifting from the hopper, slow -->
+  <g fill="none" stroke="#111" stroke-width="3">
+    <circle cx="230" cy="118" r="9" fill="#FFFDF5" opacity="0.85">
+      <animate attributeName="opacity" values="0.85;0.35;0.85" dur="7s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="258" cy="140" r="9" fill="#FFFDF5" opacity="0.6">
+      <animate attributeName="opacity" values="0.6;0.25;0.6" dur="9s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="286" cy="162" r="9" fill="#FFFDF5" opacity="0.4">
+      <animate attributeName="opacity" values="0.4;0.15;0.4" dur="11s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <!-- identity gate: two posts and a bar the card must pass under -->
+  <g fill="none" stroke="#111" stroke-width="4">
+    <line x1="330" y1="180" x2="330" y2="316"/>
+    <rect x="318" y="168" width="120" height="20" fill="#FFFDF5"/>
+    <line x1="438" y1="188" x2="438" y2="316"/>
+  </g>
+  <!-- gate lamp: orange, slow blink while a card is checked -->
+  <g>
+    <circle cx="378" cy="178" r="7" fill="#FF4D00" stroke="#111" stroke-width="3">
+      <animate attributeName="opacity" values="1;0.35;1" dur="8s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <!-- restart press frame -->
+  <g fill="none" stroke="#111" stroke-width="4">
+    <line x1="500" y1="70" x2="500" y2="300"/>
+    <line x1="570" y1="70" x2="570" y2="300"/>
+    <rect x="480" y="56" width="110" height="22" fill="#FFFDF5"/>
+    <line x1="492" y1="300" x2="492" y2="316"/>
+    <line x1="578" y1="300" x2="578" y2="316"/>
+  </g>
+  <!-- restart press stamp, lit, slow press -->
+  <g>
+    <rect x="498" y="180" width="74" height="34" fill="#FF4D00" stroke="#111" stroke-width="4">
+      <animate attributeName="y" values="180;204;180" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="528" y="78" width="14" height="102" fill="#FFFDF5" stroke="#111" stroke-width="3">
+      <animate attributeName="height" values="102;126;102" dur="8s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <!-- conveyor belt -->
+  <g fill="none" stroke="#111" stroke-width="4">
+    <rect x="120" y="316" width="560" height="46" fill="#FFFDF5"/>
+    <line x1="120" y1="339" x2="680" y2="339"/>
+  </g>
+  <!-- conveyor rollers, slow rotation -->
+  <g>
+    <circle cx="150" cy="339" r="16" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+    <g stroke="#111" stroke-width="3">
+      <line x1="150" y1="327" x2="150" y2="335"/>
+      <line x1="150" y1="343" x2="150" y2="351"/>
+      <line x1="138" y1="339" x2="146" y2="339"/>
+      <line x1="154" y1="339" x2="162" y2="339"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 150 339" to="360 150 339" dur="36s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="650" cy="339" r="16" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+    <g stroke="#111" stroke-width="3">
+      <line x1="650" y1="327" x2="650" y2="335"/>
+      <line x1="650" y1="343" x2="650" y2="351"/>
+      <line x1="638" y1="339" x2="646" y2="339"/>
+      <line x1="654" y1="339" x2="662" y2="339"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 650 339" to="360 650 339" dur="36s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <!-- session card travelling the belt, slow -->
+  <g>
+    <rect x="0" y="0" width="52" height="34" rx="3" fill="#FFFDF5" stroke="#111" stroke-width="3"/>
+    <line x1="8" y1="11" x2="44" y2="11" stroke="#111" stroke-width="2"/>
+    <line x1="8" y1="20" x2="36" y2="20" stroke="#111" stroke-width="2"/>
+    <animateMotion dur="18s" repeatCount="indefinite" path="M180 322 L600 322"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <!-- reject chute: the mismatched card is diverted down -->
+  <g fill="none" stroke="#111" stroke-width="4">
+    <path d="M620 362 L680 362 L660 420 L600 420 Z" fill="#FFFDF5"/>
+  </g>
+  <!-- restart bell, slow ring pulse -->
+  <g>
+    <path d="M640 92 A26 26 0 0 1 692 92 L692 100 L640 100 Z" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+    <circle cx="666" cy="106" r="5" fill="#FF4D00" stroke="#111" stroke-width="3">
+      <animate attributeName="opacity" values="1;0.4;1" dur="9s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="666" y1="100" x2="666" y2="118" stroke="#111" stroke-width="3"/>
+  </g>
+  <!-- stall gauge, needle sweeps slowly -->
+  <g>
+    <circle cx="120" cy="400" r="26" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+    <g stroke="#111" stroke-width="2">
+      <line x1="120" y1="378" x2="120" y2="384"/>
+      <line x1="120" y1="416" x2="120" y2="422"/>
+      <line x1="98" y1="400" x2="104" y2="400"/>
+      <line x1="136" y1="400" x2="142" y2="400"/>
+    </g>
+    <g stroke="#111" stroke-width="3">
+      <line x1="120" y1="400" x2="136" y2="388"/>
+      <animateTransform attributeName="transform" type="rotate" from="-30 120 400" to="30 120 400" dur="12s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="120" cy="400" r="4" fill="#111"/>
+  </g>
+  <!-- screws -->
+  <g fill="#111">
+    <circle cx="136" cy="332" r="3"/><circle cx="664" cy="332" r="3"/>
+    <circle cx="136" cy="346" r="3"/><circle cx="664" cy="346" r="3"/>
+  </g>
+</svg>

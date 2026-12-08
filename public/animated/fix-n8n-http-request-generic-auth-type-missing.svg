@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Abstract animation: a selector dial rests on a blank detent while a request envelope slides through a gate unstamped">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <g stroke="#111111" stroke-width="1" opacity="0.12">
+    <path d="M0 45H800M0 90H800M0 135H800M0 180H800M0 225H800M0 270H800M0 315H800M0 360H800M0 405H800"/>
+    <path d="M80 0V450M160 0V450M240 0V450M320 0V450M400 0V450M480 0V450M560 0V450M640 0V450M720 0V450"/>
+  </g>
+  <!-- selector dial -->
+  <g>
+    <circle cx="230" cy="225" r="110" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <circle cx="230" cy="225" r="92" fill="none" stroke="#111111" stroke-width="2"/>
+    <!-- ten detent ticks -->
+    <g stroke="#111111" stroke-width="3">
+      <line x1="230" y1="133" x2="230" y2="153"/>
+      <line x1="284" y1="143" x2="276" y2="161"/>
+      <line x1="318" y1="175" x2="303" y2="188"/>
+      <line x1="322" y1="225" x2="302" y2="225"/>
+      <line x1="318" y1="275" x2="303" y2="262"/>
+      <line x1="284" y1="307" x2="276" y2="289"/>
+      <line x1="230" y1="317" x2="230" y2="297"/>
+      <line x1="176" y1="307" x2="184" y2="289"/>
+      <line x1="142" y1="275" x2="157" y2="262"/>
+      <line x1="138" y1="225" x2="158" y2="225"/>
+      <line x1="142" y1="175" x2="157" y2="188"/>
+    </g>
+    <!-- blank detent: lit orange ring at the top -->
+    <circle cx="230" cy="133" r="10" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <!-- pointer resting on the blank detent, slow sway -->
+    <g>
+      <line x1="230" y1="225" x2="230" y2="150" stroke="#FF4D00" stroke-width="6" stroke-linecap="round"/>
+      <animateTransform attributeName="transform" type="rotate" values="-4 230 225; 4 230 225; -4 230 225" dur="12s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="230" cy="225" r="10" fill="#111111"/>
+  </g>
+  <!-- gate -->
+  <g>
+    <rect x="520" y="90" width="18" height="270" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <rect x="682" y="90" width="18" height="270" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <rect x="500" y="70" width="220" height="34" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <!-- stamp head hanging raised under the beam -->
+    <rect x="590" y="104" width="40" height="26" fill="#FF4D00" stroke="#111111" stroke-width="4">
+      <animate attributeName="y" values="104; 112; 104" dur="9s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <!-- request envelope sliding through the gate -->
+  <g>
+    <rect x="470" y="300" width="120" height="70" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <polyline points="470,300 530,340 590,300" fill="none" stroke="#111111" stroke-width="3"/>
+    <!-- empty stamp ring on the envelope -->
+    <circle cx="565" cy="348" r="12" fill="none" stroke="#FF4D00" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <!-- rail -->
+  <line x1="420" y1="392" x2="760" y2="392" stroke="#111111" stroke-width="4"/>
+  <line x1="420" y1="404" x2="760" y2="404" stroke="#111111" stroke-width="2"/>
+  <!-- drifting key card, unused, slow float -->
+  <g>
+    <rect x="400" y="120" width="16" height="64" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <line x1="408" y1="132" x2="408" y2="172" stroke="#111111" stroke-width="2"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 10; 0 0" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <!-- slow rotating dashed ring around the dial -->
+  <circle cx="230" cy="225" r="128" fill="none" stroke="#FF4D00" stroke-width="2" stroke-dasharray="6 10">
+    <animateTransform attributeName="transform" type="rotate" values="0 230 225; 360 230 225" dur="60s" repeatCount="indefinite"/>
+  </circle>
+</svg>

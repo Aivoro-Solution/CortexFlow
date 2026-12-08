@@ -1,0 +1,980 @@
+{
+  "name": "Accounting Bank Reconciliation & Missing-Document Chaser",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🧾 ACCOUNTING BANK RECONCILIATION & MISSING-DOCUMENT CHASER\n**What it does:** Webhook receives bank statement lines + invoices (arrays or CSV text) → deterministic code pre-matches by amount/reference/date → AI explains uncertain cases and drafts missing-document chase emails → emails send ONLY after human approval (`APPROVED`) → everything logged in Google Sheets → Telegram digest to the accountant.\n\n**You'll need:**\n- OpenAI API key (platform.openai.com)\n- Google Sheets + Gmail OAuth2 credentials\n- Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Status flow:** `NEW` → `MATCHING` → `MATCHED` / `UNCERTAIN` / `MISSING_DOC` → `AWAITING_APPROVAL` → `APPROVED` → `EMAILED` → `DONE`",
+        "height": 260,
+        "width": 5200,
+        "color": 5
+      },
+      "id": "682dd81d-8915-4e35-8638-b584e46efea2",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake + CONFIG\nWebhook receives bank lines + invoices (JSON arrays or CSV strings) → `CONFIG — Reconciliation` holds thresholds, firm/sender, currency, approval value, Telegram chat ID.",
+        "height": 420,
+        "width": 760,
+        "color": 4
+      },
+      "id": "fb6a65b2-da4d-48d4-897e-526149b8c455",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Normalize + log NEW → MATCHING\nCode normalizes amounts, dates and references → each bank line appended to the Reconciliation tab as `NEW`, then flipped to `MATCHING`.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "7042fa8f-574a-48c7-a608-9dc603609000",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Deterministic pre-match (no AI)\nExact amount + reference = high score (`MATCHED`); amount + date window = medium (`UNCERTAIN`); no candidate = `MISSING_DOC`. AI never invents amounts.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "4e10f29d-a169-4ae8-a64e-e303817945c7",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — AI explain + draft (uncertain/missing only)\nAI Agent + Structured Output Parser: match_score, match_reason, risk_flags, email_subject, email_body, needs_human_review. Matched lines skip AI.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "56dd6e74-38b5-4cf0-a2e9-d3effe7fdcdf",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2580,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Human approval gate\nDraft saved to Sheets as `AWAITING_APPROVAL`. Gmail fires ONLY when approval_status = `APPROVED`; otherwise nothing is sent.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "6634e985-1eff-40d4-a19a-d318a0c6e001",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3600,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Email log + Telegram digest\nSent emails logged (`EMAILED` → `DONE`), branches merge, Telegram notifies the accountant with counts needing review.",
+        "height": 420,
+        "width": 1380,
+        "color": 4
+      },
+      "id": "ef9481c9-b255-4043-b4d0-908f17e582a2",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3600,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bank-reconciliation",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "9e10a0c9-f589-483b-b185-677c9f14c341",
+      "name": "Webhook — Bank Statement Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "09692a85-2143-4d37-b906-5f6df515a628"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7ee5d6b-228e-4558-be8c-e601c3a99cf6",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "6226f459-10a5-4636-a694-946fc8d29616",
+              "name": "firm_name",
+              "type": "string",
+              "value": "PASTE_YOUR_FIRM_NAME"
+            },
+            {
+              "id": "07fe827f-2dbd-4f35-8587-0cf3ac499fe3",
+              "name": "sender_name",
+              "type": "string",
+              "value": "PASTE_YOUR_SENDER_NAME"
+            },
+            {
+              "id": "f0954786-dc6f-48af-b262-2685445cdc0e",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "ea680fee-82ae-4f61-9551-fb358f0ed9c3",
+              "name": "lookback_days",
+              "type": "string",
+              "value": "45"
+            },
+            {
+              "id": "3491ef96-7f8d-4f0e-b62d-f733fdb5ef89",
+              "name": "date_window_days",
+              "type": "string",
+              "value": "7"
+            },
+            {
+              "id": "34060c17-14e3-4467-a2ad-b89f5cafa41b",
+              "name": "high_match_threshold",
+              "type": "string",
+              "value": "90"
+            },
+            {
+              "id": "a9cb6212-a5ab-420a-95e7-0cf1bca5a7bd",
+              "name": "medium_match_threshold",
+              "type": "string",
+              "value": "60"
+            },
+            {
+              "id": "36970818-175f-47dc-8957-6f482375f8a9",
+              "name": "approval_column",
+              "type": "string",
+              "value": "Approval Status"
+            },
+            {
+              "id": "a60e5e5a-206f-48f3-9b53-536b7647f8a4",
+              "name": "approval_value",
+              "type": "string",
+              "value": "APPROVED"
+            },
+            {
+              "id": "60d4f47d-40f4-4ea3-8795-f5648f1c609a",
+              "name": "reconciliation_tab",
+              "type": "string",
+              "value": "Reconciliation"
+            },
+            {
+              "id": "3a2f599b-dad9-4d3f-b070-5a39415c68d9",
+              "name": "email_log_tab",
+              "type": "string",
+              "value": "Email Log"
+            },
+            {
+              "id": "0c4d0859-ed43-4c7d-b158-54eb0cebc13a",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a3bf7c9-ae55-4e51-9235-c0ae3c02647f",
+      "name": "CONFIG — Reconciliation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize bank lines + invoices from JSON arrays or CSV text.\n// Payload: { client_name, client_email, bank_lines: [...], invoices: [...] }\n//      or: { client_name, client_email, bank_csv: \"date,amount,...\", invoices_csv: \"...\" }\nconst body = $input.first().json.body || $input.first().json || {};\n\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [], cell = '', quoted = false;\n  const s = String(text || '');\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (quoted) {\n      if (ch === '\"' && s[i + 1] === '\"') { cell += '\"'; i++; }\n      else if (ch === '\"') quoted = false;\n      else cell += ch;\n    } else if (ch === '\"') quoted = true;\n    else if (ch === ',') { row.push(cell); cell = ''; }\n    else if (ch === '\\n') { row.push(cell); rows.push(row); row = []; cell = ''; }\n    else if (ch !== '\\r') cell += ch;\n  }\n  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }\n  const clean = rows.filter(r => r.some(c => String(c).trim() !== ''));\n  if (!clean.length) return [];\n  const headers = clean[0].map(h => String(h).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));\n  return clean.slice(1).map(r => {\n    const o = {};\n    headers.forEach((h, i) => { o[h] = (r[i] || '').trim(); });\n    return o;\n  });\n}\nfunction pick(o, keys) {\n  for (const k of keys) if (o && o[k] !== undefined && o[k] !== '') return o[k];\n  return '';\n}\nfunction amount(v) {\n  if (typeof v === 'number') return Math.abs(v);\n  let s = String(v || '').trim();\n  const neg = /^\\(.*\\)$/.test(s) || s.startsWith('-');\n  s = s.replace(/[^0-9.]/g, '');\n  const n = parseFloat(s);\n  return isNaN(n) ? 0 : Math.abs(n);\n}\nfunction isoDate(v) {\n  const d = new Date(v);\n  return isNaN(d.getTime()) ? String(v || '') : d.toISOString().slice(0, 10);\n}\nfunction normRef(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }\n\nconst rawLines = body.bank_lines || body.statement_lines || body.lines || parseCsv(body.bank_csv || body.statement_csv);\nconst rawInvoices = body.invoices || parseCsv(body.invoices_csv || body.invoice_csv);\n\nconst invoices = (Array.isArray(rawInvoices) ? rawInvoices : []).map((inv, i) => ({\n  invoice_id: String(pick(inv, ['invoice_id', 'id', 'invoice_number', 'number']) || ('INV-' + (i + 1))),\n  reference: normRef(pick(inv, ['reference', 'ref', 'payment_reference', 'invoice_number', 'number', 'invoice_id', 'id'])),\n  amount: amount(pick(inv, ['amount', 'total', 'amount_due', 'value'])),\n  date: isoDate(pick(inv, ['date', 'invoice_date', 'due_date', 'issued_at'])),\n  client_name: String(pick(inv, ['client_name', 'client', 'customer_name']) || body.client_name || ''),\n  client_email: String(pick(inv, ['client_email', 'email', 'customer_email']) || body.client_email || ''),\n  description: String(pick(inv, ['description', 'details', 'notes']) || ''),\n}));\n\nconst lines = (Array.isArray(rawLines) ? rawLines : []).map((ln, i) => {\n  const date = isoDate(pick(ln, ['date', 'transaction_date', 'posted_date', 'value_date']));\n  const amt = amount(pick(ln, ['amount', 'value', 'credit', 'debit', 'transaction_amount']));\n  const reference = normRef(pick(ln, ['reference', 'ref', 'payment_reference', 'transaction_id']));\n  return { json: {\n    line_id: String(pick(ln, ['line_id', 'id', 'transaction_id']) || ('LINE-' + (i + 1) + '-' + date + '-' + amt.toFixed(2))),\n    client_name: String(pick(ln, ['client_name', 'client', 'customer_name']) || body.client_name || ''),\n    client_email: String(pick(ln, ['client_email', 'email', 'customer_email']) || body.client_email || ''),\n    bank_date: date,\n    bank_amount: amt,\n    bank_reference: reference,\n    bank_description: String(pick(ln, ['description', 'details', 'narrative', 'memo']) || ''),\n    approval_status: String(pick(ln, ['approval_status', 'approval']) || body.approval_status || '').toUpperCase(),\n    invoices_json: JSON.stringify(invoices),\n    status: 'NEW',\n  }};\n});\nreturn lines.length ? lines : [{ json: { line_id: 'LINE-EMPTY', client_name: body.client_name || '', client_email: body.client_email || '', bank_date: '', bank_amount: 0, bank_reference: '', bank_description: 'No bank lines in payload', approval_status: '', invoices_json: JSON.stringify(invoices), status: 'NEW' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "86ab22f7-d26a-4324-bf18-2f0f204f151c",
+      "name": "Code — Normalize Bank Lines & Invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Reconciliation"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $json.line_id }}",
+            "Client Name": "={{ $json.client_name }}",
+            "Client Email": "={{ $json.client_email }}",
+            "Bank Date": "={{ $json.bank_date }}",
+            "Bank Amount": "={{ $json.bank_amount }}",
+            "Bank Reference": "={{ $json.bank_reference }}",
+            "Bank Description": "={{ $json.bank_description }}",
+            "Approval Status": "={{ $json.approval_status }}",
+            "Status": "NEW"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d2c7d431-1ae7-46f6-9837-27ba39905c94",
+      "name": "Log Bank Lines — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Reconciliation"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Line ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $('Code — Normalize Bank Lines & Invoices').item.json.line_id }}",
+            "Status": "MATCHING"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "4198c90d-e884-467a-9ed8-77757b51f641",
+      "name": "Update Sheet — Status MATCHING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic pre-matching BEFORE any AI. Scores are computed here only;\n// the AI later explains uncertain cases and drafts emails — it never sets amounts.\nconst cfg = $('CONFIG — Reconciliation').first().json;\nconst high = Number(cfg.high_match_threshold || 90);\nconst medium = Number(cfg.medium_match_threshold || 60);\nconst windowDays = Number(cfg.date_window_days || 7);\nconst lookbackDays = Number(cfg.lookback_days || 45);\nconst lines = $('Code — Normalize Bank Lines & Invoices').all().map(i => i.json);\nconst invoices = lines.length ? JSON.parse(lines[0].invoices_json || '[]') : [];\n\nfunction dayDiff(a, b) {\n  const da = new Date(a), db = new Date(b);\n  if (isNaN(da.getTime()) || isNaN(db.getTime())) return null;\n  return Math.abs(Math.round((da - db) / 86400000));\n}\n\nreturn lines.map(ln => {\n  const scored = invoices.map(inv => {\n    const amountEq = Math.abs(Number(inv.amount) - Number(ln.bank_amount)) < 0.01;\n    const descRef = String(ln.bank_description || '').toUpperCase().replace(/[^A-Z0-9]/g, '');\n    const refEq = !!inv.reference && (inv.reference === ln.bank_reference || descRef.includes(inv.reference));\n    const diff = dayDiff(ln.bank_date, inv.date);\n    const inWindow = diff !== null && diff <= windowDays;\n    const stale = diff !== null && diff > lookbackDays;\n    let score = 0, basis = 'no candidate';\n    if (amountEq && refEq) { score = 100; basis = 'exact amount + reference match'; }\n    else if (amountEq && inWindow) { score = 75; basis = 'amount match within date window'; }\n    else if (amountEq) { score = 60; basis = 'amount match only'; }\n    else if (refEq) { score = 50; basis = 'reference match, amount differs'; }\n    if (stale && score > 0) { score = Math.min(score, 55); basis += '; outside lookback window'; }\n    return { inv, score, basis, diff, stale };\n  }).sort((a, b) => b.score - a.score);\n\n  const best = scored[0] || { inv: null, score: 0, basis: 'no candidate', stale: false };\n  const tied = scored.length > 1 && scored[1].score === best.score && best.score > 0;\n  const flags = [];\n  if (tied) flags.push('multiple invoices tie at the top score');\n  if (best.stale) flags.push('candidate invoice is outside the lookback window');\n  if (!ln.client_email) flags.push('no client email on file');\n\n  let deterministic_status = 'MISSING_DOC';\n  if (best.score >= high && !tied) deterministic_status = 'MATCHED';\n  else if (best.score >= medium) deterministic_status = 'UNCERTAIN';\n\n  return { json: {\n    ...ln,\n    deterministic_status,\n    deterministic_score: best.score,\n    match_basis: best.basis,\n    matched_invoice_id: best.score >= medium && best.inv ? best.inv.invoice_id : '',\n    candidate_invoice: best.inv ? JSON.stringify(best.inv) : '',\n    risk_flags: flags.join('; '),\n    status: deterministic_status,\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "49952b8c-c203-4e09-a391-ce304a396228",
+      "name": "Code — Deterministic Pre-Match",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1f802203-662b-4bec-a471-91fccd7b3220",
+              "leftValue": "={{ $json.deterministic_status }}",
+              "rightValue": "MATCHED",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals",
+                "name": "filter.operator.string.notEquals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "9db70664-cf6e-48c4-ba29-0c5f11c305b7",
+      "name": "IF — Needs AI Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Reconciliation"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Line ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $json.line_id }}",
+            "Matched Invoice ID": "={{ $json.matched_invoice_id }}",
+            "Match Score": "={{ $json.deterministic_score }}",
+            "Match Reason": "={{ $json.match_basis }}",
+            "Risk Flags": "={{ $json.risk_flags }}",
+            "Deterministic Status": "MATCHED",
+            "Status": "MATCHED"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "4346f778-b28d-4a6e-b77a-78dbc051331c",
+      "name": "Update Sheet — Status MATCHED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an accounting assistant for {{ $('CONFIG — Reconciliation').first().json.firm_name }}. You explain a deterministic bank-reconciliation result and draft a polite missing-document request email.\n\nHARD RULES:\n- Use ONLY the amounts, dates, references and invoice IDs given in the user message. Never invent or change an amount, date, reference or invoice number.\n- The deterministic score and status were computed by code; your match_score must stay within 10 points of it and must not turn a MISSING_DOC line into a match.\n- If status is MISSING_DOC, ask the client for the invoice/receipt/supporting document for that exact bank line. If UNCERTAIN, ask them to confirm which invoice the payment relates to.\n- Sign the email as {{ $('CONFIG — Reconciliation').first().json.sender_name }} from {{ $('CONFIG — Reconciliation').first().json.firm_name }}. Currency: {{ $('CONFIG — Reconciliation').first().json.currency }}.\n- Set needs_human_review to true whenever the status is not MATCHED or any risk flag is present.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Bank line:\nLine ID: {{ $json.line_id }}\nClient: {{ $json.client_name }} ({{ $json.client_email }})\nDate: {{ $json.bank_date }}\nAmount: {{ $json.bank_amount }}\nReference: {{ $json.bank_reference }}\nDescription: {{ $json.bank_description }}\n\nDeterministic result (computed by code, do not override):\nStatus: {{ $json.deterministic_status }}\nScore: {{ $json.deterministic_score }}\nBasis: {{ $json.match_basis }}\nMatched invoice ID: {{ $json.matched_invoice_id }}\nCandidate invoice JSON: {{ $json.candidate_invoice }}\nRisk flags: {{ $json.risk_flags }}\n\nExplain the match result and draft the client email."
+      },
+      "id": "30a7ba81-5b9d-405d-beb0-c2600677fc99",
+      "name": "AI Agent — Explain Match & Draft Chase Email",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "ab3e2f39-f279-46cf-8e4c-c12e0f31073c",
+      "name": "OpenAI Chat Model — Reconciliation",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"match_score\": 0,\n  \"match_reason\": \"short explanation grounded only in the supplied bank line and candidate invoice\",\n  \"risk_flags\": \"comma-separated risks, or empty string if none\",\n  \"email_subject\": \"subject line for the missing-document request\",\n  \"email_body\": \"full polite email body asking for the missing document or confirmation\",\n  \"needs_human_review\": true\n}"
+      },
+      "id": "bac3c510-a9f8-4ab6-a73d-2d0bb7f2aefc",
+      "name": "Structured Output Parser — Match & Draft",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Zip AI drafts back onto the uncertain/missing lines (same order) and apply\n// the human approval gate. Email may send ONLY when approval_status equals\n// the configured approval value; otherwise the line waits in the sheet.\nconst cfg = $('CONFIG — Reconciliation').first().json;\nconst approvalValue = String(cfg.approval_value || 'APPROVED').toUpperCase();\nconst flagged = $('Code — Deterministic Pre-Match').all().map(i => i.json)\n  .filter(l => l.deterministic_status !== 'MATCHED');\nconst drafts = $input.all().map(i => i.json.output || i.json || {});\n\nreturn flagged.map((ln, i) => {\n  const d = drafts[i] || {};\n  const approved = String(ln.approval_status || '').toUpperCase() === approvalValue;\n  return { json: {\n    ...ln,\n    match_score: typeof d.match_score === 'number' ? d.match_score : ln.deterministic_score,\n    match_reason: d.match_reason || ln.match_basis,\n    risk_flags: [ln.risk_flags, d.risk_flags].filter(Boolean).join('; '),\n    email_subject: d.email_subject || '',\n    email_body: d.email_body || '',\n    needs_human_review: d.needs_human_review !== false,\n    approval_status: approved ? approvalValue : (ln.approval_status || ''),\n    status: approved ? 'APPROVED' : 'AWAITING_APPROVAL',\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e6d9088f-c7ab-45bb-b044-95bbbf42ce9c",
+      "name": "Code — Merge AI Draft & Approval Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Reconciliation"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Line ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.line_id }}",
+            "Matched Invoice ID": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.matched_invoice_id }}",
+            "Deterministic Status": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.deterministic_status }}",
+            "Match Score": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.match_score }}",
+            "Match Reason": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.match_reason }}",
+            "Risk Flags": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.risk_flags }}",
+            "Email Subject": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.email_subject }}",
+            "Email Body": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.email_body }}",
+            "Needs Human Review": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.needs_human_review }}",
+            "Approval Status": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.approval_status }}",
+            "Status": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.status }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "11b012cf-72bc-45cc-aed5-062fe437df8b",
+      "name": "Update Sheet — Draft Saved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a891ca7c-8378-494d-a191-26fe4bfbf0a2",
+              "leftValue": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.status }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "54db8995-89ab-44dc-8388-6d86fb37145c",
+      "name": "IF — Approved to Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "emailType": "text",
+        "sendTo": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.client_email }}",
+        "subject": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.email_subject }}",
+        "message": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.email_body }}",
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      },
+      "id": "8d826d19-452b-4242-b726-87fa6232af45",
+      "name": "Gmail — Send Missing-Document Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2640,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Email Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.line_id }}",
+            "Client Email": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.client_email }}",
+            "Email Subject": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.email_subject }}",
+            "Sent At": "={{ $now.toISO() }}",
+            "Status": "EMAILED"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1560f0d8-d37a-4ddb-a2f7-afe9680a6fbc",
+      "name": "Log Email — Status EMAILED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Reconciliation"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Line ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Line ID": "={{ $('Code — Merge AI Draft & Approval Gate').item.json.line_id }}",
+            "Status": "DONE"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1c72da2c-3399-47cd-9cfa-152e74486dc5",
+      "name": "Update Sheet — Status DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "id": "fb2bac13-e510-4ac4-b1bd-78ab8c1b1659",
+      "name": "Merge — All Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one Telegram digest for the accountant from the source nodes.\nfunction safeAll(name) {\n  try { return $(name).all().map(i => i.json); } catch (e) { return []; }\n}\nconst cfg = $('CONFIG — Reconciliation').first().json;\nconst lines = safeAll('Code — Deterministic Pre-Match');\nconst flagged = safeAll('Code — Merge AI Draft & Approval Gate');\nconst matched = lines.filter(l => l.deterministic_status === 'MATCHED').length;\nconst uncertain = lines.filter(l => l.deterministic_status === 'UNCERTAIN').length;\nconst missing = lines.filter(l => l.deterministic_status === 'MISSING_DOC').length;\nconst awaiting = flagged.filter(l => l.status === 'AWAITING_APPROVAL').length;\nconst emailed = flagged.filter(l => l.status === 'APPROVED').length;\nconst client = lines.length ? (lines[0].client_name || 'client') : 'client';\nconst out = [\n  '🧾 Bank reconciliation — ' + client,\n  '',\n  'Bank lines processed: ' + lines.length,\n  '✅ Matched: ' + matched,\n  '⚠️ Uncertain: ' + uncertain,\n  '❓ Missing document: ' + missing,\n  '✉️ Chase emails sent (approved): ' + emailed,\n  '🛑 Awaiting your approval in Sheets: ' + awaiting,\n];\nif (awaiting > 0) {\n  out.push('', 'Review the drafts in the Reconciliation tab, set Approval Status to ' +\n    String(cfg.approval_value || 'APPROVED') + ', then re-submit those lines to send. Nothing was emailed without approval.');\n}\nreturn [{ json: { digest: out.join('\\n'), total: lines.length, matched, uncertain, missing, awaiting, emailed } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "909c07da-ea3a-4fb1-a6b1-c0b7ee9e316e",
+      "name": "Code — Build Accountant Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Reconciliation').first().json.telegram_chat_id }}",
+        "text": "={{ $json.digest }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "34c59541-6569-4f65-81eb-4c08eae187cd",
+      "name": "Telegram — Notify Accountant",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3840,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Bank Statement Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Reconciliation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Reconciliation": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Bank Lines & Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Bank Lines & Invoices": {
+      "main": [
+        [
+          {
+            "node": "Log Bank Lines — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Bank Lines — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status MATCHING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status MATCHING": {
+      "main": [
+        [
+          {
+            "node": "Code — Deterministic Pre-Match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Deterministic Pre-Match": {
+      "main": [
+        [
+          {
+            "node": "IF — Needs AI Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Needs AI Review?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Explain Match & Draft Chase Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — Status MATCHED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status MATCHED": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Explain Match & Draft Chase Email": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge AI Draft & Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge AI Draft & Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Draft Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Draft Saved": {
+      "main": [
+        [
+          {
+            "node": "IF — Approved to Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Approved to Email?": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Missing-Document Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Missing-Document Email": {
+      "main": [
+        [
+          {
+            "node": "Log Email — Status EMAILED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Email — Status EMAILED": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status DONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status DONE": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge — All Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Accountant Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Accountant Digest": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Accountant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Reconciliation": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Explain Match & Draft Chase Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Match & Draft": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Explain Match & Draft Chase Email",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

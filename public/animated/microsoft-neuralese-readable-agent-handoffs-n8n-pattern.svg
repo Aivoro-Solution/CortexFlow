@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Readable agent handoff passing through a gate">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<g stroke="#111" stroke-width="1" opacity="0.12"><path d="M0 50H800M0 100H800M0 150H800M0 200H800M0 250H800M0 300H800M0 350H800M0 400H800M50 0V450M100 0V450M150 0V450M200 0V450M250 0V450M300 0V450M350 0V450M400 0V450M450 0V450M500 0V450M550 0V450M600 0V450M650 0V450M700 0V450M750 0V450"/></g>
+<g fill="none" stroke="#111" stroke-width="6"><rect x="90" y="150" width="150" height="150"/><rect x="560" y="150" width="150" height="150"/><path d="M240 225H560"/></g>
+<circle cx="165" cy="225" r="42" fill="none" stroke="#111" stroke-width="6"><animate attributeName="r" values="42;48;42" dur="8s" repeatCount="indefinite"/></circle>
+<circle cx="635" cy="225" r="42" fill="none" stroke="#111" stroke-width="6"><animate attributeName="r" values="48;42;48" dur="8s" repeatCount="indefinite"/></circle>
+<g><rect x="355" y="185" width="90" height="80" fill="#FF4D00" stroke="#111" stroke-width="6"><animateTransform attributeName="transform" type="translate" values="-70 0;70 0;-70 0" dur="12s" repeatCount="indefinite"/></rect><path d="M375 210h50M375 230h50M375 250h32" stroke="#111" stroke-width="6"><animateTransform attributeName="transform" type="translate" values="-70 0;70 0;-70 0" dur="12s" repeatCount="indefinite"/></path></g>
+<g stroke="#111" stroke-width="6"><path d="M400 110v230"/><circle cx="400" cy="110" r="18" fill="#FFFDF5"><animateTransform attributeName="transform" type="rotate" from="0 400 110" to="360 400 110" dur="36s" repeatCount="indefinite"/></circle></g>
+</svg>

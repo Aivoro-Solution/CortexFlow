@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<!-- empty mapper tray -->
+<g stroke="#111" stroke-width="5" fill="#fff">
+<rect x="120" y="110" width="360" height="240"/>
+<rect x="150" y="145" width="300" height="38" fill="#FFFDF5"/>
+<rect x="150" y="200" width="300" height="38" fill="#FFFDF5"/>
+<rect x="150" y="255" width="300" height="38" fill="#FFFDF5"/>
+</g>
+<g fill="#111" opacity="0.25">
+<circle cx="180" cy="164" r="7"/><circle cx="180" cy="219" r="7"/><circle cx="180" cy="274" r="7"/>
+</g>
+<!-- fields request envelope sliding, empty ring -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="12s" repeatCount="indefinite"/>
+<g stroke="#111" stroke-width="5" fill="#fff"><rect x="520" y="150" width="170" height="110"/><path d="M520 150 L605 220 L690 150" fill="none"/></g>
+<circle cx="650" cy="230" r="20" fill="none" stroke="#FF4D00" stroke-width="6">
+<animate attributeName="r" values="18;23;18" dur="6s" repeatCount="indefinite"/>
+</circle>
+</g>
+<!-- credential key card arriving late -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 26; 0 0; 0 26" dur="12s" repeatCount="indefinite"/>
+<g stroke="#111" stroke-width="5" fill="#FF4D00"><rect x="560" y="300" width="110" height="70"/></g>
+<circle cx="590" cy="335" r="12" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+<path d="M602 335 H650 M635 335 V355 M650 335 V350" stroke="#111" stroke-width="5" fill="none"/>
+</g>
+<!-- slow dial -->
+<g>
+<animateTransform attributeName="transform" type="rotate" from="0 180 80" to="360 180 80" dur="40s" repeatCount="indefinite"/>
+<circle cx="180" cy="80" r="26" fill="#fff" stroke="#111" stroke-width="5"/>
+<path d="M180 80 L180 58" stroke="#FF4D00" stroke-width="6"/>
+</g>
+<rect x="120" y="380" width="560" height="10" fill="#111"/>
+</svg>

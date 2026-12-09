@@ -1,0 +1,784 @@
+{
+  "name": "Webhook Payload Contract Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🛡️ WEBHOOK PAYLOAD CONTRACT GUARD\n**What it does:** Point a sender at this webhook instead of your real workflow. Every payload is checked against a contract you define (required fields, types, formats, numeric ranges) **before** anything downstream runs → safe payloads are forwarded to your real webhook URL, breaking payloads are quarantined in Google Sheets and never forwarded → AI explains the drift in plain English → Telegram tells you the verdict.\n\n**You'll need:**\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credential\n- Telegram bot token + your chat ID (@BotFather → /newbot)\n- The downstream webhook URL that should receive only valid payloads\n\n**Status flow in Sheets:** `NEW` → `CHECKING` → `PASSED` / `QUARANTINED` → `DONE`\n**Verdicts:** `PASS` / `WARN` (e.g. extra unread fields) forward · `BLOCK` (missing / mistyped / drifted field) quarantines.",
+        "height": 240,
+        "width": 4300,
+        "color": 5
+      },
+      "id": "3ca1d182-a7a4-48dd-b86f-4e680736fb5e",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake + CONFIG\n`Webhook — Payload Intake` (POST, response mode: last node) receives the payload. `CONFIG — Contract Guard` holds every user-editable value: downstream URL, the contract rules JSON, extra-field policy, sheet + Telegram settings.",
+        "height": 420,
+        "width": 760,
+        "color": 4
+      },
+      "id": "6408cfc6-bfae-4ae4-b33f-a057d88e260d",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Deterministic contract check + log\n`Code — Validate Payload Contract` checks required dot-paths, types (catches number-as-string), formats (ISO 8601 vs epoch-seconds drift, email, URL) and numeric ranges (catches cents-vs-units jumps). Extra fields only warn unless you block them. Row logs as `NEW` → `CHECKING`.",
+        "height": 420,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "ee2c9b9c-7b8b-4391-b424-80a979f689af",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — AI explains the drift (never decides alone)\nAI Agent + Structured Output Parser classify severity, explain breaking vs harmless drift, and suggest a fix for the sender. A deterministic `BLOCK` can never be overridden by the AI.",
+        "height": 420,
+        "width": 760,
+        "color": 4
+      },
+      "id": "d4148287-492f-4a6f-86c4-007b6f701c02",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Forward or quarantine\nSheet flips to `PASSED` or `QUARANTINED`. Only safe payloads are POSTed unchanged to your downstream URL, then the row flips to `DONE`. Blocked payloads are never forwarded — no junk reaches Sheets/Telegram/CRM steps downstream.",
+        "height": 420,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "1475b199-9b2a-4677-8c00-9c1f105bbabd",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2520,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Telegram verdict\nBoth branches merge → one summary (verdict, issues, AI explanation, forward result) → Telegram. Fail loud, quarantine, fix the sender — instead of silently writing bad data.",
+        "height": 420,
+        "width": 760,
+        "color": 4
+      },
+      "id": "31d68f5f-98da-413f-b76e-44fcc2753fed",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3720,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-contract-guard",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "b88939db-57f5-4978-8e08-20409c81309a",
+      "name": "Webhook — Payload Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a04102fc-4a47-4f55-adfc-e290dc1e5379",
+              "name": "source_name",
+              "type": "string",
+              "value": "PASTE_YOUR_SOURCE_SYSTEM"
+            },
+            {
+              "id": "6e181241-457e-4694-8450-8134eab947b8",
+              "name": "downstream_forward_url",
+              "type": "string",
+              "value": "PASTE_YOUR_DOWNSTREAM_WEBHOOK_URL"
+            },
+            {
+              "id": "9aa864f2-e227-4c2d-8bc8-422d6e0b3faf",
+              "name": "contract_rules_json",
+              "type": "string",
+              "value": "{\"required\": [{\"path\": \"event_id\", \"type\": \"string\"}, {\"path\": \"event_type\", \"type\": \"string\"}, {\"path\": \"created_at\", \"type\": \"string\", \"format\": \"iso8601\"}, {\"path\": \"customer.email\", \"type\": \"string\", \"format\": \"email\"}, {\"path\": \"amount\", \"type\": \"number\", \"min\": 0, \"max\": 100000}, {\"path\": \"currency\", \"type\": \"string\"}]}"
+            },
+            {
+              "id": "64a698ac-b010-43a5-a985-7153718620c5",
+              "name": "block_on_extra_fields",
+              "type": "string",
+              "value": "false"
+            },
+            {
+              "id": "546a0bbe-83cf-43b0-90df-a877baf56ff6",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "800adfb7-28c1-400c-838e-d8bc97496c60",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Contract Log"
+            },
+            {
+              "id": "359a36f6-41bb-4573-b6e6-82d270ac5b4d",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e9d23958-2bef-4e34-80f8-2169a93e6c8d",
+      "name": "CONFIG — Contract Guard",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic webhook contract validation. The AI later only explains\n// this result; it can never override a BLOCK.\nconst cfg = $('CONFIG — Contract Guard').first().json;\nconst hook = $('Webhook — Payload Intake').first().json || {};\nconst payload = (hook.body && typeof hook.body === 'object') ? hook.body : hook;\n\nlet rules = { required: [] };\ntry { rules = JSON.parse(cfg.contract_rules_json || '{}'); } catch (e) {\n  return [{ json: {\n    guard_event_id: 'evt_' + Date.now(), received_at: new Date().toISOString(),\n    source_name: cfg.source_name || '', verdict: 'BLOCK', issue_count: 1,\n    blocking_issue_count: 1, warning_count: 0,\n    issues_json: JSON.stringify([{ path: '(config)', kind: 'bad_contract_rules', expected: 'valid JSON in contract_rules_json', actual: String(e.message), severity: 'blocking' }]),\n    issues_summary: 'contract_rules_json is not valid JSON: ' + e.message,\n    extra_fields: '', fingerprint: 'bad-config',\n    payload_json: JSON.stringify(payload).slice(0, 4000), status: 'NEW',\n  } }];\n}\nconst required = Array.isArray(rules.required) ? rules.required : [];\nconst blockOnExtra = String(cfg.block_on_extra_fields || 'false').toLowerCase() === 'true';\nconst issues = [];\nconst add = (path, kind, expected, actual, severity) =>\n  issues.push({ path, kind, expected, actual, severity: severity || 'blocking' });\n\nfunction getPath(obj, path) {\n  let cur = obj;\n  for (const part of String(path).split('.')) {\n    if (cur === null || typeof cur !== 'object' || !(part in cur)) return undefined;\n    cur = cur[part];\n  }\n  return cur;\n}\nfunction typeOf(v) {\n  if (v === null) return 'null';\n  if (Array.isArray(v)) return 'array';\n  return typeof v; // string | number | boolean | object\n}\nfunction looksLikeEpochSeconds(v) {\n  // 9-11 digit integer (optionally as a string) in a plausible epoch range\n  const s = String(v).trim();\n  if (!/^\\d{9,11}$/.test(s)) return false;\n  const n = Number(s);\n  return n >= 946684800 && n <= 4102444800; // 2000-01-01 .. 2100-01-01\n}\nfunction checkFormat(path, value, format) {\n  const s = String(value);\n  if (format === 'iso8601') {\n    if (looksLikeEpochSeconds(value)) {\n      add(path, 'format_drift', 'ISO 8601 date-time string', 'epoch-seconds value: ' + s);\n    } else if (!/^\\d{4}-\\d{2}-\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:?\\d{2})?)?$/.test(s) || isNaN(Date.parse(s))) {\n      add(path, 'bad_format', 'ISO 8601 date-time string', s);\n    }\n  } else if (format === 'epoch_seconds') {\n    if (!looksLikeEpochSeconds(value)) add(path, 'bad_format', 'epoch-seconds integer', s);\n  } else if (format === 'email') {\n    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(s)) add(path, 'bad_format', 'email address', s);\n  } else if (format === 'url') {\n    try { new URL(s); } catch (e) { add(path, 'bad_format', 'valid URL', s); }\n  }\n}\n\nfor (const rule of required) {\n  const value = getPath(payload, rule.path);\n  if (value === undefined || value === null || value === '') {\n    add(rule.path, 'missing_field', (rule.type || 'present') + (rule.format ? ' (' + rule.format + ')' : ''), value === undefined ? 'missing' : String(value));\n    continue;\n  }\n  if (rule.type && typeOf(value) !== rule.type) {\n    // e.g. amount arriving as \"1299\" (string) instead of 1299 (number)\n    add(rule.path, 'type_drift', rule.type, typeOf(value) + ': ' + JSON.stringify(value).slice(0, 80));\n    continue;\n  }\n  if (rule.format) checkFormat(rule.path, value, rule.format);\n  if (typeof value === 'number') {\n    if (rule.min !== undefined && value < Number(rule.min))\n      add(rule.path, 'out_of_range', '>= ' + rule.min, String(value));\n    if (rule.max !== undefined && value > Number(rule.max))\n      // e.g. amount suddenly in cents (129900) instead of units (1299)\n      add(rule.path, 'out_of_range', '<= ' + rule.max, String(value));\n  }\n}\n\n// Extra top-level fields the contract does not read: warn, do not block,\n// unless block_on_extra_fields=true in CONFIG.\nconst knownTop = new Set(required.map(r => String(r.path).split('.')[0]));\nconst extra = Object.keys(payload || {}).filter(k => !knownTop.has(k));\nfor (const k of extra) {\n  add(k, 'extra_field', 'not in contract (unread)', typeOf(payload[k]), blockOnExtra ? 'blocking' : 'warning');\n}\n\n// Shape fingerprint: sorted key:type pairs, so a changed payload shape\n// produces a visibly different fingerprint in the sheet.\nfunction shape(obj, prefix, out) {\n  for (const k of Object.keys(obj || {}).sort()) {\n    const v = obj[k], p = prefix ? prefix + '.' + k : k;\n    out.push(p + ':' + typeOf(v));\n    if (v && typeof v === 'object' && !Array.isArray(v)) shape(v, p, out);\n  }\n  return out;\n}\nconst shapeStr = shape(payload, '', []).join('|');\nlet hash = 5381;\nfor (let i = 0; i < shapeStr.length; i++) hash = ((hash << 5) + hash + shapeStr.charCodeAt(i)) >>> 0;\nconst fingerprint = 'shape_' + hash.toString(16);\n\nconst blocking = issues.filter(i => i.severity === 'blocking');\nconst warnings = issues.filter(i => i.severity === 'warning');\nconst verdict = blocking.length ? 'BLOCK' : (warnings.length ? 'WARN' : 'PASS');\n\nreturn [{ json: {\n  guard_event_id: 'evt_' + Date.now() + '_' + fingerprint.slice(6, 12),\n  received_at: new Date().toISOString(),\n  source_name: cfg.source_name || '',\n  verdict,\n  issue_count: issues.length,\n  blocking_issue_count: blocking.length,\n  warning_count: warnings.length,\n  issues_json: JSON.stringify(issues),\n  issues_summary: issues.length\n    ? issues.map(i => '[' + i.severity + '] ' + i.path + ': expected ' + i.expected + ', got ' + i.actual).join('\\n')\n    : 'No issues. Payload matches the contract.',\n  extra_fields: extra.join(', '),\n  fingerprint,\n  payload_json: JSON.stringify(payload).slice(0, 4000),\n  status: 'NEW',\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ffb864a4-dd9d-42c4-aeff-5eadb5e80625",
+      "name": "Code — Validate Payload Contract",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Contract Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Guard Event ID": "={{ $json.guard_event_id }}",
+            "Received At": "={{ $json.received_at }}",
+            "Source": "={{ $json.source_name }}",
+            "Verdict": "={{ $json.verdict }}",
+            "Status": "NEW",
+            "Issue Count": "={{ $json.issue_count }}",
+            "Blocking Issues": "={{ $json.blocking_issue_count }}",
+            "Warnings": "={{ $json.warning_count }}",
+            "Issues": "={{ $json.issues_summary }}",
+            "Extra Fields": "={{ $json.extra_fields }}",
+            "Fingerprint": "={{ $json.fingerprint }}",
+            "Payload JSON": "={{ $json.payload_json }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "15a8bf6c-f774-4383-9fc1-10533681c494",
+      "name": "Log Payload — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Contract Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Guard Event ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Guard Event ID": "={{ $('Code — Validate Payload Contract').item.json.guard_event_id }}",
+            "Status": "CHECKING"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "208cb78c-3e2f-4536-920d-4630781aef72",
+      "name": "Update Sheet — Status CHECKING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You explain webhook payload contract-check results for the source system {{ $('CONFIG — Contract Guard').first().json.source_name }}. A deterministic code check has already produced the verdict and issue list; you classify and explain, you never re-decide.\n\nHARD RULES:\n- If the deterministic verdict is BLOCK, safe_to_forward MUST be false and breaking_change MUST be true. Never override a BLOCK.\n- Extra unread fields are normally harmless (WARN): breaking_change false unless they suggest a renamed/removed required field.\n- Missing fields, number-as-string type drift, ISO 8601 dates replaced by epoch-seconds, and out-of-range amounts (e.g. cents instead of units) are breaking for downstream steps.\n- Use ONLY the issues given. Never invent fields, values, or sender details.\n- suggested_fix must be a concrete instruction the sender can act on (field, expected type/format/range).\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Deterministic verdict: {{ $('Code — Validate Payload Contract').first().json.verdict }}\nBlocking issues: {{ $('Code — Validate Payload Contract').first().json.blocking_issue_count }} | Warnings: {{ $('Code — Validate Payload Contract').first().json.warning_count }}\nExtra fields: {{ $('Code — Validate Payload Contract').first().json.extra_fields }}\nPayload shape fingerprint: {{ $('Code — Validate Payload Contract').first().json.fingerprint }}\n\nIssues (path: expected vs actual):\n{{ $('Code — Validate Payload Contract').first().json.issues_summary }}"
+      },
+      "id": "34b20576-38c2-40a9-a442-4d5d10ebffa7",
+      "name": "AI Agent — Explain Drift",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "c78d7a84-e762-4e56-825b-c05b355436a7",
+      "name": "OpenAI Chat Model — Drift",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"severity\": \"NONE / LOW / MEDIUM / HIGH / CRITICAL\",\n  \"explanation\": \"plain-English explanation of the drift and whether it breaks downstream steps, grounded only in the supplied issues\",\n  \"suggested_fix\": \"concrete fix instruction for the sender, or empty string if none needed\",\n  \"breaking_change\": true,\n  \"safe_to_forward\": false\n}"
+      },
+      "id": "331194aa-98aa-4f09-9a49-e17249706214",
+      "name": "Structured Output Parser — Drift Verdict",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge the AI explanation onto the deterministic verdict and apply the\n// gate. HARD RULE: a deterministic BLOCK is never forwarded, whatever the\n// AI says. The AI may only make the gate stricter (safe_to_forward=false).\nconst check = $('Code — Validate Payload Contract').first().json;\nlet ai = {};\ntry { ai = $('AI Agent — Explain Drift').first().json.output || {}; } catch (e) { ai = {}; }\nconst aiSafe = ai.safe_to_forward !== false;\nconst safe = check.verdict !== 'BLOCK' && aiSafe;\nreturn [{ json: {\n  ...check,\n  ai_severity: ai.severity || (check.verdict === 'BLOCK' ? 'HIGH' : 'LOW'),\n  ai_explanation: ai.explanation || '',\n  suggested_fix: ai.suggested_fix || '',\n  breaking_change: ai.breaking_change === true || check.verdict === 'BLOCK',\n  safe_to_forward: safe,\n  gate_status: safe ? 'PASSED' : 'QUARANTINED',\n  forward_result: safe ? 'pending' : 'not forwarded (quarantined)',\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ee4694f4-bf90-47d4-b16a-f29ab29af856",
+      "name": "Code — Merge AI Verdict & Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Contract Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Guard Event ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Guard Event ID": "={{ $('Code — Merge AI Verdict & Gate').item.json.guard_event_id }}",
+            "Status": "={{ $('Code — Merge AI Verdict & Gate').item.json.gate_status }}",
+            "AI Severity": "={{ $('Code — Merge AI Verdict & Gate').item.json.ai_severity }}",
+            "AI Explanation": "={{ $('Code — Merge AI Verdict & Gate').item.json.ai_explanation }}",
+            "Suggested Fix": "={{ $('Code — Merge AI Verdict & Gate').item.json.suggested_fix }}",
+            "Safe To Forward": "={{ $('Code — Merge AI Verdict & Gate').item.json.safe_to_forward }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "6c6a0089-4297-4d20-8a3a-0f8787bcaeb1",
+      "name": "Update Sheet — PASSED / QUARANTINED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f4267c2e-aa71-4f9c-85a4-fa3651515ee6",
+              "leftValue": "={{ $('Code — Merge AI Verdict & Gate').first().json.safe_to_forward }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "38e51675-f4b9-49c5-8ce1-21b1d0f4b532",
+      "name": "IF — Safe To Forward?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG — Contract Guard').first().json.downstream_forward_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Code — Validate Payload Contract').first().json.payload_json }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b9c2670e-8352-410b-862e-b8a37b239caa",
+      "name": "HTTP — Forward Safe Payload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Contract Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Guard Event ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Guard Event ID": "={{ $('Code — Merge AI Verdict & Gate').item.json.guard_event_id }}",
+            "Status": "DONE",
+            "Forward Result": "forwarded to downstream webhook"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "f113cda9-ab28-4589-86cd-0ac44f49f748",
+      "name": "Update Sheet — Status DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Contract Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Guard Event ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Guard Event ID": "={{ $('Code — Merge AI Verdict & Gate').item.json.guard_event_id }}",
+            "Status": "QUARANTINED",
+            "Forward Result": "not forwarded (quarantined)"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "064b9992-4ec8-4c96-bb97-8619110eb277",
+      "name": "Update Sheet — Quarantine Result",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "id": "4770eb4c-e871-42ae-a50f-95ffb1bf95b0",
+      "name": "Merge — All Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the final Telegram summary from whichever branch ran.\nconst gate = $('Code — Merge AI Verdict & Gate').first().json;\nlet forwardLine = 'Forward result: not forwarded (quarantined in Sheets).';\nif (gate.safe_to_forward) {\n  let downstream = '';\n  try {\n    const r = $('HTTP — Forward Safe Payload').first().json || {};\n    downstream = JSON.stringify(r).slice(0, 200);\n  } catch (e) { downstream = '(no downstream response captured)'; }\n  forwardLine = 'Forward result: forwarded to downstream webhook. Response: ' + downstream;\n}\nconst icon = gate.verdict === 'BLOCK' ? '⛔' : (gate.verdict === 'WARN' ? '⚠️' : '✅');\nconst lines = [\n  icon + ' Webhook contract guard: ' + gate.verdict + ' → ' + (gate.safe_to_forward ? 'DONE (forwarded)' : 'QUARANTINED'),\n  'Source: ' + (gate.source_name || '(unnamed)') + ' | Event: ' + gate.guard_event_id,\n  'Fingerprint: ' + gate.fingerprint + ' | Issues: ' + gate.issue_count +\n    ' (' + gate.blocking_issue_count + ' blocking, ' + gate.warning_count + ' warnings)',\n  '',\n  gate.issues_summary,\n];\nif (gate.ai_explanation) lines.push('', 'AI: ' + gate.ai_explanation);\nif (gate.suggested_fix) lines.push('Suggested fix for sender: ' + gate.suggested_fix);\nlines.push('', forwardLine);\nreturn [{ json: { ...gate, telegram_text: lines.join('\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "42504a5d-6032-4c18-9ba7-257a51fbac1f",
+      "name": "Code — Build Telegram Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Contract Guard').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "e503e278-abf3-43a3-a859-cec1285acdd1",
+      "name": "Telegram — Notify Verdict",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Payload Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Contract Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Contract Guard": {
+      "main": [
+        [
+          {
+            "node": "Code — Validate Payload Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Validate Payload Contract": {
+      "main": [
+        [
+          {
+            "node": "Log Payload — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Payload — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status CHECKING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status CHECKING": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Explain Drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Explain Drift": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge AI Verdict & Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge AI Verdict & Gate": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — PASSED / QUARANTINED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — PASSED / QUARANTINED": {
+      "main": [
+        [
+          {
+            "node": "IF — Safe To Forward?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Safe To Forward?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Forward Safe Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — Quarantine Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Forward Safe Payload": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status DONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status DONE": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Quarantine Result": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — All Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Telegram Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Telegram Summary": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Drift": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Explain Drift",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Drift Verdict": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Explain Drift",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

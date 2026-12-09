@@ -57,6 +57,7 @@ Demand-research picks for the n8n templates library. The daily-workflow-research
 | 2026-12-02 | stateful-booking-bot-crm-sync | Stateful Booking Bot — Slot Lock, Conflict Recovery & CRM Dedup | n8n forum Jobs Dec 1 "Looking for an automation engineer: n8n booking bot & stateful CRM sync workflow" (7 replies / 375 views; buyer closed replies within ~4h saying replies/DMs were a good fit to proceed — spec: slot locking that excludes cancelled slots, multi-step chat state continuity with alternative-slot prompts on conflict instead of restart, HubSpot CRM sync deduped by email match) |
 
 | 2026-12-08 | accounting-bank-reconciliation-doc-chaser | Accounting Bank Reconciliation & Missing-Document Chaser | n8n forum Jobs Dec 7 "[HIRING] Freelancer or duo – AI automation pilot for a Portuguese accounting firm (fixed price)" (137 views — buyer spec: bank statement lines reconciled against invoices with match scoring, missing-document email drafts sent only after human approval, replies/attachments proposed as matches, accountant review of uncertain matches) |
+| 2026-12-09 | webhook-payload-contract-guard | Webhook Payload Contract Guard — Missing Fields, Type & Format Drift Quarantine | n8n forum Dec 4-9 "How do you check that a changed webhook payload won't break the next step?" (15 replies / 139 views — required-field/type checks before side effects, ISO8601→epoch-seconds format drift, cents-vs-units range checks, extra fields warn-only, quarantine before downstream) |
 
 ## Skipped days (no strong demand — never force a weak topic)
 

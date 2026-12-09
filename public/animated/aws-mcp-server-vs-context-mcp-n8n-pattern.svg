@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Two gates with a switch">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="110" y="110" width="180" height="230" fill="#fff"/>
+<rect x="510" y="110" width="180" height="230" fill="#fff"/>
+<path d="M200 340v50M600 340v50M110 390h580"/>
+<circle cx="200" cy="190" r="42"/><circle cx="600" cy="190" r="42"/>
+<path d="M145 285h110M145 310h110M545 285h110M545 310h110"/>
+</g>
+<circle cx="400" cy="340" r="18" fill="#FF4D00" stroke="#111" stroke-width="5"/>
+<g stroke="#111" stroke-width="7" stroke-linecap="round">
+<line x1="400" y1="340" x2="290" y2="230">
+<animateTransform attributeName="transform" type="rotate" values="-18 400 340;18 400 340;-18 400 340" dur="12s" repeatCount="indefinite"/>
+</line>
+</g>
+<circle cx="200" cy="190" r="12" fill="#FF4D00"><animate attributeName="opacity" values="1;0.25;1" dur="8s" repeatCount="indefinite"/></circle>
+<circle cx="600" cy="190" r="12" fill="#111"><animate attributeName="opacity" values="0.25;1;0.25" dur="8s" repeatCount="indefinite"/></circle>
+<g fill="none" stroke="#111" stroke-width="3" stroke-dasharray="8 8">
+<path d="M290 190h90M420 190h90"><animate attributeName="stroke-dashoffset" values="0;-64" dur="8s" repeatCount="indefinite"/></path>
+</g>
+</svg>

@@ -1,3 +1,73 @@
+## 2026-12-09 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:20–11:23 UTC, 1–25 of 451): "cloudflare" #17 20K+ +400% 13h, "neuralese" #24 10K+ +100% 18h (Microsoft AI in breakdown); no n8n/chatbot/MCP/automation entries.
+- **Explore single-seed Classic, US 7d** (AI agent, n8n x2 renders, MCP server, chatbot, AI automation, AI workflow) + n8n US 30d: AI workflow Oops; renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** "autonomous ai agents are …" Breakout, "muse charm" +250%, "amazon ergo" +200%, "amboras ai agent" +180%.
+- **"n8n" US 7d Render A:** "higgsfield" Breakout, "n8n v3" +200%, "n8n open source alternative" +150%, "n8n academy" +100%. **Render B:** "dockerhub n8n" Breakout, "hermes ai" +180%, "vercel" +160%, "n8n academy" +110%.
+- **"MCP server" US 7d:** "mcp server list" +100%, "what is mcp server" +40%, "aws mcp" +40% (morning pick topic).
+- **"chatbot" US 7d:** "hammer ai" +550%, "ai enma" +400%, "britannica"/"cleverbot" +200%.
+
+### PICKED — PUBLISHED 2026-12-09 (evening run)
+- **"neuralese" (#24 Trending Now US, 10K+, +100%)** → `microsoft-neuralese-readable-agent-handoffs-n8n-pattern.md` — "Microsoft Warns Agents Are Talking in Neuralese — Keep Your n8n Handoffs Readable". Distinct from morning AWS MCP pick; no prior neuralese coverage. Verified official Microsoft Dec 8, 2026 post (read directly: 5 steps, legislation first half 2027, neuralese sentence, identity/permissions/outside-model controls) + R&D World (65-page white paper, 2017 term) + ExplainX (no named system/incident/study in post). Catches central — unproven named observation, readable reasoning not guarantee. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (readable-handoff-press, 79 solids, audit passed, line-ends 0/503). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/microsoft-neuralese-readable-agent-handoffs-n8n-pattern/ (HTTP 200).
+
+### Skipped
+- "aws mcp" — published this morning; same day, never twice.
+- "higgsfield" Breakout — Dec 3 Isekai / Dec 7 HappyWan video models; consumer video angle off builder core vs pick.
+- "cloudflare" Trending Now — Dec 9 outage reports unconfirmed as widespread; Cloudflare said no widespread severe incident; generic infra.
+- "amboras ai agent"/"amazon ergo"/"n8n v3"/"vercel" — no new angle or already published.
+- chatbot consumer queries — no builder event.
+
+## 2026-12-09 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:23 UTC, 1–25 of 471): no AI/tech/automation/n8n/chatbot/MCP entries in top 25; tech-adjacent only "vevo" #19 10K+ +500%, "star wars mtg" #20, "dark energy" #21.
+- **Explore single-seed Classic, US 7d** (AI agent, n8n, MCP server, chatbot, AI automation, AI workflow) + n8n US 30d: "n8n" 7d and 30d Related queries "Oops!" both attempts (reCAPTCHA cleared once, no sign-in); renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 10):** "autonomous ai agent workflow updates" Breakout, "amboras ai agent" Breakout, "muse charm" +150%, "dot ai agent" +150%.
+- **"MCP server" US 7d (2 rows):** **"aws mcp server" +50%, "aws mcp" +50%**.
+- **"chatbot" US 7d:** "which are the capabilities of ai chatbots for marketing" +3,700%, "ai enma" +350%, "cleverbot" +250%.
+- **"AI workflow" US 7d:** "autonomous ai agent workflow updates" Breakout, "git" +800%.
+
+### PICKED — PUBLISHED 2026-12-09 (morning run)
+- **"aws mcp server" (+50% rising, only rows for "MCP server", US 7d)** → `aws-mcp-server-vs-context-mcp-n8n-pattern.md` — "AWS Has Two MCP Servers Now — Pick the Right One Before Your n8n Agent Touches Production". Angle: AWS MCP Server (call_aws 15,000+ API ops, IAM, free server, 2 Regions) vs AWS Context MCP (GA Dec 1, 2026 re:Invent, context graph, 3 Regions, $0.04/agent unit after 3,750 free, ontologies/feedback preview, BBVA 54→89→97% vendor-reported). Verified official AWS blog + Classmethod GA report + secondary pricing/docs reporting. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (two-gates-press, 79 solids, audit passed, line-ends 0/503). Template link `/templates/ai-agent-safety-guard/` Step 5 verified live. Live: https://cortexflow.tech/blog/aws-mcp-server-vs-context-mcp-n8n-pattern/ (HTTP 200).
+
+### Skipped
+- "amboras ai agent" Breakout — no dated December event verified again; commerce angle off builder core.
+- "autonomous ai agent workflow updates" Breakout — generic, no dated event.
+- "git" +800% — no clear dated Git event tied to query.
+- chatbot consumer/informational queries — no builder event.
+
+## 2026-12-08 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (https://trends.google.com/trending?geo=US, past 24h, read via live browser 11:20–11:24 UTC): **no AI/tech/automation/n8n/chatbot/MCP/developer-tool/model entries in the top 25**. Tech-adjacent only — "reddit age verification" #21, 10K+, +500%, 14h ago. Morning pick "openclaw" did not reappear.
+- **Explore, single-seed Classic renders, US past 7 days** (seeds "AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow"; "n8n" US 30d attempted): read via live browser, no sign-in. "AI agent" attempt 1 "Oops!", reload loaded. "AI automation" Rising disabled both attempts (Top only). "n8n" 30d "Oops!" both attempts after two cleared google.com/sorry reCAPTCHA checks. Renders labeled, never merged.
+
+### Rising / breakout queries found (single-seed renders)
+- **"AI agent" US 7d (1–5 of 7):** "autonomous ai agent workflow updates" Breakout, "amboras ai agent" +4,600%, "amazon ergo" +900%, "muse charm" +250%, "dot ai agent" +130%.
+- **"n8n" US 7d (1–5 of 16):** **"lm studio" Breakout**, "what does n8n stand for" +550%, "n8n v3" +350%, "n8n certification" +120%, "n8n community nodes" +120%.
+- **"MCP server" US 7d (4 rows):** "anthropic mcp" Breakout, "anthropic mcp server" +400%, "mcp server vs api" +250%, "aws mcp server" +200%.
+- **"chatbot" US 7d (1–5 of 17):** Perplexity-vs-ChatGPT capabilities question Breakout, "ai enma" +350%, "apps like polybuzz" +350%, "courtney goffney" +300%, "secrets ai" +200%.
+- **"AI workflow" US 7d:** "autonomous ai workflow updates" Breakout, "ai workflow builder" Breakout, "ai workflow automation software" Breakout, "ai workflow tools" +250%, "what is ai workflow" +200%.
+
+### PICKED — PUBLISHED 2026-12-08 (evening run)
+- **"lm studio" (Breakout #1 rising related query for "n8n", Google Trends Explore US past 7 days)** → article `lm-studio-0430-local-model-n8n-wire-pattern.md` — "LM Studio 0.4.30 Makes Local Models Easier to Size — Wire One Into n8n Safely". Distinct from morning OpenClaw pick; no prior dedicated LM Studio article. Verified via official LM Studio changelog (read directly) + official Bionic 1.2.5 notes (read directly) + local-server docs reporting: **LM Studio 0.4.30 Dec 5, 2026** (GGUF memory estimates incl. Qwen4 35B-A3B lazy-read embedding tables, Qwen4 defaults, post-quantum LM Link, Mac macOS 13+, reasoning budgets) + **Bionic 1.2.5 Dec 5** (post-quantum HTTPS for Hub/downloads/cloud/MCP/connectors when server supports, Qwen4 too-large fix, keep-in-memory off by default for Qwen4, automatic drafters, llama.cpp 2.86.0/Splash 1.7.6, approvals survive rewinds/forks) + 0.4.29 Nov 25 per-model engine overrides + OpenAI-compatible server port 1234, 127.0.0.1 default. Catches central — two apps/two version lines, post-quantum conditional on both ends/server, no published benchmarks, localhost is security boundary. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (sizing-press.svg, 58 solids, audit passed, line-ends 0/331, readout "DEC 5, 2026 · v0.4.30 · BIONIC 1.2.5 · PORT 1234 · 127.0.0.1 BY DEFAULT"). Internal template link `/templates/ai-agent-safety-guard/` Step 3, verified live. Live: https://cortexflow.tech/blog/lm-studio-0430-local-model-n8n-wire-pattern/ (HTTP 200).
+
+### Skipped (notable)
+- "openclaw" — published this morning; same day, never twice.
+- "amboras ai agent" +4,600% — YC Spring 2026 ecommerce platform; no dated December event verified, commerce angle off builder core (also morning runner-up class).
+- "anthropic mcp" Breakout / +400% — Skills over MCP published Dec 4; Nov 24 anniversary story, no new angle.
+- "aws mcp server" +200% — AWS Context GA Dec 1 re:Invent; enterprise context-graph angle, weaker signal than Breakout pick. Runner-up.
+- "amazon ergo" +900% / "n8n v3" +350% / "dot ai agent" +130% — published Dec 5 / Dec 6 / Dec 2; same stories.
+- "autonomous ai agent workflow updates" / "ai workflow builder" Breakouts — informational/generic, no dated event.
+- "what does n8n stand for" +550% / "n8n certification" / "community nodes" — definitional/career, no dated event.
+- "ai enma" / "apps like polybuzz" / "courtney goffney" / "secrets ai" / Perplexity question — consumer chatbot intent.
+- "reddit age verification" (Trending Now #21) — off-niche.
+
 ## 2026-12-08 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animation of a quoted token falling into the wrong lane while a numeric token passes a sorting gate">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <g fill="none" stroke="#111" stroke-width="6">
+    <rect x="340" y="80" width="120" height="290" fill="#FFFDF5"/>
+    <path d="M340 225 H460"/>
+    <circle cx="400" cy="152" r="34"/>
+    <circle cx="400" cy="298" r="34"/>
+  </g>
+  <g>
+    <rect x="90" y="120" width="110" height="64" fill="#FFFDF5" stroke="#111" stroke-width="5"/>
+    <path d="M120 140 q10 14 0 28 M150 140 q10 14 0 28" fill="none" stroke="#FF4D00" stroke-width="6"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 150 120; 0 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <rect x="90" y="266" width="110" height="64" fill="#FF4D00" stroke="#111" stroke-width="5"/>
+    <circle cx="145" cy="298" r="16" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 420 -114; 0 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <g stroke="#111" stroke-width="4" fill="none">
+    <path d="M620 152 H720 M620 298 H720"/>
+    <path d="M700 132 l20 20 -20 20 M700 278 l20 20 -20 20"/>
+  </g>
+  <circle cx="400" cy="152" r="10" fill="#FF4D00">
+    <animate attributeName="r" values="8;14;8" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <g transform="translate(400 225)">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="40s" repeatCount="indefinite" additive="sum"/>
+    <path d="M-18 0 H18 M0 -18 V18" stroke="#111" stroke-width="4"/>
+  </g>
+</svg>

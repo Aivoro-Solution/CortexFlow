@@ -1,0 +1,1998 @@
+{
+  "name": "WhatsApp Rapid-Message Debounce & Human Handoff Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 💬 WHATSAPP RAPID-MESSAGE DEBOUNCE & HUMAN HANDOFF GUARD\n**What it does:** WhatsApp webhook → dedup by message ID → per-chat owner (bot/human) check → buffer + wait so only the newest of a rapid burst replies (older executions exit SUPERSEDED) → AI reply with a structured `escalate` boolean → owner re-checked right before sending → escalations flip the chat to human, send a holding message, and alert Telegram.\n\n**You'll need:**\n- Meta WhatsApp Business app + phone number ID + access token (developers.facebook.com)\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credential (sheets.google.com)\n- Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Status flow (Messages tab):** `NEW` → `BUFFERED` → `PROCESSING` → `REPLIED` / `HUMAN_HANDOFF` / `SUPERSEDED` / `DUPLICATE_DROPPED`",
+        "height": 260,
+        "width": 7600,
+        "color": 5
+      },
+      "id": "d1ce890f-2b99-4f06-97a5-ca840456d6a3",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake + CONFIG\nWebhook receives Meta's payload. CONFIG holds debounce seconds, sheet tabs, WhatsApp phone-number ID, handoff keywords, memory window, business context, holding message, Telegram chat ID. Normalize extracts wamid / phone / text; status callbacks (no messages array) exit silently.",
+        "height": 560,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "700646f5-a092-4010-b35d-1ecd2844d27f",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Dedup + owner check\nRead Messages + Sessions. A message ID already logged exits as `DUPLICATE_DROPPED` (Meta retries webhooks). Sessions owner = human, or a handoff keyword, routes straight to human — no AI reply.",
+        "height": 560,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "9f6b58a0-9e4c-45c6-ac1d-e37f4b8ec6c6",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Buffer + debounce wait\nLog `NEW` → `BUFFERED`, then Wait for the configured seconds. Rapid follow-ups land in the sheet during the wait.",
+        "height": 560,
+        "width": 1100,
+        "color": 4
+      },
+      "id": "fa8ac38a-7257-45fd-9b0e-c9fbad7c0605",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Only the newest execution continues\nRe-read Messages + Sessions. If a newer message for this phone arrived, this execution marks itself `SUPERSEDED` and exits. The latest one combines all buffered texts into one prompt. Human takeover during the wait also stops it.",
+        "height": 560,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "ad030c53-f591-4842-ab8d-a80c7e4f111a",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3920,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — AI reply, structured escalate\nAI Agent (gpt-4o-mini + Structured Output Parser) returns reply_text, escalate (boolean), escalation_reason, intent, summary_update. It may only use the business context in CONFIG — never invent prices or listings; unsure means escalate.",
+        "height": 560,
+        "width": 1300,
+        "color": 4
+      },
+      "id": "6de97b7f-5412-48b3-b5cf-9e1697ac4789",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Re-check owner, send, alert\nEscalate → Sessions owner=human, holding message on WhatsApp, Telegram alert. Normal reply → owner re-checked in Sessions immediately before the WhatsApp send, then `REPLIED`, session summary updated, Telegram summary. Every alert path ends at the Telegram node.",
+        "height": 560,
+        "width": 1300,
+        "color": 4
+      },
+      "id": "4df98312-d729-4c5a-8af0-d63908e143e2",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6760,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-debounce-handoff",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "de7af9b1-6055-4534-9423-3ebddf50a819",
+      "name": "Webhook — WhatsApp Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b74d60e-d6b1-4b0c-b1da-e205fa38069b",
+              "name": "debounce_seconds",
+              "type": "string",
+              "value": "8"
+            },
+            {
+              "id": "ca27bb65-1e67-4d6d-b279-d6a16e2861b6",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "c0fd91aa-7f93-459f-97da-6fa03e3db684",
+              "name": "messages_tab",
+              "type": "string",
+              "value": "Messages"
+            },
+            {
+              "id": "83d1858e-365a-45f4-bb20-10cd82333695",
+              "name": "sessions_tab",
+              "type": "string",
+              "value": "Sessions"
+            },
+            {
+              "id": "1baabcd6-97c5-4ce8-a5fa-bb1dc59ca52a",
+              "name": "whatsapp_phone_number_id",
+              "type": "string",
+              "value": "PASTE_YOUR_WHATSAPP_PHONE_NUMBER_ID"
+            },
+            {
+              "id": "1d7b98e8-a433-47de-a641-581486ba74f9",
+              "name": "graph_api_version",
+              "type": "string",
+              "value": "v21.0"
+            },
+            {
+              "id": "7459a22f-62b2-469f-aaa4-0c8dd414edc4",
+              "name": "handoff_keywords",
+              "type": "string",
+              "value": "human,agent,representative,call me,talk to someone"
+            },
+            {
+              "id": "1801f0db-eed3-4ba3-837f-2f5c6c9938e8",
+              "name": "memory_window_turns",
+              "type": "string",
+              "value": "6"
+            },
+            {
+              "id": "43087c01-389c-498e-9698-e0149fd8974f",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "48d04333-b688-481d-8926-1ecef895173b",
+              "name": "business_context",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_CONTEXT_HERE (services, areas served, opening hours, approved prices/listings ONLY — the AI must not invent anything beyond this text)"
+            },
+            {
+              "id": "923d8428-63ea-45f7-8810-6f28190668fe",
+              "name": "holding_message",
+              "type": "string",
+              "value": "Thanks for your message — I'm connecting you with a team member who will reply here shortly."
+            },
+            {
+              "id": "6cf38596-79ee-49b7-bd1c-fda1f4bacfad",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bb1064d2-b6a9-40c3-b349-f6bccc5f3d40",
+      "name": "CONFIG — Debounce & Handoff",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Meta's WhatsApp webhook payload. Status callbacks\n// (delivered/read receipts) have no messages array -> ignore them.\nconst raw = $('Webhook \\u2014 WhatsApp Intake').first().json;\nconst body = raw.body || raw;\nconst value = body?.entry?.[0]?.changes?.[0]?.value || {};\nconst msg = Array.isArray(value.messages) ? value.messages[0] : null;\nif (!msg) {\n  return [{ json: { ignore: true, reason: 'status_callback_or_empty', message_id: '', phone: '', text: '' } }];\n}\nconst text = msg.text?.body || msg.button?.text || msg.interactive?.button_reply?.title\n  || msg.interactive?.list_reply?.title || msg.image?.caption || msg.document?.caption || '';\nreturn [{ json: {\n  ignore: false,\n  message_id: msg.id || '',\n  phone: msg.from || '',\n  text: String(text).trim(),\n  message_type: msg.type || 'text',\n  profile_name: value.contacts?.[0]?.profile?.name || '',\n  received_at: msg.timestamp ? new Date(Number(msg.timestamp) * 1000).toISOString() : new Date().toISOString(),\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "46d34420-31a4-4788-88d0-8bccb3c912f1",
+      "name": "Code — Normalize WhatsApp Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3c3d079f-f322-4344-aa4d-1e8e5e818f0c",
+              "leftValue": "={{ $json.ignore === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "b21abc40-9759-471d-904f-085f92a3e5b2",
+      "name": "IF — Real Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Delivered/read receipts and empty payloads end here, silently.\nreturn [{ json: { ignored: true, reason: $('Code \\u2014 Normalize WhatsApp Message').first().json.reason || 'ignored' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "636a48c4-7fd8-4824-921f-c9dd1e133e95",
+      "name": "Code — Ignore Status Callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "87ec1d40-44ef-436a-9697-f95c9f74b886",
+      "name": "Read Messages — Dedup Lookup",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "9ea8fbed-b3f0-4f3c-882a-788d32d0994f",
+      "name": "Read Sessions — Owner Lookup",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dedup by message ID, check per-chat owner, check handoff keywords.\nconst cfg = $('CONFIG \\u2014 Debounce & Handoff').first().json;\nconst msg = $('Code \\u2014 Normalize WhatsApp Message').first().json;\nconst messages = $('Read Messages \\u2014 Dedup Lookup').all().map(i => i.json).filter(r => r['Message ID']);\nconst sessions = $('Read Sessions \\u2014 Owner Lookup').all().map(i => i.json).filter(r => r['Phone']);\nconst duplicate = messages.some(r => String(r['Message ID']).trim() === msg.message_id);\nconst session = sessions.find(r => String(r['Phone']).trim() === msg.phone) || {};\nconst owner = String(session['Owner'] || 'bot').trim().toLowerCase();\nconst keywords = String(cfg.handoff_keywords || '').split(',').map(k => k.trim().toLowerCase()).filter(Boolean);\nconst lower = msg.text.toLowerCase();\nconst keywordHit = keywords.find(k => lower.includes(k)) || '';\nreturn [{ json: {\n  ...msg,\n  duplicate,\n  owner,\n  human_owned: owner === 'human',\n  keyword_handoff: Boolean(keywordHit) && owner !== 'human',\n  keyword_hit: keywordHit,\n  existing_summary: session['Summary'] || '',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "16373b97-07df-4a6f-86ee-49c720afa8d9",
+      "name": "Code — Decide Intake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "aeae7f35-c5cb-4039-b822-f129b3c80067",
+              "leftValue": "={{ $json.duplicate === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "dc1c59da-dbee-4082-a91a-bb08b0be1eff",
+      "name": "IF — Duplicate Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Phone": "={{ $('Code — Decide Intake').first().json.phone }}",
+            "Text": "={{ $('Code — Decide Intake').first().json.text }}",
+            "Received At": "={{ $('Code — Decide Intake').first().json.received_at }}",
+            "Status": "DUPLICATE_DROPPED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "e395b4ba-0caa-4670-bf8a-3417f08b88d3",
+      "name": "Log Message — DUPLICATE_DROPPED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Phone": "={{ $('Code — Decide Intake').first().json.phone }}",
+            "Text": "={{ $('Code — Decide Intake').first().json.text }}",
+            "Received At": "={{ $('Code — Decide Intake').first().json.received_at }}",
+            "Status": "NEW"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "cc8f209d-61b0-42dc-b15d-000b420cdb26",
+      "name": "Log Message — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Status": "BUFFERED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "157dd8cb-4e13-4a29-8d1f-090954adb480",
+      "name": "Update Message — Status BUFFERED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8650b20b-23a7-48b9-b81c-d3e5632e5ed6",
+              "leftValue": "={{ $('Code — Decide Intake').first().json.human_owned === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "58f06cc7-a1ed-4096-b3de-6339f24e17dd",
+      "name": "IF — Human Owned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b88d449d-60cf-43d0-b814-86aaca81dbc7",
+              "leftValue": "={{ $('Code — Decide Intake').first().json.keyword_handoff === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "4d9fc774-0d6c-486e-9318-14486b34c2ab",
+      "name": "IF — Keyword Handoff?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/{{ $('CONFIG — Debounce & Handoff').first().json.graph_api_version }}/{{ $('CONFIG — Debounce & Handoff').first().json.whatsapp_phone_number_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $('Code — Decide Intake').first().json.phone, type: 'text', text: { body: $('CONFIG — Debounce & Handoff').first().json.holding_message } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Graph API Bearer Token"
+        }
+      },
+      "id": "eee47e04-4a27-4d01-9a94-d8f5d3aab055",
+      "name": "HTTP — Send Holding Message (Keyword)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Status": "HUMAN_HANDOFF",
+            "Escalation Reason": "={{ $('Code — Decide Intake').first().json.human_owned ? 'chat already owned by human' : 'handoff keyword: ' + $('Code — Decide Intake').first().json.keyword_hit }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "29a4381a-bfd6-4fd2-aa9b-f4e56be52a92",
+      "name": "Update Message — HUMAN_HANDOFF (Early)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Phone": "={{ $('Code — Decide Intake').first().json.phone }}",
+            "Owner": "human",
+            "Last Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Last Seen At": "={{ $('Code — Decide Intake').first().json.received_at }}",
+            "Summary": "={{ $('Code — Decide Intake').first().json.existing_summary }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "c5769647-9dbd-4d22-ae1f-1a18db2cc779",
+      "name": "Upsert Session — Owner Human (Early)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Code \\u2014 Decide Intake').first().json;\nconst why = d.human_owned ? 'Chat is human-owned — AI stayed silent.' : `Handoff keyword \"${d.keyword_hit}\" — holding message sent.`;\nreturn [{ json: { telegram_text: `🙋 *WhatsApp human handoff*\\nPhone: ${d.phone}\\nMessage: ${d.text}\\n${why}\\nOwner is now: human (set Owner back to bot in Sessions to resume AI).` } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "35df6016-3b32-41e3-9c9a-011678a13379",
+      "name": "Code — Build Early Handoff Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('CONFIG — Debounce & Handoff').first().json.debounce_seconds }}",
+        "unit": "seconds",
+        "options": {}
+      },
+      "id": "619fa4d8-da47-4a67-b5b7-b8b8d511de5c",
+      "name": "Wait — Debounce Window",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "372cd5c0-36f2-4def-86e8-7b9940ffcfcf",
+      "name": "Read Messages — After Debounce",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "9a589084-3b1a-4b9a-8a96-48d1855e11a1",
+      "name": "Read Sessions — After Debounce",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only the newest execution for this phone may reply. Combine the\n// buffered burst into one prompt; build a small history window.\nconst cfg = $('CONFIG \\u2014 Debounce & Handoff').first().json;\nconst d = $('Code \\u2014 Decide Intake').first().json;\nconst rows = $('Read Messages \\u2014 After Debounce').all().map(i => i.json).filter(r => r['Message ID']);\nconst sessions = $('Read Sessions \\u2014 After Debounce').all().map(i => i.json).filter(r => r['Phone']);\nconst mine = rows.filter(r => String(r['Phone']).trim() === d.phone);\nconst byTime = [...mine].sort((a, b) => String(a['Received At']).localeCompare(String(b['Received At'])));\nconst latest = byTime[byTime.length - 1] || {};\nconst superseded = String(latest['Message ID'] || '') !== d.message_id;\nconst session = sessions.find(r => String(r['Phone']).trim() === d.phone) || {};\nconst ownerNow = String(session['Owner'] || 'bot').trim().toLowerCase();\nconst windowMs = (parseInt(cfg.debounce_seconds || '8', 10) + 30) * 1000;\nconst cutoff = Date.parse(d.received_at) - windowMs;\nconst buffered = byTime.filter(r => ['NEW', 'BUFFERED'].includes(String(r['Status'] || '').trim())\n  && (isNaN(cutoff) || Date.parse(r['Received At']) >= cutoff));\nconst combined = buffered.map(r => String(r['Text'] || '').trim()).filter(Boolean).join('\\n') || d.text;\nconst turns = Math.max(1, parseInt(cfg.memory_window_turns || '6', 10));\nconst history = byTime.filter(r => ['REPLIED', 'HUMAN_HANDOFF'].includes(String(r['Status'] || '').trim()))\n  .slice(-turns).map(r => `Customer: ${r['Text'] || ''}${r['Reply Text'] ? `\\nAssistant: ${r['Reply Text']}` : ''}`).join('\\n');\nreturn [{ json: {\n  ...d, superseded, owner_now: ownerNow, human_took_over: ownerNow === 'human',\n  stop_before_ai: superseded || ownerNow === 'human',\n  outcome_status: superseded ? 'SUPERSEDED' : 'HUMAN_HANDOFF',\n  combined_text: combined, buffered_count: buffered.length,\n  history_text: history, existing_summary: session['Summary'] || d.existing_summary || '',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "a25ba33b-d1d1-4fdf-abb2-d1371858b869",
+      "name": "Code — Check Superseded & Combine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "82e12fde-33ad-4784-b3d2-dd18a51bb5bb",
+              "leftValue": "={{ $json.stop_before_ai === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "8f964d36-234b-44e9-b4e4-a4816eae1d7b",
+      "name": "IF — Superseded or Human Took Over?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Check Superseded & Combine').first().json.message_id }}",
+            "Status": "={{ $('Code — Check Superseded & Combine').first().json.outcome_status }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8ea758b5-d6c4-464a-b71e-d5fa12cc958a",
+      "name": "Update Message — SUPERSEDED or HUMAN_HANDOFF",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4560,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A newer execution (or a human) owns this chat now. Exit quietly.\nconst c = $('Code \\u2014 Check Superseded & Combine').first().json;\nreturn [{ json: { exited: true, status: c.outcome_status, phone: c.phone } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "016b0053-d760-49af-bb71-7ec07130e1fd",
+      "name": "Code — Exit Superseded Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Check Superseded & Combine').first().json.message_id }}",
+            "Status": "PROCESSING"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "52b349c2-ce6d-42b7-bb07-744ea55cec1b",
+      "name": "Update Message — Status PROCESSING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the WhatsApp assistant for {{ $('CONFIG — Debounce & Handoff').first().json.business_name }}.\n\nBUSINESS CONTEXT (the ONLY facts you may use):\n{{ $('CONFIG — Debounce & Handoff').first().json.business_context }}\n\nSESSION SUMMARY SO FAR:\n{{ $('Code — Check Superseded & Combine').first().json.existing_summary }}\n\nRECENT HISTORY:\n{{ $('Code — Check Superseded & Combine').first().json.history_text }}\n\nHARD RULES:\n- Never invent prices, listings, availability, discounts, or policies. If the answer is not in the business context above, set escalate=true.\n- Set escalate=true for complaints, legal/payment disputes, requests for a human, or anything you are unsure about. Escalation is a structured boolean decision, not a phrase in the reply.\n- Keep reply_text short and WhatsApp-friendly (max ~600 characters), one clear next step.\n- summary_update: one or two sentences capturing what this customer wants, for the next turn.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Customer phone: {{ $('Code — Check Superseded & Combine').first().json.phone }}\nBuffered message(s) from this customer (may be several rapid messages combined):\n{{ $('Code — Check Superseded & Combine').first().json.combined_text }}"
+      },
+      "id": "673e6c01-d7ba-4953-a119-c395287bbccd",
+      "name": "AI Agent — Draft Reply",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        5280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "41ff14cf-8341-4aa0-b8b7-1c89b80a9599",
+      "name": "OpenAI Chat Model — Reply",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        5280,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"reply_text\": \"short WhatsApp reply to send the customer\",\n  \"escalate\": true,\n  \"escalation_reason\": \"why a human is needed, or empty string\",\n  \"intent\": \"short intent label, e.g. pricing / booking / complaint / general\",\n  \"summary_update\": \"1-2 sentence running summary of this customer\"\n}"
+      },
+      "id": "2a15481c-d0cf-4d48-9d14-2791b30212ee",
+      "name": "Structured Output Parser — Reply Decision",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        5520,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Trust the structured boolean, but fail safe: no reply text = escalate.\nconst out = $input.first().json.output || {};\nconst reply = String(out.reply_text || '').trim();\nconst escalate = out.escalate === true || out.escalate === 'true' || !reply;\nreturn [{ json: {\n  reply_text: reply,\n  escalate,\n  escalation_reason: String(out.escalation_reason || (reply ? '' : 'AI returned no reply text')),\n  intent: String(out.intent || 'general'),\n  summary_update: String(out.summary_update || ''),\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e5751c5d-cd15-4831-8152-37f73fa8c1c5",
+      "name": "Code — Normalize AI Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "816ed7da-1910-4b45-b5c3-7923074e96fb",
+              "leftValue": "={{ $json.escalate === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "d44b0e22-ad49-4b31-a92a-5feb1104c7c6",
+      "name": "IF — Escalate to Human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Phone": "={{ $('Code — Decide Intake').first().json.phone }}",
+            "Owner": "human",
+            "Last Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Last Seen At": "={{ $('Code — Decide Intake').first().json.received_at }}",
+            "Summary": "={{ $('Code — Normalize AI Decision').first().json.summary_update || $('Code — Check Superseded & Combine').first().json.existing_summary }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "237b0995-58f6-47ed-a022-43c4f27556f0",
+      "name": "Upsert Session — Owner Human (AI Escalation)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5760,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Status": "HUMAN_HANDOFF",
+            "Intent": "={{ $('Code — Normalize AI Decision').first().json.intent }}",
+            "Escalation Reason": "={{ $('Code — Normalize AI Decision').first().json.escalation_reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "aec5890b-2ac5-4584-9372-7b2babb621b7",
+      "name": "Update Message — HUMAN_HANDOFF (AI)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6000,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/{{ $('CONFIG — Debounce & Handoff').first().json.graph_api_version }}/{{ $('CONFIG — Debounce & Handoff').first().json.whatsapp_phone_number_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $('Code — Decide Intake').first().json.phone, type: 'text', text: { body: $('CONFIG — Debounce & Handoff').first().json.holding_message } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Graph API Bearer Token"
+        }
+      },
+      "id": "1fdbb08a-aa62-430d-a4ea-1a51bd25bb44",
+      "name": "HTTP — Send Holding Message (AI Escalation)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Code \\u2014 Decide Intake').first().json;\nconst c = $('Code \\u2014 Check Superseded & Combine').first().json;\nconst a = $('Code \\u2014 Normalize AI Decision').first().json;\nreturn [{ json: { telegram_text: `🙋 *WhatsApp AI escalation*\\nPhone: ${d.phone}\\nMessage: ${c.combined_text}\\nIntent: ${a.intent}\\nReason: ${a.escalation_reason}\\nHolding message sent. Owner is now: human (set Owner back to bot in Sessions to resume AI).` } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "49f0f8f4-3543-4d69-b354-70b526addbf9",
+      "name": "Code — Build Escalation Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "ab641d3a-affc-492a-84ba-98b76b5b2c08",
+      "name": "Read Sessions — Recheck Before Send",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Last guard: a human may have taken over while the AI was drafting.\nconst d = $('Code \\u2014 Decide Intake').first().json;\nconst a = $('Code \\u2014 Normalize AI Decision').first().json;\nconst sessions = $('Read Sessions \\u2014 Recheck Before Send').all().map(i => i.json).filter(r => r['Phone']);\nconst session = sessions.find(r => String(r['Phone']).trim() === d.phone) || {};\nconst owner = String(session['Owner'] || 'bot').trim().toLowerCase();\nreturn [{ json: { ...a, phone: d.phone, message_id: d.message_id, owner, still_bot_owned: owner !== 'human' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ba19d569-f540-4c10-b00b-77f78c1e9717",
+      "name": "Code — Final Owner Recheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5191a650-54ef-4bbe-b521-42821236ce15",
+              "leftValue": "={{ $json.still_bot_owned === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "79311a8d-f62f-41c0-bf4f-b3e1200e626b",
+      "name": "IF — Still Bot Owned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Status": "HUMAN_HANDOFF",
+            "Intent": "={{ $('Code — Normalize AI Decision').first().json.intent }}",
+            "Escalation Reason": "human took over before send"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "f1e05462-b252-4479-be98-2261ad272ee7",
+      "name": "Update Message — HUMAN_HANDOFF (Recheck)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Code \\u2014 Decide Intake').first().json;\nreturn [{ json: { telegram_text: `🙋 *WhatsApp reply held*\\nPhone: ${d.phone}\\nA human took over before the AI reply was sent, so nothing was sent. Owner: human.` } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "429c4897-568b-4e30-86e8-7c887103ffac",
+      "name": "Code — Build Recheck Handoff Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/{{ $('CONFIG — Debounce & Handoff').first().json.graph_api_version }}/{{ $('CONFIG — Debounce & Handoff').first().json.whatsapp_phone_number_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $('Code — Decide Intake').first().json.phone, type: 'text', text: { body: $('Code — Normalize AI Decision').first().json.reply_text } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Graph API Bearer Token"
+        }
+      },
+      "id": "85dc0491-bc63-46ac-bb2d-50313d230b49",
+      "name": "HTTP — Send WhatsApp Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Messages"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Status": "REPLIED",
+            "Intent": "={{ $('Code — Normalize AI Decision').first().json.intent }}",
+            "Reply Text": "={{ $('Code — Normalize AI Decision').first().json.reply_text }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "f1aababb-89b5-4d41-aa62-ffccb7b808c7",
+      "name": "Update Message — Status REPLIED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sessions"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Phone": "={{ $('Code — Decide Intake').first().json.phone }}",
+            "Owner": "bot",
+            "Last Message ID": "={{ $('Code — Decide Intake').first().json.message_id }}",
+            "Last Seen At": "={{ $('Code — Decide Intake').first().json.received_at }}",
+            "Summary": "={{ $('Code — Normalize AI Decision').first().json.summary_update || $('Code — Check Superseded & Combine').first().json.existing_summary }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "c106bbeb-46e7-49f3-bf2e-b0b0f971687e",
+      "name": "Upsert Session — Owner Bot + Summary",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        8160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Code \\u2014 Decide Intake').first().json;\nconst c = $('Code \\u2014 Check Superseded & Combine').first().json;\nconst a = $('Code \\u2014 Normalize AI Decision').first().json;\nreturn [{ json: { telegram_text: `💬 *WhatsApp AI reply sent*\\nPhone: ${d.phone}\\nCustomer (${c.buffered_count} buffered): ${c.combined_text}\\nIntent: ${a.intent}\\nReply: ${a.reply_text}` } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "f9143e26-c808-44e2-8fdf-d880b4809d7a",
+      "name": "Code — Build Reply Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Debounce & Handoff').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "2cf4842b-c250-450a-9b31-cb4b12558325",
+      "name": "Telegram — Notify Outcome",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        8640,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — WhatsApp Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Debounce & Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Debounce & Handoff": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "IF — Real Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Real Message?": {
+      "main": [
+        [
+          {
+            "node": "Read Messages — Dedup Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Ignore Status Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Messages — Dedup Lookup": {
+      "main": [
+        [
+          {
+            "node": "Read Sessions — Owner Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sessions — Owner Lookup": {
+      "main": [
+        [
+          {
+            "node": "Code — Decide Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Decide Intake": {
+      "main": [
+        [
+          {
+            "node": "IF — Duplicate Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Duplicate Message?": {
+      "main": [
+        [
+          {
+            "node": "Log Message — DUPLICATE_DROPPED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Message — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Message — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Update Message — Status BUFFERED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — Status BUFFERED": {
+      "main": [
+        [
+          {
+            "node": "IF — Human Owned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Human Owned?": {
+      "main": [
+        [
+          {
+            "node": "Update Message — HUMAN_HANDOFF (Early)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Keyword Handoff?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Keyword Handoff?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Send Holding Message (Keyword)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait — Debounce Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Send Holding Message (Keyword)": {
+      "main": [
+        [
+          {
+            "node": "Update Message — HUMAN_HANDOFF (Early)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — HUMAN_HANDOFF (Early)": {
+      "main": [
+        [
+          {
+            "node": "Upsert Session — Owner Human (Early)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Session — Owner Human (Early)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Early Handoff Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Early Handoff Alert": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait — Debounce Window": {
+      "main": [
+        [
+          {
+            "node": "Read Messages — After Debounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Messages — After Debounce": {
+      "main": [
+        [
+          {
+            "node": "Read Sessions — After Debounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sessions — After Debounce": {
+      "main": [
+        [
+          {
+            "node": "Code — Check Superseded & Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Check Superseded & Combine": {
+      "main": [
+        [
+          {
+            "node": "IF — Superseded or Human Took Over?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Superseded or Human Took Over?": {
+      "main": [
+        [
+          {
+            "node": "Update Message — SUPERSEDED or HUMAN_HANDOFF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Message — Status PROCESSING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — SUPERSEDED or HUMAN_HANDOFF": {
+      "main": [
+        [
+          {
+            "node": "Code — Exit Superseded Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — Status PROCESSING": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Draft Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Draft Reply": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize AI Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize AI Decision": {
+      "main": [
+        [
+          {
+            "node": "IF — Escalate to Human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Escalate to Human?": {
+      "main": [
+        [
+          {
+            "node": "Upsert Session — Owner Human (AI Escalation)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Sessions — Recheck Before Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Session — Owner Human (AI Escalation)": {
+      "main": [
+        [
+          {
+            "node": "Update Message — HUMAN_HANDOFF (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — HUMAN_HANDOFF (AI)": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Send Holding Message (AI Escalation)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Send Holding Message (AI Escalation)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Escalation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Escalation Alert": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sessions — Recheck Before Send": {
+      "main": [
+        [
+          {
+            "node": "Code — Final Owner Recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Final Owner Recheck": {
+      "main": [
+        [
+          {
+            "node": "IF — Still Bot Owned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Still Bot Owned?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Send WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Message — HUMAN_HANDOFF (Recheck)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — HUMAN_HANDOFF (Recheck)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Recheck Handoff Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Recheck Handoff Alert": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Send WhatsApp Reply": {
+      "main": [
+        [
+          {
+            "node": "Update Message — Status REPLIED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Message — Status REPLIED": {
+      "main": [
+        [
+          {
+            "node": "Upsert Session — Owner Bot + Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Session — Owner Bot + Summary": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Reply Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Reply Summary": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Reply": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Draft Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Reply Decision": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Draft Reply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

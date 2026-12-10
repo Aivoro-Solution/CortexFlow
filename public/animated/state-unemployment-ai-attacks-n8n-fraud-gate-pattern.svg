@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract fraud gate diverting flagged claim cards to a hold tray">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <rect x="70" y="285" width="660" height="18" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+  <g fill="#ffffff" stroke="#111111" stroke-width="3">
+    <circle cx="120" cy="322" r="13"/><circle cx="200" cy="322" r="13"/><circle cx="280" cy="322" r="13"/>
+    <circle cx="360" cy="322" r="13"/><circle cx="440" cy="322" r="13"/><circle cx="520" cy="322" r="13"/>
+    <circle cx="600" cy="322" r="13"/><circle cx="680" cy="322" r="13"/>
+  </g>
+  <!-- incoming clean cards moving right -->
+  <g>
+    <rect x="90" y="225" width="86" height="56" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M104 243h52M104 259h38" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;150 0;150 0;0 0" keyTimes="0;0.45;0.75;1" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <rect x="600" y="225" width="86" height="56" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M614 243h52M614 259h38" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="-40 0;60 0;-40 0" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- two signal stamps -->
+  <g>
+    <rect x="292" y="78" width="18" height="72" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <rect x="262" y="150" width="78" height="34" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M282 160l18 14M300 160l-18 14" stroke="#FF4D00" stroke-width="5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 26;0 0" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <rect x="392" y="78" width="18" height="72" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <rect x="362" y="150" width="78" height="34" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M378 162h42M420 174H378" stroke="#FF4D00" stroke-width="5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 26;0 0;0 26" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <rect x="235" y="55" width="330" height="24" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+  <!-- flagged card diverted down -->
+  <g>
+    <rect x="330" y="225" width="86" height="56" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+    <path d="M344 243h52M344 259h38" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;150 0;190 95;190 95;0 0" keyTimes="0;0.35;0.6;0.85;1" dur="12s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;1;1;0;1" keyTimes="0;0.6;0.85;0.9;1" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- lit gate -->
+  <rect x="505" y="120" width="16" height="170" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+  <rect x="565" y="120" width="16" height="170" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+  <rect x="495" y="98" width="96" height="24" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+  <g>
+    <rect x="521" y="122" width="44" height="120" fill="#FF4D00" fill-opacity="0.85" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 543 122;7 543 122;0 543 122;-7 543 122;0 543 122" dur="36s" repeatCount="indefinite"/>
+  </g>
+  <!-- hold tray -->
+  <path d="M470 395h190l-18 34H488z" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+  <rect x="520" y="368" width="86" height="30" fill="#FF4D00" stroke="#111111" stroke-width="4">
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <!-- slow signal pulse -->
+  <circle cx="400" cy="67" r="7" fill="#FF4D00" stroke="#111111" stroke-width="3">
+    <animate attributeName="r" values="7;11;7" dur="6s" repeatCount="indefinite"/>
+  </circle>
+</svg>

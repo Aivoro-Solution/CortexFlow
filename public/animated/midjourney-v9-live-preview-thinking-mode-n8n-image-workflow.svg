@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract image forming in a frame">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<g stroke="#111" stroke-width="0.5" opacity="0.15">
+<path d="M0 50H800M0 100H800M0 150H800M0 200H800M0 250H800M0 300H800M0 350H800M0 400H800"/>
+<path d="M50 0V450M100 0V450M150 0V450M200 0V450M250 0V450M300 0V450M350 0V450M400 0V450M450 0V450M500 0V450M550 0V450M600 0V450M650 0V450M700 0V450M750 0V450"/>
+</g>
+<g fill="none" stroke="#111" stroke-width="4">
+<rect x="250" y="90" width="300" height="220" fill="#FFFDF5"/>
+<circle cx="400" cy="200" r="62" fill="none">
+<animate attributeName="r" values="40;72;40" dur="9s" repeatCount="indefinite"/>
+</circle>
+<path d="M250 310 L350 220 L430 280 L480 240 L550 310" fill="none"/>
+</g>
+<g stroke="#111" stroke-width="4" fill="#FFFDF5">
+<rect x="90" y="180" width="90" height="16"><animate attributeName="width" values="40;110;40" dur="8s" repeatCount="indefinite"/></rect>
+<rect x="90" y="215" width="70" height="16"><animate attributeName="width" values="100;45;100" dur="10s" repeatCount="indefinite"/></rect>
+<rect x="90" y="250" width="80" height="16"><animate attributeName="width" values="55;105;55" dur="7s" repeatCount="indefinite"/></rect>
+</g>
+<circle cx="618" cy="200" r="26" fill="none" stroke="#FF4D00" stroke-width="6">
+<animate attributeName="r" values="20;34;20" dur="8s" repeatCount="indefinite"/>
+</circle>
+<path d="M636 220 L685 270" stroke="#FF4D00" stroke-width="8" stroke-linecap="round"/>
+<g transform="rotate(0 400 380)">
+<rect x="330" y="368" width="140" height="22" fill="none" stroke="#111" stroke-width="4"/>
+<rect x="336" y="374" width="30" height="10" fill="#FF4D00">
+<animate attributeName="width" values="20;128;20" dur="12s" repeatCount="indefinite"/>
+</rect>
+</g>
+</svg>

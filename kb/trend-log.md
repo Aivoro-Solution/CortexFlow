@@ -1,3 +1,79 @@
+## 2026-12-11 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:27 UTC): **"Dario Amodei" #24, 50K+, +600%, started 14h ago** — TIME named Anthropic CEO Dario Amodei Person of the Year 2026. Only niche entry in top 25; rest sports/celebrities/news. No CAPTCHA/"Oops!" on this page.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: reCAPTCHA ("sorry" page, bus image grid) cleared twice by the bot-challenge specialist; several panels "Oops!" on first load, reloaded. "n8n" US 30d full-page "Oops!" on first load and after one reload — NOT OBTAINED, nothing invented. Renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (only 4 queries):** "neuralese" Breakout, "amboras ai agent" Breakout, "autonomous ai agent workflow updates" Breakout, "best ai agents" +50%.
+- **"n8n" US 7d (1–5 of 13):** "midjourney" Breakout, "walmart near me" +250% (noise), "n8n revenue" +170%, "nan" +170%, "firecrawl" +140%.
+- **"MCP server" US 7d (only 3 queries):** "context7 mcp server" Breakout, "best pizza near me" Breakout (noise), "swagger api" +2,750%.
+- **"chatbot" US 7d (1–5 of 13):** "cleverbot" Breakout, "roleplay ai chat bot characters free" Breakout, "best pizza near me" +4,950% (noise), "instinct chatbot google messages" +3,100%, "hammer ai" +300%.
+- **"AI automation" US 7d (only 2 queries):** "how to bake a cake" Breakout (noise), "rockwell automation stock" Breakout.
+- **"AI workflow" US 7d (4 queries, first load; reload ended on full-page "Oops!"):** "autonomous ai agent workflow updates" Breakout, "how does claude code use the claude.md file?" Breakout, "best time to visit maldives" Breakout (noise), "what happens when claude code reaches its context window limit?" Breakout.
+
+### PICKED — PUBLISHED 2026-12-11 (morning run)
+- **"Dario Amodei" (#24 Trending Now US, 50K+, +600%, past 24h)** → `time-person-of-the-year-dario-amodei-anthropic-agents.md` — "TIME Named Anthropic's Dario Amodei Person of the Year — What Agent Builders Should Take From It". No prior dedicated Amodei article (only the Nov 19 IPO article mentions him). Verified Reuters (read directly: Dec 10 announcement, Sam Jacobs quote, "author of this dizzying moment", "prophet of the AI age", Dec 8 crypto-use ban + safeguards) + TIME PRNewswire release (read directly: Billy Perrigo cover story, 2 interviews incl. Nov 30 hour-long SF HQ, 40+ people interviewed, ~$28bn fortune, issue Dec 28 / newsstands Dec 18, POTY since 1927 "for better or worse", not an honor) + Economic Times (Nov 2026 SEC filing: $100K+ customers 950+ Sep 2025 → 11,900+ Sep 30, 2026; profile's criticism from former employees/investors/safety researchers) + Claude model timeline (secondary trackers, consistent: Opus 5.5 Sep 22 / Sonnet 5.5 Sep 28 / Haiku 5.5 Oct 7 / Fable 5.2 Nov 9 / Opus 4.5 late Nov 2026 $5/$25 per 1M, effort parameter; Sonnet 4.5 retired Nov 30, 2026; Opus 4.5 retires Jan 22, 2027). Catches central — POTY is influence not endorsement, fortune is TIME's estimate, 11,900 figure is filing-via-secondary-press, Opus 4.5 date varies Nov 24 vs 25 across trackers, 76%-fewer-tokens is Anthropic's own benchmark. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (race-restraint-press, 60 solids, line-ends 0/246). Template link `/templates/ai-agent-safety-guard/` Step 3 verified in built page. Live: https://cortexflow.tech/blog/time-person-of-the-year-dario-amodei-anthropic-agents/ (HTTP 200).
+
+### Skipped
+- "neuralese" Breakout — published Dec 9 evening; same story, no new angle.
+- "midjourney" Breakout — published Dec 10 morning; same story, no new angle.
+- "context7 mcp server" Breakout — no dated December event verified; recurring breakout without a fresh hook. Runner-up.
+- "n8n revenue" +170% / "nan" +170% / "firecrawl" +140% — no dated event verified; Firecrawl MCP already published.
+- "autonomous ai agent workflow updates" Breakout — generic, no dated event.
+- "how does claude code use the claude.md file?" Breakout — genuine how-to question, no dated event; flagged as a future pick.
+- "what happens when claude code reaches its context window limit?" Breakout — same, how-to question, no dated event.
+- "amboras ai agent" Breakout — YC Spring 2026 ecommerce; no dated December event, commerce angle off builder core.
+- "swagger api" +2,750% / "instinct chatbot google messages" +3,100% / "hammer ai" +300% / "cleverbot" — no dated builder event verified stronger than pick.
+- "rockwell automation stock" Breakout — finance intent, off-niche.
+- Noise as rendered: "walmart near me", "best pizza near me", "how to bake a cake", "best time to visit maldives" — not niche signals.
+
+## 2026-12-10 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:22 UTC, 1–25 of 439): **"state unemployment systems ai attacks" #10, 10K+, +1,000%, started 6h ago** — only niche entry in top 25.
+- **Explore single-seed Classic, US 7d** (AI agent, n8n, MCP server, chatbot, AI automation, AI workflow) + n8n US 30d: all panels loaded, no Oops; renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** "autonomous ai agent workflow updates" Breakout, "neuralese" Breakout, "amboras ai agent" Breakout, "dot" +90%.
+- **"n8n" US 7d:** "figma" Breakout, "dockerhub n8n" Breakout, "loom" Breakout, "n8n revenue" +400%, "granola" +250%.
+- **"MCP server" US 7d:** "copilot studio" +70%, "power bi mcp server" +50%, "playwright mcp server" +50%, "cloudflare mcp server" +40%.
+- **"chatbot" US 7d:** "ai enma" +170%, "britannica" +150%. **"AI automation"/"AI workflow":** generic noise + "ai automation society" +50%.
+- **"n8n" US 30d:** "que es n8n", "elevenlabs", "nan", "nod by n8n", "firecrawl" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-10 (evening run)
+- **"state unemployment systems ai attacks" (#10 Trending Now US, 10K+, +1,000%)** → `state-unemployment-ai-attacks-n8n-fraud-gate-pattern.md` — "Reported AI Attacks Hit 17 State Unemployment Systems — Build the Fraud Gate Into n8n". Distinct from morning Midjourney pick; no prior unemployment article. Verified AP reporting via Daily Pioneer + Digital Trends + PolicyQuant (all read directly): attacks since Dec 4, 2026, 17 states / 7+ portals offline per anonymous official, 9 sites down AP Dec 9 (8 USA Today), 2 signals (deceased-name claims, email/bank changes), Labor Dept criminal probe. Catches central — AI attribution single unnamed official, no agency confirmed, outage ≠ compromise. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (fraud-gate-press, 60 solids, line-ends 0/234). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/state-unemployment-ai-attacks-n8n-fraud-gate-pattern/ (HTTP 200). Telegram 'Published Blog' sent (message 654).
+
+### Skipped
+- "midjourney" — published this morning; same day, never twice. "neuralese"/"granola" — Dec 9 / Dec 7.
+- "figma" Breakout — Dec 3 canvas-in-ChatGPT + Dec 4 video-reference, older/thinner than pick.
+- "copilot studio" +70% — Dec 9 Microsoft post (MCP apps preview, memory GA, msagent CLI); weaker signal than Trending Now pick. Runner-up.
+- "dockerhub n8n"/"loom"/"amboras" Breakouts — no dated event verified stronger than pick.
+- chatbot consumer queries — no builder event.
+
+## 2026-12-10 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:24 UTC, 1–25 of 449): no AI/tech/automation/n8n/chatbot/MCP entries in top 25; sports/entertainment dominated.
+- **Explore single-seed Classic, US 7d** (AI agent, n8n x2 renders, MCP server, chatbot, AI automation, AI workflow) + n8n US 30d: MCP/AI automation/AI workflow panels partial or Oops on reload; renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** "autonomous ai agent workflow updates" Breakout, "neuralese" Breakout, "amboras ai agent" +400%, "dot ai agent" +100%.
+- **"n8n" US 7d Render A:** "figma" Breakout, **"midjourney" Breakout**, "granola" +250%. **Render B:** "apollo" Breakout, "loom" Breakout, "n8n automations" +140%.
+- **"MCP server" US 7d:** "mcp server example" Breakout; reload "artcraft" Breakout, "mysql mcp server" Breakout (rows blank after).
+- **"chatbot" US 7d:** "ai enma" +300%, "cleverbot" +250%.
+- **"n8n" US 30d:** "tailscale", "n8n 3.0", "higgsfield ai", "nod by n8n" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-10 (morning run)
+- **"midjourney" (Breakout #2 rising related query for "n8n", Google Trends Explore US past 7 days)** → `midjourney-v9-live-preview-thinking-mode-n8n-image-workflow.md` — "Midjourney V9 Previews as You Type — Rebuild Your n8n Image Workflow Around Approval". No prior Midjourney article. Verified announcement reporting read directly (ai-oriens: Dec 9 official X post, 5 features, no pricing/plans/default, docs 403) + jls42 (community moved to V9, V8.2 fallback, 4K replaces 2K, character preservation, carry-overs, no pricing/benchmarks/speed) + The Defiant (Dec 9, longer prompts, gradual site rollout). Catches central — economics unconfirmed, thinking-mode cost/latency unpublished. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (live-preview-press, 79 solids, audit passed, line-ends 0/503). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/midjourney-v9-live-preview-thinking-mode-n8n-image-workflow/ (HTTP 200).
+
+### Skipped
+- "neuralese" Breakout / "granola" +250% / "tailscale" / "n8n 3.0" / "nod" — published Dec 9 / Dec 7 / Dec 7 / Dec 6 / earlier; no new angle.
+- "figma" Breakout — Dec 3 canvas-in-ChatGPT, older and thinner builder angle than Dec 9 V9.
+- "apollo"/"loom" Breakouts — no dated December event verified stronger than pick (Apollo Nov 19 acquisition; Loom ambiguous repos).
+- "mysql mcp server" Breakout — small Dec 8 read-only ops server, narrower than pick.
+- chatbot consumer queries — no builder event.
+
 ## 2026-12-09 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

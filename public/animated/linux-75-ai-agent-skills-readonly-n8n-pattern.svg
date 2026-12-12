@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Five skill cards passing under a slow inspection press toward a locked gate">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <rect x="60" y="330" width="680" height="18" fill="#111111"/>
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="3">
+    <circle cx="120" cy="366" r="14"/><circle cx="240" cy="366" r="14"/><circle cx="360" cy="366" r="14"/><circle cx="480" cy="366" r="14"/><circle cx="600" cy="366" r="14"/><circle cx="700" cy="366" r="14"/>
+  </g>
+  <!-- five skill cards sliding slowly -->
+  <g stroke="#111111" stroke-width="4">
+    <g>
+      <rect x="90" y="250" width="86" height="80" fill="#FFFDF5"/>
+      <path d="M106 278h54M106 298h38" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="18s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <rect x="210" y="250" width="86" height="80" fill="#FFFDF5"/>
+      <path d="M226 278h54M226 298h38" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="18s" begin="-3s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <rect x="330" y="250" width="86" height="80" fill="#FF4D00"/>
+      <path d="M346 278h54M346 298h38" stroke="#111111" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="18s" begin="-6s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <rect x="450" y="250" width="86" height="80" fill="#FFFDF5"/>
+      <path d="M466 278h54M466 298h38" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 60 0; 0 0" dur="18s" begin="-9s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <!-- inspection press -->
+  <g stroke="#111111" stroke-width="5" fill="#FFFDF5">
+    <rect x="300" y="70" width="26" height="260"/>
+    <rect x="474" y="70" width="26" height="260"/>
+    <rect x="280" y="50" width="240" height="34"/>
+  </g>
+  <g>
+    <rect x="382" y="84" width="36" height="70" fill="#111111"/>
+    <rect x="356" y="154" width="88" height="34" fill="#FFFDF5" stroke="#111111" stroke-width="5"/>
+    <circle cx="400" cy="171" r="9" fill="none" stroke="#FF4D00" stroke-width="5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 44; 0 0" dur="9s" repeatCount="indefinite"/>
+  </g>
+  <!-- gauge -->
+  <g>
+    <circle cx="400" cy="67" r="0" fill="none"/>
+    <circle cx="650" cy="120" r="44" fill="#FFFDF5" stroke="#111111" stroke-width="5"/>
+    <path d="M650 120 L650 88" stroke="#FF4D00" stroke-width="6" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" values="-40 650 120; 40 650 120; -40 650 120" dur="12s" repeatCount="indefinite"/>
+    </path>
+    <circle cx="650" cy="120" r="6" fill="#111111"/>
+  </g>
+  <!-- locked gate at output -->
+  <g stroke="#111111" stroke-width="5" fill="none">
+    <path d="M620 330 V210 M700 330 V210 M620 210 H700"/>
+    <path d="M640 330 V230 M660 330 V230 M680 330 V230" stroke-width="4"/>
+  </g>
+  <rect x="646" y="252" width="28" height="24" fill="#FF4D00" stroke="#111111" stroke-width="4">
+    <animate attributeName="opacity" values="1;0.55;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <!-- slow rotating kernel rings -->
+  <g fill="none" stroke="#111111" stroke-width="4">
+    <circle cx="150" cy="120" r="52"/>
+    <circle cx="150" cy="120" r="34" stroke-dasharray="10 8"/>
+    <circle cx="150" cy="120" r="14" fill="#FF4D00" stroke="none"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 150 120" to="360 150 120" dur="40s" repeatCount="indefinite"/>
+  </g>
+</svg>

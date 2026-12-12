@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="A file module blocked at a loader gate, a missing gear turning slowly beside it">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- rails -->
+  <rect x="70" y="300" width="660" height="14" fill="#fff" stroke="#111" stroke-width="4"/>
+  <rect x="70" y="356" width="660" height="10" fill="#fff" stroke="#111" stroke-width="3"/>
+  <!-- gate -->
+  <rect x="368" y="110" width="26" height="204" fill="#fff" stroke="#111" stroke-width="5"/>
+  <rect x="486" y="110" width="26" height="204" fill="#fff" stroke="#111" stroke-width="5"/>
+  <rect x="348" y="86" width="184" height="34" fill="#111"/>
+  <circle cx="440" cy="250" r="34" fill="#FF4D00" stroke="#111" stroke-width="5">
+    <animate attributeName="cy" values="250;238;250" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="440" cy="250" r="10" fill="#FFFDF5" stroke="#111" stroke-width="4">
+    <animate attributeName="cy" values="250;238;250" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <!-- module folder approaching, stopping at gate -->
+  <g stroke="#111" stroke-width="5">
+    <rect x="150" y="218" width="150" height="82" fill="#fff"/>
+    <rect x="150" y="196" width="64" height="28" fill="#fff"/>
+    <line x1="172" y1="244" x2="278" y2="244" stroke-width="4"/>
+    <line x1="172" y1="268" x2="248" y2="268" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;58 0;58 0;0 0" keyTimes="0;0.4;0.7;1" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- missing gear outline, slow rotation -->
+  <g transform="translate(632 170)">
+    <g fill="none" stroke="#111" stroke-width="5" stroke-dasharray="10 8">
+      <circle r="52"/>
+      <circle r="20"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="40s" repeatCount="indefinite"/>
+    </g>
+    <circle r="7" fill="#FF4D00" stroke="#111" stroke-width="3"/>
+  </g>
+  <!-- empty return sheet -->
+  <g stroke="#111" stroke-width="4">
+    <rect x="560" y="322" width="110" height="30" fill="#fff"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;-320 0;0 0" dur="16s" repeatCount="indefinite"/>
+  </g>
+  <!-- version drum -->
+  <circle cx="150" cy="130" r="56" fill="#fff" stroke="#111" stroke-width="5"/>
+  <g stroke="#111" stroke-width="4">
+    <line x1="150" y1="130" x2="150" y2="86" stroke="#FF4D00" stroke-width="6"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 150 130;14 150 130;0 150 130" dur="10s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="150" cy="130" r="9" fill="#111"/>
+</svg>

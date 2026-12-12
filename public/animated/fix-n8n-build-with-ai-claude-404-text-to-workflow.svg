@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract builder machine with a stopped model drum">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- prompt card -->
+  <g>
+    <rect x="70" y="150" width="150" height="110" fill="#fff" stroke="#111" stroke-width="5"/>
+    <rect x="82" y="162" width="150" height="110" fill="none" stroke="#111" stroke-width="3" opacity="0.25"/>
+    <line x1="95" y1="185" x2="195" y2="185" stroke="#111" stroke-width="5"/>
+    <line x1="95" y1="210" x2="170" y2="210" stroke="#111" stroke-width="5"/>
+    <circle cx="105" cy="238" r="7" fill="#FF4D00"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 18 0; 0 0" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <!-- rail -->
+  <line x1="220" y1="205" x2="560" y2="205" stroke="#111" stroke-width="5"/>
+  <line x1="220" y1="235" x2="560" y2="235" stroke="#111" stroke-width="3"/>
+  <!-- travelling request block, stops at gate -->
+  <rect x="240" y="178" width="54" height="54" fill="#FF4D00" stroke="#111" stroke-width="5">
+    <animate attributeName="x" values="240;330;330;240" keyTimes="0;0.45;0.75;1" dur="9s" repeatCount="indefinite"/>
+  </rect>
+  <!-- gate -->
+  <rect x="400" y="110" width="26" height="220" fill="#111"/>
+  <rect x="426" y="110" width="90" height="26" fill="#111"/>
+  <rect x="490" y="136" width="26" height="194" fill="#111"/>
+  <!-- retired drum -->
+  <g>
+    <circle cx="458" cy="240" r="52" fill="#fff" stroke="#111" stroke-width="6"/>
+    <circle cx="458" cy="240" r="14" fill="#FF4D00" stroke="#111" stroke-width="4"/>
+    <g stroke="#111" stroke-width="5">
+      <line x1="458" y1="240" x2="458" y2="195"/>
+      <line x1="458" y1="240" x2="497" y2="262"/>
+      <line x1="458" y1="240" x2="419" y2="262"/>
+    </g>
+    <animateTransform attributeName="transform" type="rotate" values="0 458 240; 14 458 240; 0 458 240" dur="36s" repeatCount="indefinite"/>
+  </g>
+  <!-- empty canvas -->
+  <g opacity="0.9">
+    <rect x="575" y="130" width="160" height="190" fill="#fff" stroke="#111" stroke-width="5" stroke-dasharray="12 8"/>
+    <circle cx="620" cy="185" r="18" fill="none" stroke="#111" stroke-width="4"/>
+    <circle cx="690" cy="265" r="18" fill="none" stroke="#111" stroke-width="4"/>
+    <line x1="635" y1="198" x2="675" y2="250" stroke="#111" stroke-width="4"/>
+    <animate attributeName="opacity" values="0.9;0.45;0.9" dur="7s" repeatCount="indefinite"/>
+  </g>
+  <!-- return path -->
+  <path d="M385 330 H120" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="10 8">
+    <animate attributeName="stroke-dashoffset" values="0;-72" dur="8s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="385" cy="330" r="8" fill="#FF4D00" stroke="#111" stroke-width="3">
+    <animate attributeName="cx" values="385;120;385" dur="9s" repeatCount="indefinite"/>
+  </circle>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract hidden note slipping from a ticket card toward a gate">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g stroke="#111" stroke-width="5" fill="#fff">
+<rect x="150" y="90" width="340" height="230" rx="10"/>
+<rect x="180" y="125" width="220" height="18"/><rect x="180" y="165" width="280" height="14"/><rect x="180" y="195" width="240" height="14"/>
+</g>
+<g>
+<rect x="210" y="300" width="260" height="70" rx="8" fill="#FF4D00" stroke="#111" stroke-width="5">
+<animateTransform attributeName="transform" type="translate" values="0 0; 90 18; 0 0" dur="9s" repeatCount="indefinite"/>
+</rect>
+</g>
+<g stroke="#111" stroke-width="6" fill="none">
+<path d="M590 90 V360 M660 90 V360 M570 130 H680 M570 210 H680 M570 290 H680"/>
+</g>
+<circle cx="625" cy="70" r="22" fill="#FF4D00" stroke="#111" stroke-width="5">
+<animate attributeName="r" values="18;26;18" dur="7s" repeatCount="indefinite"/>
+</circle>
+<g fill="none" stroke="#111" stroke-width="3" stroke-dasharray="8 8">
+<path d="M490 330 H575"><animate attributeName="stroke-dashoffset" values="0;-64" dur="8s" repeatCount="indefinite"/></path>
+</g>
+</svg>

@@ -1,0 +1,723 @@
+{
+  "name": "OpenAI Model Shutdown Auditor — Scan Workflows for Retiring Models Before They 404",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## OpenAI Model Shutdown Auditor\n\nWeekly scan of **every workflow on your n8n instance** for OpenAI model IDs that shut down in Jan–Feb 2027 (gpt-4o, gpt-4o-mini, gpt-4.1, tts-1, whisper-1, realtime/audio) plus Meta Graph API v21.0 — before they start returning `model_not_found` 404s.\n\n**Requirements:** n8n API key (Settings → n8n API), OpenAI API key, Google Sheets, Telegram bot.\n\nFindings are logged to Sheets (`NEW → PROCESSING → DONE`, or `CLEAR`), the AI writes a migration action per finding, and Telegram gets the summary. Replacement models (gpt-6-luna, gpt-realtime-2.1, gpt-transcribe…) are never flagged.",
+        "height": 380,
+        "width": 700,
+        "color": 5
+      },
+      "id": "419fb2c9-c780-4783-a895-59dfec05b944",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Schedule + CONFIG\n\nRuns weekly (Mon 09:00). Fill in `CONFIG — Shutdown Auditor`: your n8n base URL, spreadsheet ID, Telegram chat ID. No keys live in this workflow — credentials are selected on the nodes.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "a448d947-85d1-4b28-8bd7-03910b60cc84",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — List + scan every workflow\n\n`HTTP — List Workflows` calls `GET /api/v1/workflows?limit=250` with your n8n API key (Header Auth). `Code — Scan For Retiring Models` matches retiring model IDs (dated snapshots included, longest-match first, replacements ignored), flags `graph.facebook.com/v21.0`, and marks expression/Set-node model values `NEEDS_MANUAL_CHECK` — the runtime blind spot a text scan cannot resolve.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "3bb5233e-18c4-4c69-af8a-751d8b8d9556",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Log to Sheets\n\nOne row per finding: `NEW`, then flipped to `PROCESSING`. Severity: `CRITICAL` ≤14 days to shutdown, `HIGH` ≤45, else `WATCH`. Zero findings → one `CLEAR` row, so a silent week is still proof the scan ran.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "febfe7bb-db85-43fa-9c26-68906f4fd3c2",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — AI migration action\n\nPer finding, the agent (chat model **gpt-6-luna** — deliberately not a retiring model) writes the concrete swap + what to re-test (tool-calling, structured output, whisper/TTS params) and whether to centralize the model ID in `$vars` or a CONFIG Set node. `NEEDS_MANUAL_CHECK` rows get resolve-the-expression instructions instead.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "2e1a6988-2d32-40d5-b62e-3b33c792b009",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Done + Telegram\n\nRows flip to `DONE` with the migration action attached (or `CLEAR` when nothing was found). Telegram gets counts by severity, the soonest shutdown, and the top findings. Re-run weekly until every row is gone — executions stay green until the shutdown date, then 404.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "8714fe0c-aff6-4ae1-ae07-87cc877534e7",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "eb22776b-5940-42bb-aa39-ffcaf56b663f",
+      "name": "Schedule — Weekly Audit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33e35929-defc-428a-b25f-0c5905d85d15",
+              "name": "n8n_base_url",
+              "type": "string",
+              "value": "PASTE_YOUR_N8N_BASE_URL"
+            },
+            {
+              "id": "c2288fc5-2f11-4715-859e-0f4d1cbbdf76",
+              "name": "warn_days_before_shutdown",
+              "type": "string",
+              "value": "60"
+            },
+            {
+              "id": "8e3da738-213f-4369-8400-ea8aebb3dba4",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "fd96f2f3-42d6-4dda-965b-156db2f7a6bf",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Shutdown Audit Log"
+            },
+            {
+              "id": "94b6e8f6-3ec9-49a7-95f8-2ef8a396111a",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "19e99835-86b3-4fda-81e5-87376ab9bc97",
+      "name": "CONFIG — Shutdown Auditor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('CONFIG — Shutdown Auditor').first().json.n8n_base_url }}/api/v1/workflows?limit=250",
+        "authentication": "genericCredential",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "34b9e994-bf94-4252-a786-52fd7bee8a67",
+      "name": "HTTP — List Workflows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "n8n API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Scan every workflow's nodes for OpenAI model IDs that shut down in\n// Jan-Feb 2027, plus Meta Graph API v21.0 (removed 2027-01-21).\n// Deterministic text scan: longest-match first, boundary-safe, and\n// replacement models are never flagged. Model IDs hidden behind\n// expressions or Set nodes cannot be resolved by text alone, so they\n// are reported as NEEDS_MANUAL_CHECK instead of silently missed.\nconst cfg = $('CONFIG — Shutdown Auditor').first().json;\nconst resp = $input.first().json || {};\nconst workflows = Array.isArray(resp.data) ? resp.data : (Array.isArray(resp) ? resp : []);\nconst warnDays = parseInt(cfg.warn_days_before_shutdown || '60', 10) || 60;\nconst now = new Date();\nconst runId = 'run_' + now.getTime();\nconst scannedAt = now.toISOString();\n\n// [base model id, shutdown date, replacement] — longest base first so\n// e.g. gpt-4o-mini-transcribe wins over gpt-4o-mini, and tts-1-hd over tts-1.\nconst RETIRING = [\n  ['gpt-4o-mini-transcribe', '2027-02-26', 'gpt-transcribe or gpt-live-transcribe'],\n  ['gpt-4o-mini-realtime',   '2027-01-20', 'gpt-realtime-2.1'],\n  ['gpt-4o-mini-audio',      '2027-01-20', 'gpt-audio-1.5'],\n  ['gpt-4o-transcribe',      '2027-02-26', 'gpt-transcribe or gpt-live-transcribe'],\n  ['gpt-4o-mini-tts',        '2027-01-06', 'gpt-realtime-2.1-mini'],\n  ['gpt-4o-realtime',        '2027-01-20', 'gpt-realtime-2.1'],\n  ['gpt-4o-audio',           '2027-01-20', 'gpt-audio-1.5'],\n  ['gpt-realtime-mini',      '2027-01-20', 'gpt-realtime-2.1-mini'],\n  ['gpt-audio-mini',         '2027-01-20', 'gpt-audio-1.5'],\n  ['gpt-4.1-mini',           '2027-01-14', 'gpt-6-luna'],\n  ['gpt-4o-mini',            '2027-01-14', 'gpt-6-luna'],\n  ['gpt-realtime',           '2027-01-20', 'gpt-realtime-2.1'],\n  ['gpt-audio',              '2027-01-20', 'gpt-audio-1.5'],\n  ['whisper-1',              '2027-02-26', 'gpt-transcribe or gpt-live-transcribe'],\n  ['tts-1-hd',               '2027-01-06', 'gpt-realtime-2.1-mini'],\n  ['gpt-4.1',                '2027-01-14', 'gpt-6-luna'],\n  ['gpt-4o',                 '2027-01-14', 'gpt-6-luna'],\n  ['tts-1',                  '2027-01-06', 'gpt-realtime-2.1-mini'],\n];\n// Never flag the replacements themselves (prefix traps included).\nconst REPLACEMENTS = ['gpt-realtime-2.1-mini', 'gpt-realtime-2.1', 'gpt-audio-1.5',\n  'gpt-6-luna', 'gpt-transcribe', 'gpt-live-transcribe'];\n\nfunction esc(s) { return s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); }\n// Boundary-safe match: optional -preview and/or dated snapshot suffix.\n// The lookahead rejects gpt-realtime-2.1 for base gpt-realtime ('-' follows)\n// and gpt-4o-mini-tts for base gpt-4o-mini, so only true hits match.\nfunction modelRegex(base) {\n  return new RegExp('(?<![A-Za-z0-9_-])' + esc(base) +\n    '(?:-preview)?(?:-\\\\d{4}-\\\\d{2}-\\\\d{2})?(?![A-Za-z0-9_-])', 'g');\n}\nfunction daysLeft(dateStr) {\n  return Math.ceil((new Date(dateStr + 'T00:00:00Z') - now) / 86400000);\n}\nfunction severityFor(days) {\n  if (days <= 14) return 'CRITICAL';\n  if (days <= 45) return 'HIGH';\n  return 'WATCH';\n}\n\nconst findings = [];\nlet seq = 0;\nfunction addFinding(wf, nodeName, model, shutdown, replacement, kind) {\n  const days = shutdown ? daysLeft(shutdown) : null;\n  findings.push({ json: {\n    finding_id: 'fnd_' + now.getTime() + '_' + (++seq),\n    run_id: runId, scanned_at: scannedAt,\n    workflows_scanned: workflows.length, warn_days: warnDays,\n    workflow_name: wf.name || '(unnamed)', workflow_id: String(wf.id || ''),\n    node_name: nodeName || '', retiring_model: model,\n    shutdown_date: shutdown || '', days_left: days === null ? '' : days,\n    replacement: replacement || '',\n    severity: kind === 'manual' ? 'NEEDS_MANUAL_CHECK' : severityFor(days),\n    kind: kind, status: 'NEW', is_clear: false,\n    migration_action: '', test_notes: '',\n  } });\n}\n\nfor (const wf of workflows) {\n  for (const nd of (wf.nodes || [])) {\n    const params = nd.parameters || {};\n    const text = JSON.stringify(params);\n    // 1) Literal retiring model IDs anywhere in the node parameters.\n    const claimed = [];\n    for (const [base, shutdown, replacement] of RETIRING) {\n      const re = modelRegex(base);\n      let m;\n      while ((m = re.exec(text)) !== null) {\n        const start = m.index, end = m.index + m[0].length;\n        if (claimed.some(c => start < c[1] && end > c[0])) continue;\n        claimed.push([start, end]);\n        addFinding(wf, nd.name, m[0], shutdown, replacement, 'literal');\n      }\n    }\n    // 2) Meta Graph API v21.0 in WhatsApp / HTTP nodes.\n    if (text.includes('graph.facebook.com/v21.0')) {\n      addFinding(wf, nd.name, 'graph.facebook.com/v21.0 (Meta Graph API)',\n        '2027-01-21', 'graph.facebook.com/v22.0 or later', 'literal');\n    }\n    // 3) Runtime blind spots: model fields set by expression, and\n    //    Set-node values that look like model names.\n    const seenBlind = new Set();\n    (function walk(obj, key) {\n      if (!obj || typeof obj !== 'object') return;\n      for (const [k, v] of Object.entries(obj)) {\n        if (typeof v === 'string') {\n          const isModelField = /model/i.test(k);\n          const isSetValue = nd.type === 'n8n-nodes-base.set' &&\n            (k === 'value') && /^(gpt|tts|whisper|o\\d)[\\w.-]*$/i.test(v.trim());\n          if (isModelField && v.includes('{{')) {\n            const label = 'expression: ' + v.slice(0, 80);\n            if (!seenBlind.has(label)) { seenBlind.add(label);\n              addFinding(wf, nd.name, label, '', 'resolve at runtime, then check against the shutdown table', 'manual'); }\n          } else if (isSetValue && !REPLACEMENTS.includes(v.trim().toLowerCase()) &&\n                     !RETIRING.some(r => modelRegex(r[0]).test(v.trim()))) {\n            const label = 'Set-node value: ' + v.trim();\n            if (!seenBlind.has(label)) { seenBlind.add(label);\n              addFinding(wf, nd.name, label, '', 'confirm this model id is not on the shutdown table', 'manual'); }\n          }\n        } else walk(v, k);\n      }\n    })(params, '');\n  }\n}\n\nif (!findings.length) {\n  return [{ json: {\n    finding_id: 'fnd_' + now.getTime() + '_clear', run_id: runId, scanned_at: scannedAt,\n    workflows_scanned: workflows.length, warn_days: warnDays,\n    workflow_name: '(all workflows)', workflow_id: '', node_name: '',\n    retiring_model: '— none found —', shutdown_date: '', days_left: '',\n    replacement: '', severity: 'CLEAR', kind: 'clear', status: 'NEW',\n    is_clear: true, migration_action: 'No retiring model IDs found. Keep the weekly scan running until after 2027-02-26.',\n    test_notes: '',\n  } }];\n}\n// Soonest shutdown first; manual checks last.\nfindings.sort((a, b) => {\n  const da = a.json.days_left === '' ? 9999 : a.json.days_left;\n  const db = b.json.days_left === '' ? 9999 : b.json.days_left;\n  return da - db;\n});\nreturn findings;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ac70c843-87aa-47a6-b5ca-f4b54a88a1c2",
+      "name": "Code — Scan For Retiring Models",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Shutdown Audit Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Finding ID": "={{ $json.finding_id }}",
+            "Run ID": "={{ $json.run_id }}",
+            "Scanned At": "={{ $json.scanned_at }}",
+            "Workflow Name": "={{ $json.workflow_name }}",
+            "Workflow ID": "={{ $json.workflow_id }}",
+            "Node Name": "={{ $json.node_name }}",
+            "Retiring Model": "={{ $json.retiring_model }}",
+            "Shutdown Date": "={{ $json.shutdown_date }}",
+            "Days Left": "={{ $json.days_left }}",
+            "Replacement": "={{ $json.replacement }}",
+            "Severity": "={{ $json.severity }}",
+            "Status": "NEW"
+          }
+        },
+        "options": {}
+      },
+      "id": "87ab4e19-cfb6-4aeb-8670-6b8c2d3e8ef5",
+      "name": "Log Findings — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Shutdown Audit Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Finding ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Finding ID": "={{ $('Code — Scan For Retiring Models').item.json.finding_id }}",
+            "Status": "PROCESSING"
+          }
+        },
+        "options": {}
+      },
+      "id": "bb5b45ba-b3e9-4b44-873e-d59f4cda3118",
+      "name": "Update Sheet — Status PROCESSING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b13a1488-d11e-4d1c-8e1c-b44cc7477b19",
+              "leftValue": "={{ $('Code — Scan For Retiring Models').item.json.is_clear }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "1764e843-1e35-4cea-8684-bb1ee5a8c91e",
+      "name": "IF — Findings Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You write migration actions for n8n workflows that still reference OpenAI model IDs shutting down in Jan-Feb 2027 (or Meta Graph API v21.0, removed 2027-01-21). After the shutdown date the node returns model_not_found 404; until then executions stay green, so nothing looks broken yet.\n\nRULES:\n- migration_action: the concrete swap for THIS finding — exact replacement model id, where to change it (node name given), and centralizing advice: pin the model id in one place ($vars variable or a CONFIG Set node) instead of scattering literals, so the next retirement is a one-line change.\n- gpt-4o / gpt-4o-mini / gpt-4.1 -> gpt-6-luna: flag re-testing tool-calling and structured-output parsing; behaviour and pricing differ, do not assume drop-in.\n- whisper-1 / gpt-4o-transcribe family -> gpt-transcribe or gpt-live-transcribe: if it is an HTTP node, the endpoint/model form field changes too; check response_format handling.\n- tts-1 / tts-1-hd / gpt-4o-mini-tts -> gpt-realtime-2.1-mini: check voice names and audio format params.\n- realtime/audio models: check session config, not just the model string.\n- graph.facebook.com/v21.0: bump the version in the URL and re-test WhatsApp template sends.\n- NEEDS_MANUAL_CHECK findings: the model id is set at runtime (expression or Set node) — say exactly how to resolve it (run once, inspect the value, check $vars / environment / upstream Set node) and what to compare it against.\n- test_notes: the smallest test that proves the swap works (one real execution, what to compare).\n- Use ONLY the finding given. Never invent workflow details.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Workflow: {{ $('Code — Scan For Retiring Models').item.json.workflow_name }} (id {{ $('Code — Scan For Retiring Models').item.json.workflow_id }})\nNode: {{ $('Code — Scan For Retiring Models').item.json.node_name }}\nRetiring model: {{ $('Code — Scan For Retiring Models').item.json.retiring_model }}\nShutdown date: {{ $('Code — Scan For Retiring Models').item.json.shutdown_date }} ({{ $('Code — Scan For Retiring Models').item.json.days_left }} days left, severity {{ $('Code — Scan For Retiring Models').item.json.severity }})\nReplacement: {{ $('Code — Scan For Retiring Models').item.json.replacement }}"
+      },
+      "id": "e7c2195b-dcf8-4e1d-9a47-8035e9c77777",
+      "name": "AI Agent — Migration Action",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "632d2868-cc89-48ce-a3c7-f9ec1fbddd7e",
+      "name": "OpenAI Chat Model — Migration",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        400
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"migration_action\": \"concrete swap instruction for this finding, incl. centralizing the model id in $vars or a CONFIG Set node\",\n  \"test_notes\": \"smallest test that proves the swap works and what to compare\",\n  \"effort\": \"LOW / MEDIUM / HIGH\"\n}"
+      },
+      "id": "cdbb2a67-dc6b-4cb0-87cf-c8152507179c",
+      "name": "Structured Output Parser — Migration",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Attach the AI migration action back onto the deterministic finding.\nconst finding = $('Code — Scan For Retiring Models').item.json;\nconst ai = ($input.item.json && $input.item.json.output) || {};\nreturn { json: { ...finding,\n  migration_action: ai.migration_action || ('Swap ' + finding.retiring_model + ' -> ' + finding.replacement + ' in node \"' + finding.node_name + '\", then re-test one real execution.'),\n  test_notes: ai.test_notes || '',\n  effort: ai.effort || '',\n  status: 'DONE',\n} };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "d2e64c04-bc81-4360-81ce-f3efdd3ba332",
+      "name": "Code — Attach Migration Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Shutdown Audit Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Finding ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Finding ID": "={{ $('Code — Attach Migration Action').item.json.finding_id }}",
+            "Status": "DONE",
+            "Migration Action": "={{ $('Code — Attach Migration Action').item.json.migration_action }}",
+            "Test Notes": "={{ $('Code — Attach Migration Action').item.json.test_notes }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "c49b920c-aa9d-485b-bacf-5b1b227359f2",
+      "name": "Update Sheet — Status DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Shutdown Audit Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Finding ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Finding ID": "={{ $('Code — Scan For Retiring Models').item.json.finding_id }}",
+            "Status": "CLEAR",
+            "Migration Action": "={{ $('Code — Scan For Retiring Models').item.json.migration_action }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "74031edd-453e-4b77-81fd-bb166066f5c1",
+      "name": "Update Sheet — Status CLEAR",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "id": "a7555ed3-d442-4c8d-96fd-6c1b85a040bb",
+      "name": "Merge — All Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the Telegram summary from the full scan (counts by severity,\n// soonest shutdown, top findings). Runs once for all items.\nconst items = $('Code — Scan For Retiring Models').all().map(i => i.json);\nconst first = items[0] || {};\nconst scanned = first.workflows_scanned ?? 0;\nlet actions = 0;\ntry { actions = $('Code — Attach Migration Action').all().length; } catch (e) { actions = 0; }\n\nif (first.is_clear) {\n  return [{ json: { telegram_text:\n    '✅ OpenAI model shutdown audit: CLEAR\\n' +\n    'Scanned ' + scanned + ' workflows — no retiring model IDs, no Graph API v21.0, no expression/Set-node blind spots.\\n' +\n    'Next shutdown wave: 2027-01-06 (tts-1 family). Keep the weekly scan on until after 2027-02-26 (whisper-1).' } }];\n}\nconst count = sev => items.filter(i => i.severity === sev).length;\nconst dated = items.filter(i => i.days_left !== '' && i.days_left !== undefined)\n  .sort((a, b) => a.days_left - b.days_left);\nconst soonest = dated[0];\nconst lines = [\n  '⚠️ OpenAI model shutdown audit: ' + items.length + ' finding(s) in ' + scanned + ' scanned workflows',\n  'CRITICAL (≤14d): ' + count('CRITICAL') + ' | HIGH (≤45d): ' + count('HIGH') +\n    ' | WATCH: ' + count('WATCH') + ' | NEEDS_MANUAL_CHECK: ' + count('NEEDS_MANUAL_CHECK'),\n];\nif (soonest) lines.push('Soonest shutdown: ' + soonest.shutdown_date + ' (' + soonest.days_left +\n  ' days) — ' + soonest.retiring_model + ' in \"' + soonest.workflow_name + '\"');\nlines.push('', 'Top findings (full list + migration actions in the Shutdown Audit Log sheet):');\nfor (const i of items.slice(0, 10)) {\n  lines.push('• [' + i.severity + '] ' + i.retiring_model + ' → ' + (i.replacement || '?') +\n    ' — \"' + i.workflow_name + '\" / ' + i.node_name +\n    (i.shutdown_date ? ' (shuts down ' + i.shutdown_date + ')' : ''));\n}\nif (items.length > 10) lines.push('…and ' + (items.length - 10) + ' more in the sheet.');\nlines.push('', 'Migration actions written: ' + actions + '. After each shutdown date these nodes return model_not_found 404 — fix before then, executions stay green until the last day.');\nreturn [{ json: { telegram_text: lines.join('\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b52c5e01-da35-48ed-a487-0aff31a54e68",
+      "name": "Code — Build Telegram Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Shutdown Auditor').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {}
+      },
+      "id": "90f070c4-5c72-4b90-b8ab-96e8aa1e284e",
+      "name": "Telegram — Notify Audit Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule — Weekly Audit": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Shutdown Auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Shutdown Auditor": {
+      "main": [
+        [
+          {
+            "node": "HTTP — List Workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — List Workflows": {
+      "main": [
+        [
+          {
+            "node": "Code — Scan For Retiring Models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Scan For Retiring Models": {
+      "main": [
+        [
+          {
+            "node": "Log Findings — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Findings — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status PROCESSING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status PROCESSING": {
+      "main": [
+        [
+          {
+            "node": "IF — Findings Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Findings Found?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Migration Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — Status CLEAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Migration Action": {
+      "main": [
+        [
+          {
+            "node": "Code — Attach Migration Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Attach Migration Action": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status DONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status DONE": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status CLEAR": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — All Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Telegram Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Telegram Summary": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Notify Audit Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Migration": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Migration Action",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Migration": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Migration Action",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

@@ -1,3 +1,25 @@
+## 2026-12-13 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:31 UTC, 1–25 of 572): no AI/tech/automation/n8n/chatbot/MCP entries; NFL Sunday dominated, only gaming-adjacent "gta 6" #8 200K+ +400%. Four reCAPTCHA checks cleared. No sign-in.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; MCP/chatbot/AI-automation panels partly Oops/noise.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 9):** "autonomous ai agent workflow updates", "gitlab ai agent instructions", "neuralese" all Breakout, "linux 7.5 ai agent skills" +1,150%, "amboras ai agent" +1,050%.
+- **"n8n" US 7d (1–5 of 10):** "samsung galaxy" Breakout (noise), "n8n discount code" +550%, "n8n black friday" +300%, "n8n academy" +200%, "docker desktop" +180%.
+- **"MCP server" US 7d:** Oops/noise renders only ("best laptop" Breakout, "cheapest flights" +3,250%); morning pick "google maps mcp server" did not reappear.
+- **"chatbot" US 7d:** "instinct chatbot google messages" +2,500%, consumer noise. **"AI automation":** only "emergency plumber" Breakout noise. **"AI workflow":** "autonomous ai agent workflow updates" Breakout.
+- **"n8n" US 30d (1–5 of 22):** "manus", **"cloudflare"**, "opencode", "n8n nod agent", "que es n8n" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-13 (evening run)
+- **"cloudflare" (Breakout #2 rising related query for "n8n", Google Trends Explore US past 30 days)** → `cloudflare-search-for-agents-api-n8n-pattern.md` — "Cloudflare Search for Agents Can Now Be Switched On by API — Wire It Into n8n". Distinct from morning Google Maps MCP pick; no prior Search for Agents article (Clef Oct 2 article is a different product). Verified official Cloudflare changelog Dec 11, 2026 (read directly: search_for_agents zone setting PATCH + instance link field, Zone Settings Write / AI Search Write, null removes link) + official Search for Agents docs updated Dec 11 (read directly: beta all plans, /.well-known/search, Markdown chunks not answers, 4 agent:* meta tags, GET + QUERY, defaults 100k pages/5 hops/24h sync/hybrid/10 chunks/0.4 threshold/1024-token chunks, 503+Retry-After until indexed) + independent Nov 25 launch/pricing coverage read directly (billing Dec 1, 1,000 hybrid/mo included then $0.75/1k, ingestion/storage allowances, Workers Free 500 pages/day crawl cap, agent:* tags are Cloudflare convention not a standard). Catches central — owner pays for agent queries, public-content-only indexing, beta, no ranking promise; pattern-verified from docs, not live-tested. No license-verified stock images (2 queries, commercial/screenshot only) skipped; AI hero + animated SVG + Anatomy figure (search-press, 79 solids, audit passed, line-ends 0/257, readout "DEC 11 2026 API · 10 CHUNKS · 1,000 FREE/MO · $0.75/1K AFTER"). Template link `/templates/rag-chatbot-company-documents/` Step 2 verified live. Live: https://cortexflow.tech/blog/cloudflare-search-for-agents-api-n8n-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "gitlab ai agent instructions"/"neuralese"/"linux 7.5 ai agent skills" — published Dec 12/9/12. "google maps mcp server" — this morning.
+- "manus"/"opencode" Breakouts (30d) — Manus Dec 3, OpenCode 2.4 already published; Dec 8–9 OpenCode 2.4.6–2.5.1 incremental vs pick's Dec 11 API.
+- "n8n academy" +200% — no dated December event; certification exam still "coming soon" (pushed to end Q4). "docker desktop" +180% — 4.102 Dec 7 incremental, VMM GA Dec 1 older.
+- "n8n discount code"/"black friday" — commerce intent. "amboras"/"autonomous ai agent workflow updates" — recurring, no dated event. "instinct chatbot" — already covered, consumer intent. Noise: samsung galaxy/pizza/plumber/flights.
+
 ## 2026-12-13 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

@@ -1,0 +1,1150 @@
+{
+  "name": "VC Deal Flow Screening & Partner Router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🏦 VC DEAL FLOW SCREENING & PARTNER ROUTER\n**What it does:** Webhook intake (form / email-forward) → dedup guard → Google Sheets log → AI thesis scoring (0–100) → partner routing → Telegram alert. A `PASS` is only logged internally — **no decline email is ever sent to the founder.**\n\n**You'll need:**\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credential + one spreadsheet with a `Deals` tab (headers in the guide)\n- Telegram bot token + chat ID (@BotFather → /newbot)\n- A form/email tool that can POST JSON to the webhook\n\n**Status flow in Sheets:** `NEW` → `SCREENING` → `SCORED` → `ROUTED` / `NEEDS_REVIEW` / `PASSED` (repeats → `DUPLICATE_SKIPPED`)",
+        "height": 240,
+        "width": 4560,
+        "color": 5
+      },
+      "id": "16caa3b9-b391-4d32-b19d-defba846f992",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 1 — Intake + fund config\n`Webhook — Deal Intake` receives the pitch (company, founder, website, deck URL, deck text/summary, stage, ask). Edit **`CONFIG — Fund Thesis & Routing`**: thesis sectors/stages/geographies, check size, partner expertise map, sheet ID, Telegram chat ID, score thresholds.",
+        "height": 180,
+        "width": 960,
+        "color": 4
+      },
+      "id": "b167bd27-6d23-4398-8de6-73e570d3ad56",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 2 — Dedup guard\n`Normalize Deal + Deal Key` builds a deal key from normalized company + domain (or founder email). `Read Deal Log` + `Check Duplicate` compare it against the sheet — repeats are logged as `DUPLICATE_SKIPPED` and never re-scored.",
+        "height": 180,
+        "width": 960,
+        "color": 4
+      },
+      "id": "b5bc7096-66fb-448f-8d07-7b581aee9e48",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 3 — Log NEW → SCREENING\nFresh deals are appended to the `Deals` tab as `NEW`, then flipped to `SCREENING` before the AI runs — so a crashed run still leaves an audit trail.",
+        "height": 180,
+        "width": 720,
+        "color": 4
+      },
+      "id": "62d0d2bd-7a05-4e19-87f2-5ff22fe8d790",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 4 — AI thesis scoring\n`AI Agent — Thesis Screening` (gpt-4o-mini + structured parser) extracts company, founders, sector, stage, geography, traction, ask — and scores thesis fit 0–100 with fit reasons, red flags, a recommended partner, and a ROUTE / PASS / REVIEW call. It never invents traction.",
+        "height": 180,
+        "width": 720,
+        "color": 4
+      },
+      "id": "b81b50cb-04e2-4c81-a936-c03dd5d1f902",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 5 — Score gate + routing\nScore ≥ route threshold → `ROUTED` to the recommended partner. Mid scores → `NEEDS_REVIEW`. Below the review threshold → `PASSED` (logged for a human only — no founder email).",
+        "height": 180,
+        "width": 720,
+        "color": 4
+      },
+      "id": "eae951a9-37c3-469d-8ad3-642e9122d75d",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### STEP 6 — Partner alert\n`Telegram — Partner Alert` sends the internal summary: score, sector/stage, ask, recommended partner, fit reasons, red flags, and deck link.",
+        "height": 180,
+        "width": 960,
+        "color": 4
+      },
+      "id": "e305cd83-ef19-4994-9b79-3d04a6106476",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vc-deal-flow",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "07109a01-cc7d-42ff-935f-1d6c717140f7",
+      "name": "Webhook — Deal Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "cortexflow-vc-deal-flow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20af0400-d960-4ccb-9ef9-3e016aea88e8",
+              "name": "fund_name",
+              "type": "string",
+              "value": "PASTE_YOUR_FUND_NAME"
+            },
+            {
+              "id": "837aec7b-9239-471a-93e6-a35ddc0b99f2",
+              "name": "thesis_sectors",
+              "type": "string",
+              "value": "B2B SaaS, Fintech, Climate Tech"
+            },
+            {
+              "id": "9757989e-1fd3-42cf-8b82-87e1b56d65fd",
+              "name": "thesis_stages",
+              "type": "string",
+              "value": "Pre-seed, Seed, Series A"
+            },
+            {
+              "id": "e2f5d9b3-c295-4b8e-9342-3e131870def0",
+              "name": "thesis_geographies",
+              "type": "string",
+              "value": "India, Southeast Asia, United States"
+            },
+            {
+              "id": "ef5f13d6-cb81-4dc0-bdd2-d94e42944d87",
+              "name": "check_size_range",
+              "type": "string",
+              "value": "USD 250k-2M first check"
+            },
+            {
+              "id": "f97dc5ac-3df9-4ddf-8512-bcad44fa033c",
+              "name": "excluded_sectors",
+              "type": "string",
+              "value": "Gambling, Tobacco, Crypto tokens, Adult content"
+            },
+            {
+              "id": "389dda21-d4ee-45cf-b679-08ee23c420ed",
+              "name": "partner_expertise_map",
+              "type": "string",
+              "value": "PASTE_YOUR_PARTNER_MAP — e.g. Partner A: Fintech, B2B SaaS | Partner B: Climate Tech, Healthtech | Partner C: Consumer, Marketplaces"
+            },
+            {
+              "id": "90e02fc6-fee5-42f0-8893-1c446582ce19",
+              "name": "sheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "5b779afc-45f0-4cec-91b3-dfc0b2e57cb8",
+              "name": "deals_tab",
+              "type": "string",
+              "value": "Deals"
+            },
+            {
+              "id": "8f00c2e7-7bdd-4ce4-8e5e-7a4e005eafe6",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "ed6ec447-77e5-4d2f-b902-e5264a126651",
+              "name": "route_threshold",
+              "type": "number",
+              "value": 70
+            },
+            {
+              "id": "7f896fdf-fbdb-4aa3-a707-ea9d6e17bcbd",
+              "name": "review_threshold",
+              "type": "number",
+              "value": 45
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6a8b0f49-18bc-4516-a2eb-d3bf8c1aae42",
+      "name": "CONFIG — Fund Thesis & Routing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize the webhook payload and build a stable dedup key.\n// Accepts form posts and email-forward payloads (fields may sit under .body).\nconst raw = $input.first().json;\nconst b = raw.body || raw;\nconst pick = (...keys) => { for (const k of keys) { if (b[k] !== undefined && b[k] !== null && String(b[k]).trim() !== '') return String(b[k]).trim(); } return ''; };\nconst company = pick('company', 'company_name', 'startup', 'startup_name');\nconst founderName = pick('founder_name', 'founder', 'name', 'sender_name');\nconst founderEmail = pick('founder_email', 'email', 'sender_email').toLowerCase();\nconst website = pick('website', 'company_website', 'url');\nconst deckUrl = pick('deck_url', 'pitch_deck_url', 'deck_link');\nconst deckText = pick('deck_text', 'pitch_summary', 'summary', 'description', 'message').slice(0, 12000);\nconst stage = pick('stage', 'funding_stage', 'round');\nconst ask = pick('ask', 'ask_amount', 'raising', 'fundraise_amount');\nlet domain = '';\ntry { domain = new URL(website.startsWith('http') ? website : 'https://' + website).hostname.replace(/^www\\./, '').toLowerCase(); } catch (e) { domain = ''; }\nconst normCompany = company.toLowerCase().replace(/[^a-z0-9]+/g, '');\nconst identity = domain || founderEmail;\nconst dealKey = normCompany + '|' + identity;\nreturn [{ json: {\n  received_at: new Date().toISOString(),\n  deal_key: dealKey,\n  company, founder_name: founderName, founder_email: founderEmail,\n  website, domain, deck_url: deckUrl, deck_text: deckText,\n  stage, ask_amount: ask, status: 'NEW',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "fe8cee39-4624-4710-a488-fe245e3aa07e",
+      "name": "Normalize Deal + Deal Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {}
+      },
+      "id": "4aa0ce51-e6ee-42d3-999e-8680d0fdd58c",
+      "name": "Read Deal Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dedup guard: compare this deal's key against every prior log row.\n// DUPLICATE_SKIPPED rows are ignored so a third submission still matches the original.\nconst deal = $('Normalize Deal + Deal Key').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r['Deal Key']);\nconst prior = rows.find(r => String(r['Deal Key']).trim() === deal.deal_key && r['Status'] !== 'DUPLICATE_SKIPPED');\nreturn [{ json: { ...deal, is_duplicate: !!prior, duplicate_of_status: prior ? (prior['Status'] || '') : '' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "df126bf6-989a-4aa1-b310-38c85fef7d6e",
+      "name": "Check Duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-duplicate",
+              "leftValue": "={{ $json.is_duplicate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "81faa5a8-e5e4-47b6-a68e-83e654033584",
+      "name": "IF — Duplicate Deal?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Received At": "={{ $json.received_at }}",
+            "Deal Key": "={{ $json.deal_key }}",
+            "Company": "={{ $json.company }}",
+            "Founders": "={{ $json.founder_name }}",
+            "Founder Email": "={{ $json.founder_email }}",
+            "Website": "={{ $json.website }}",
+            "Deck URL": "={{ $json.deck_url }}",
+            "Stage": "={{ $json.stage }}",
+            "Ask Amount": "={{ $json.ask_amount }}",
+            "Status": "DUPLICATE_SKIPPED",
+            "Notes": "=Repeat submission — original deal already logged with status {{ $json.duplicate_of_status }}. Not re-scored."
+          }
+        }
+      },
+      "id": "c1d7338a-2487-49f9-b691-7e9a9cfde53e",
+      "name": "Log DUPLICATE_SKIPPED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Check Duplicate').first().json;\nconst text = [\n  '♻️ DUPLICATE DEAL SKIPPED',\n  'Company: ' + (d.company || 'Unknown'),\n  'Founder: ' + (d.founder_name || '-') + (d.founder_email ? ' (' + d.founder_email + ')' : ''),\n  'Already in the log with status: ' + (d.duplicate_of_status || 'unknown'),\n  'No re-scoring done. See the Deals sheet for the original entry.',\n].join('\\n');\nreturn [{ json: { telegram_text: text, status: 'DUPLICATE_SKIPPED', company: d.company } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "37a64a08-bf55-4f1e-9b7e-d12bf84b5e17",
+      "name": "Build Duplicate Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Received At": "={{ $json.received_at }}",
+            "Deal Key": "={{ $json.deal_key }}",
+            "Company": "={{ $json.company }}",
+            "Founders": "={{ $json.founder_name }}",
+            "Founder Email": "={{ $json.founder_email }}",
+            "Website": "={{ $json.website }}",
+            "Deck URL": "={{ $json.deck_url }}",
+            "Stage": "={{ $json.stage }}",
+            "Ask Amount": "={{ $json.ask_amount }}",
+            "Status": "NEW",
+            "Notes": "={{ $json.deck_text.slice(0, 500) }}"
+          }
+        }
+      },
+      "id": "2497763b-dbd8-40b1-a87d-a3cf7c21d74c",
+      "name": "Log Deal — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Deal Key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Deal Key": "={{ $('Normalize Deal + Deal Key').first().json.deal_key }}",
+            "Status": "SCREENING"
+          }
+        }
+      },
+      "id": "f5b769a0-7b8c-4b2b-b426-223052bcb508",
+      "name": "Mark SCREENING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the deal-screening analyst for {{ $('CONFIG — Fund Thesis & Routing').first().json.fund_name }}. Screen the inbound pitch against the fund thesis and extract structured facts.\n\nFUND THESIS\n- Sectors: {{ $('CONFIG — Fund Thesis & Routing').first().json.thesis_sectors }}\n- Stages: {{ $('CONFIG — Fund Thesis & Routing').first().json.thesis_stages }}\n- Geographies: {{ $('CONFIG — Fund Thesis & Routing').first().json.thesis_geographies }}\n- Check size: {{ $('CONFIG — Fund Thesis & Routing').first().json.check_size_range }}\n- Excluded (hard pass): {{ $('CONFIG — Fund Thesis & Routing').first().json.excluded_sectors }}\n\nPARTNER EXPERTISE MAP\n{{ $('CONFIG — Fund Thesis & Routing').first().json.partner_expertise_map }}\n\nSCORING RUBRIC (thesis_fit_score 0-100)\n- Sector + stage + geography fit is the biggest driver; an excluded sector scores under 20.\n- Ask amount far outside the check size range loses points.\n- Real traction (revenue, users, growth, LOIs) adds points; vague claims do not.\n- Missing critical info (no traction, no ask, no geography) lowers the score and goes in red_flags.\n- Recommend the partner whose expertise best matches the sector; if none matches, use 'Unassigned'.\n- decision: ROUTE if score >= {{ $('CONFIG — Fund Thesis & Routing').first().json.route_threshold }}, REVIEW if score >= {{ $('CONFIG — Fund Thesis & Routing').first().json.review_threshold }}, otherwise PASS.\n\nRULES\n- Extract only what the pitch actually says. Never invent traction, revenue, or founder backgrounds; use 'Not stated' when absent.\n- This is an internal screen only. A PASS is logged for a human — never write or imply a decline message to the founder.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Company: {{ $('Normalize Deal + Deal Key').first().json.company }}\nFounder: {{ $('Normalize Deal + Deal Key').first().json.founder_name }} ({{ $('Normalize Deal + Deal Key').first().json.founder_email }})\nWebsite: {{ $('Normalize Deal + Deal Key').first().json.website }}\nDeck URL: {{ $('Normalize Deal + Deal Key').first().json.deck_url }}\nStage (as submitted): {{ $('Normalize Deal + Deal Key').first().json.stage }}\nAsk (as submitted): {{ $('Normalize Deal + Deal Key').first().json.ask_amount }}\n\nPitch / deck text:\n{{ $('Normalize Deal + Deal Key').first().json.deck_text }}"
+      },
+      "id": "76f4fdff-a409-4b92-87f5-394f29de0d8d",
+      "name": "AI Agent — Thesis Screening",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "08b22ec2-1e6f-4bb1-804d-9b4cf6de3e4a",
+      "name": "OpenAI Chat Model — Screening",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        560
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"company\": \"company name as stated in the pitch\",\n  \"founders\": \"founder names, comma-separated, or 'Not stated'\",\n  \"sector\": \"primary sector, e.g. Fintech\",\n  \"sub_sector\": \"sub-sector or niche, or 'Not stated'\",\n  \"stage\": \"Pre-seed / Seed / Series A / Series B+ / Not stated\",\n  \"geography\": \"HQ country or region, or 'Not stated'\",\n  \"revenue_model\": \"how it makes money, or 'Not stated'\",\n  \"traction\": \"traction evidence exactly as claimed, or 'Not stated'\",\n  \"ask_amount\": \"amount being raised as stated, or 'Not stated'\",\n  \"thesis_fit_score\": 0,\n  \"fit_reasons\": \"comma-separated reasons it fits (or does not fit) the thesis\",\n  \"red_flags\": \"comma-separated red flags and missing information; 'None' if clean\",\n  \"recommended_partner\": \"partner name from the expertise map, or 'Unassigned'\",\n  \"decision\": \"ROUTE / PASS / REVIEW\"\n}"
+      },
+      "id": "b483bce8-4037-4d46-a589-271f9db30054",
+      "name": "Structured Output Parser — Screening",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge intake + AI output and apply the deterministic score gate.\n// Thresholds (not the model's wording) decide the final status.\nconst deal = $('Normalize Deal + Deal Key').first().json;\nconst cfg = $('CONFIG — Fund Thesis & Routing').first().json;\nconst o = $input.first().json.output || {};\nconst score = Math.max(0, Math.min(100, Number(o.thesis_fit_score) || 0));\nconst routeAt = Number(cfg.route_threshold) || 70;\nconst reviewAt = Number(cfg.review_threshold) || 45;\nconst finalStatus = score >= routeAt ? 'ROUTED' : (score >= reviewAt ? 'NEEDS_REVIEW' : 'PASSED');\nreturn [{ json: {\n  ...deal,\n  company: o.company || deal.company,\n  founders: o.founders || deal.founder_name,\n  sector: o.sector || '', sub_sector: o.sub_sector || '',\n  stage_extracted: o.stage || deal.stage, geography: o.geography || '',\n  revenue_model: o.revenue_model || '', traction: o.traction || '',\n  ask_extracted: o.ask_amount || deal.ask_amount,\n  thesis_fit_score: score,\n  fit_reasons: o.fit_reasons || '', red_flags: o.red_flags || '',\n  recommended_partner: o.recommended_partner || 'Unassigned',\n  ai_decision: o.decision || '', final_status: finalStatus,\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "cbe04df5-a25d-4694-9ab5-bb6023424389",
+      "name": "Prepare Screening Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Deal Key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Deal Key": "={{ $('Prepare Screening Result').first().json.deal_key }}",
+            "Company": "={{ $('Prepare Screening Result').first().json.company }}",
+            "Founders": "={{ $('Prepare Screening Result').first().json.founders }}",
+            "Sector": "={{ $('Prepare Screening Result').first().json.sector }}",
+            "Sub-Sector": "={{ $('Prepare Screening Result').first().json.sub_sector }}",
+            "Stage": "={{ $('Prepare Screening Result').first().json.stage_extracted }}",
+            "Geography": "={{ $('Prepare Screening Result').first().json.geography }}",
+            "Revenue Model": "={{ $('Prepare Screening Result').first().json.revenue_model }}",
+            "Traction": "={{ $('Prepare Screening Result').first().json.traction }}",
+            "Ask Amount": "={{ $('Prepare Screening Result').first().json.ask_extracted }}",
+            "Thesis Fit Score": "={{ $('Prepare Screening Result').first().json.thesis_fit_score }}",
+            "Fit Reasons": "={{ $('Prepare Screening Result').first().json.fit_reasons }}",
+            "Red Flags": "={{ $('Prepare Screening Result').first().json.red_flags }}",
+            "Recommended Partner": "={{ $('Prepare Screening Result').first().json.recommended_partner }}",
+            "AI Decision": "={{ $('Prepare Screening Result').first().json.ai_decision }}",
+            "Status": "SCORED"
+          }
+        }
+      },
+      "id": "159bc6fa-4fa7-4b92-9ade-98722d552af8",
+      "name": "Mark SCORED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "60e4ec89-b85f-4a09-8b0b-a44186f98e67",
+              "leftValue": "={{ $('Prepare Screening Result').first().json.thesis_fit_score }}",
+              "rightValue": "={{ $('CONFIG — Fund Thesis & Routing').first().json.route_threshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "largerEqual",
+                "name": "filter.operator.number.largerEqual"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "30df3431-20cb-498e-94d3-8f92bc943c1d",
+      "name": "IF — Score ≥ Route Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Deal Key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Deal Key": "={{ $('Prepare Screening Result').first().json.deal_key }}",
+            "Recommended Partner": "={{ $('Prepare Screening Result').first().json.recommended_partner }}",
+            "Status": "ROUTED"
+          }
+        }
+      },
+      "id": "dc867e9a-0278-4ed8-9464-5f106633d387",
+      "name": "Mark ROUTED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "507dceab-0dea-4601-a197-427b3e21160a",
+              "leftValue": "={{ $('Prepare Screening Result').first().json.thesis_fit_score }}",
+              "rightValue": "={{ $('CONFIG — Fund Thesis & Routing').first().json.review_threshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "largerEqual",
+                "name": "filter.operator.number.largerEqual"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "d6f28999-2b27-4d90-bffb-badd9817d27d",
+      "name": "IF — Score ≥ Review Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Deal Key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Deal Key": "={{ $('Prepare Screening Result').first().json.deal_key }}",
+            "Status": "NEEDS_REVIEW"
+          }
+        }
+      },
+      "id": "54cdacf1-0908-403b-91dd-29ea622c6829",
+      "name": "Mark NEEDS_REVIEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('CONFIG — Fund Thesis & Routing').first().json.deals_tab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Deal Key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Deal Key": "={{ $('Prepare Screening Result').first().json.deal_key }}",
+            "Status": "PASSED"
+          }
+        }
+      },
+      "id": "6da7e173-ccdd-461a-a05a-de619ace021c",
+      "name": "Mark PASSED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "9c84280e-a91e-4964-86b9-88385d757838",
+      "name": "Merge — Decision Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Internal partner alert. PASSED deals are logged for a human only —\n// this workflow never emails a decline to the founder.\nconst d = $('Prepare Screening Result').first().json;\nconst head = d.final_status === 'ROUTED'\n  ? '🚀 NEW DEAL ROUTED — ' + d.recommended_partner\n  : (d.final_status === 'NEEDS_REVIEW' ? '👀 DEAL NEEDS REVIEW' : '🗂 DEAL PASSED (logged, no founder email)');\nconst lines = [\n  head,\n  'Company: ' + (d.company || 'Unknown') + ' — score ' + d.thesis_fit_score + '/100 (' + (d.ai_decision || '-') + ')',\n  'Sector: ' + [d.sector, d.sub_sector].filter(Boolean).join(' / ') + ' | Stage: ' + (d.stage_extracted || '-') + ' | Geo: ' + (d.geography || '-'),\n  'Founders: ' + (d.founders || '-'),\n  'Ask: ' + (d.ask_extracted || '-') + ' | Revenue model: ' + (d.revenue_model || '-'),\n  'Traction: ' + (d.traction || '-'),\n  'Fit: ' + (d.fit_reasons || '-'),\n  'Red flags: ' + (d.red_flags || 'None'),\n  'Recommended partner: ' + d.recommended_partner,\n];\nif (d.deck_url) lines.push('Deck: ' + d.deck_url);\nif (d.website) lines.push('Website: ' + d.website);\nlines.push('Status in sheet: ' + d.final_status);\nreturn [{ json: { telegram_text: lines.join('\\n'), status: d.final_status, company: d.company } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "0f0dfb98-0bf3-49a9-acf3-a0d99ce731f2",
+      "name": "Build Partner Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "5367390d-8eb0-430b-a84a-efa8ab2f747c",
+      "name": "Merge — All Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Fund Thesis & Routing').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {}
+      },
+      "id": "3470c5eb-4738-4608-ac3d-26fc9bdd911c",
+      "name": "Telegram — Partner Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4080,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook — Deal Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Fund Thesis & Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Fund Thesis & Routing": {
+      "main": [
+        [
+          {
+            "node": "Normalize Deal + Deal Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Deal + Deal Key": {
+      "main": [
+        [
+          {
+            "node": "Read Deal Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Deal Log": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "IF — Duplicate Deal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Duplicate Deal?": {
+      "main": [
+        [
+          {
+            "node": "Log DUPLICATE_SKIPPED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Deal — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log DUPLICATE_SKIPPED": {
+      "main": [
+        [
+          {
+            "node": "Build Duplicate Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Duplicate Notice": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Log Deal — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Mark SCREENING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark SCREENING": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Thesis Screening",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Thesis Screening": {
+      "main": [
+        [
+          {
+            "node": "Prepare Screening Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Screening Result": {
+      "main": [
+        [
+          {
+            "node": "Mark SCORED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark SCORED": {
+      "main": [
+        [
+          {
+            "node": "IF — Score ≥ Route Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Score ≥ Route Threshold": {
+      "main": [
+        [
+          {
+            "node": "Mark ROUTED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Score ≥ Review Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Score ≥ Review Threshold": {
+      "main": [
+        [
+          {
+            "node": "Mark NEEDS_REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark PASSED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark ROUTED": {
+      "main": [
+        [
+          {
+            "node": "Merge — Decision Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark NEEDS_REVIEW": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge — Decision Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Mark PASSED": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Merge — Decision Branches",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge — Decision Branches": {
+      "main": [
+        [
+          {
+            "node": "Build Partner Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Partner Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge — All Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — All Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Partner Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Screening": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Thesis Screening",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Screening": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Thesis Screening",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

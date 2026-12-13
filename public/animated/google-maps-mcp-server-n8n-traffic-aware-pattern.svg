@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract route between two map pins with a slowly turning clock">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.12"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="90" y="70" width="620" height="310" fill="#fff"/>
+<path d="M90 180 H710 M90 290 H710 M250 70 V380 M450 70 V380 M590 70 V380" stroke-opacity="0.35" stroke-width="3"/>
+</g>
+<path d="M170 320 C 300 320, 300 150, 450 150 S 600 150, 640 130" fill="none" stroke="#FF4D00" stroke-width="9" stroke-linecap="round" stroke-dasharray="18 14">
+<animate attributeName="stroke-dashoffset" from="320" to="0" dur="24s" repeatCount="indefinite"/>
+</path>
+<g>
+<circle cx="170" cy="320" r="26" fill="#111"/><circle cx="170" cy="320" r="10" fill="#FFFDF5"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="6s" repeatCount="indefinite"/>
+</g>
+<g>
+<path d="M640 70 c-34 0-52 24-52 48 0 36 52 74 52 74 s52-38 52-74 c0-24-18-48-52-48z" fill="#FF4D00" stroke="#111" stroke-width="5"/>
+<circle cx="640" cy="118" r="17" fill="#FFFDF5" stroke="#111" stroke-width="4"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="7s" repeatCount="indefinite"/>
+</g>
+<g transform="translate(170 130)">
+<circle r="52" fill="#fff" stroke="#111" stroke-width="6"/>
+<path d="M0 0 V-36" stroke="#111" stroke-width="6" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/>
+</path>
+<path d="M0 0 H28" stroke="#FF4D00" stroke-width="6" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="48s" repeatCount="indefinite"/>
+</path>
+<circle r="6" fill="#111"/>
+</g>
+<circle cx="450" cy="150" r="12" fill="#fff" stroke="#111" stroke-width="5">
+<animate attributeName="r" values="10;15;10" dur="6s" repeatCount="indefinite"/>
+</circle>
+</svg>

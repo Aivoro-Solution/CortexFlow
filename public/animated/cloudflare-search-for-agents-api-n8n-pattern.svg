@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animated search press">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="90" y="120" width="150" height="200" fill="#fff"/>
+<path d="M115 165h100M115 205h100M115 245h70"/>
+<rect x="120" y="90" width="150" height="200" fill="#fff" opacity=".55"/>
+<circle cx="400" cy="215" r="95" fill="#fff"/>
+<circle cx="400" cy="215" r="58"/>
+<path d="M468 283 L545 360" stroke-width="14" stroke-linecap="round"/>
+<rect x="585" y="130" width="130" height="60" fill="#fff"/>
+<rect x="585" y="215" width="130" height="60" fill="#fff"/>
+<rect x="585" y="300" width="130" height="60" fill="#fff"/>
+<path d="M240 180h70M240 270h70M500 215h85" stroke-dasharray="10 10"/>
+</g>
+<circle cx="400" cy="215" r="18" fill="#FF4D00">
+<animate attributeName="r" values="14;24;14" dur="8s" repeatCount="indefinite"/>
+</circle>
+<g fill="#FF4D00">
+<circle cx="255" cy="180" r="8"><animate attributeName="cx" values="250;305;250" dur="9s" repeatCount="indefinite"/></circle>
+<circle cx="510" cy="215" r="8"><animate attributeName="cx" values="505;575;505" dur="7s" repeatCount="indefinite"/></circle>
+</g>
+<g stroke="#111" stroke-width="4">
+<path d="M610 160h80M610 245h80M610 330h55"/>
+</g>
+<g transform="rotate(0 400 215)">
+<animateTransform attributeName="transform" type="rotate" values="-2 400 215;2 400 215;-2 400 215" dur="36s" repeatCount="indefinite"/>
+<path d="M400 120v-28M400 338v-28" stroke="#FF4D00" stroke-width="6"/>
+</g>
+</svg>

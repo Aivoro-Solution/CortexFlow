@@ -1,3 +1,103 @@
+## 2026-12-13 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:26 UTC, 1–25 of 660): no AI/tech/automation/n8n/chatbot/MCP entries; sports dominated, only gaming-adjacent "gta 6 metacritic score" #17 20K+ +1,000%. No CAPTCHA/sign-in.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n" x2 renders, "MCP server" x3 renders, "chatbot" x2, "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; several panels volatile/Oops/disabled Rising.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 11):** "autonomous ai agent workflow updates", "gitlab ai agent instructions", "neuralese", "amboras ai agent", "linux 7.5 ai agent skills" all Breakout.
+- **"n8n" US 7d Render A:** "samsung galaxy", "rakazo", "top tourist attractions in paris", "stripe" Breakout, "firecrawl" +500%. **Render B:** "apollo", "firecrawl" Breakout, "google cloud console"/"n8n io"/"n8n black friday" +200%.
+- **"MCP server" US 7d Render C (single row):** **"google maps mcp server" +600%** (Render A noise incl. "how to bake a cake" +2,950%; Render B Rising disabled).
+- **"chatbot" US 7d both renders:** "instinct chatbot google messages" Breakout #1, consumer noise. **"AI automation":** only "emergency plumber" Breakout noise. **"AI workflow":** "autonomous ai agent workflow updates" Breakout, "what happens when claude code reaches its context window limit?" Breakout, "zapier" +60%.
+- **"n8n" US 30d (1–5 of 20):** "n8n nod agent", "n8n 3.0", "elevenlabs", "hugging face", "vercel" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-13 (morning run)
+- **"google maps mcp server" (+600% rising, only row in MCP Render C, Google Trends Explore US past 7 days)** → `google-maps-mcp-server-n8n-traffic-aware-pattern.md` — "Google Maps MCP Server Went GA — Wire It Into n8n Without the Empty-Road Drive Time". No prior Google Maps MCP article. Verified official Google agent-tools page (read directly: hosted MCP, 300M+ places, Essentials/Pro, up to 10 results, Places UI Kit included, Agentic UI experimental) + Sulat Dec 8, 2026 hands-on (read directly: endpoint mapstools.googleapis.com/mcp, 6 tools, departureTime ignored without ROUTING_PREFERENCE_TRAFFIC_AWARE_OPTIMAL — 24 vs 40 min 8 AM, tiers $7/$14 per 1k after 10k/5k free, quota 300/min/tool, latencies, 4/7 models pass, token overhead 11K–20K, attribution/no-storage terms) + GA Dec 3, 2026 reporting. Catches central — single-tester Auckland-only model results, pattern-verified not live-tested. No license-verified stock images (commercial only) skipped; AI hero + animated SVG + Anatomy figure (route-press, 77 solids, line-ends 0/224, readout "DEC 3, 2026 GA · 6 TOOLS · 24 MIN DEFAULT · 40 MIN TRAFFIC-AWARE"). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/google-maps-mcp-server-n8n-traffic-aware-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "gitlab ai agent instructions"/"linux 7.5 ai agent skills" Breakouts — published Dec 12 morning/evening. "neuralese" — Dec 9. "n8n 3.0"/"n8n nod agent"/"elevenlabs"/"vercel" — already covered. "firecrawl" — Firecrawl MCP already published, no fresher dated event than pick. "instinct chatbot google messages" — Instinct already covered, consumer intent. "autonomous ai agent workflow updates"/"amboras" — recurring, no dated event. Claude Code context-window question — how-to, no dated event; future candidate. Noise: samsung/paris/pizza/maldives/emergency plumber/bake a cake.
+
+## 2026-12-12 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:24 UTC, 1–25 of 582): no AI/tech/automation/n8n/chatbot/MCP entries; sports/news dominated. No CAPTCHA/Oops.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: all loaded, no sign-in/CAPTCHA/Oops. Renders labeled, never merged (repeat "AI agent" render minutes apart differed; both noted).
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 9):** "autonomous ai agent workflow updates" Breakout, "amboras ai agent" Breakout, **"linux 7.5 ai agent skills" Breakout**, "gitlab ai agent instructions" Breakout (published this morning), "neuralese" +850%.
+- **"n8n" US 7d (1–5 of 10):** "apollo" Breakout, "zappier" Breakout, "docker desktop" +250%, "activepieces" +90%, "n8n io" +80%.
+- **"MCP server" US 7d:** "terraform mcp server" +110%, "whats an mcp server" +90%, "model context protocol" +60%, "obsidian" +60%, "sonarqube mcp server" +50%.
+- **"chatbot" US 7d:** "instinct chatbot google messages" +1,100%, polybuzz variants, consumer queries.
+- **"AI automation" US 7d:** only "ai automation society" +60%. **"AI workflow" US 7d:** only "autonomous ai agent workflow updates" Breakout.
+- **"n8n" US 30d (1–5 of 14):** "que es n8n", "n8n nod agent", "grokbot", "nod by n8n", "upwork" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-12 (evening run)
+- **"linux 7.5 ai agent skills" (Breakout #3 rising related query for "AI agent", Google Trends Explore US past 7 days; morning runner-up, still Breakout)** → `linux-75-ai-agent-skills-readonly-n8n-pattern.md` — "Linux 7.5 May Ship Five AI Agent Skills — Steal the Read-Only Pattern for n8n". Distinct from morning GitLab pick; no prior Linux 7.5 article. Verified kernel docs.kernel.org AI Coding Assistants (read directly: 5 skills, inspect-and-report rule, no agent Signed-off-by, 9-step bug procedure) + SoftwareDevelopment.hu Dec 12 (Dec 11 PR, merge window end of month, 15–20% Fixes-tag estimate attributed, directory debate) + Joho no Todai Dec 11 (linux-next next-20261127, Dec 7 revisions, stable-tag/commit-message changes, MAINTAINERS entry). Catches central — submission not merge, layout contested, no effect measurements, estimate is one maintainer's figure; pattern-verified not live-tested. No license-verified stock images (2 queries, screenshots/commercial only) skipped; AI hero + animated SVG + Anatomy figure (inspection-press, 77 solids, line-ends 0/224, readout "DEC 11, 2026 · LINUX 7.5 · 5 SKILLS · 4 READ-ONLY · 0 AGENT SIGN-OFFS"). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/linux-75-ai-agent-skills-readonly-n8n-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "gitlab ai agent instructions" Breakout — published this morning; never twice in a day. "neuralese" +850% — Dec 9. "obsidian" +60% — Dec 11 evening. "sonarqube mcp server" +50% — already published.
+- "apollo"/"zappier" Breakouts, "docker desktop" +250%, "activepieces" +90% — no dated event verified stronger than pick (Apollo skipped Dec 10 same reason; Docker Desktop Dec 7 incremental).
+- "terraform mcp server" +110% / definitional MCP queries — no dated event stronger than pick.
+- "amboras ai agent"/"autonomous ai agent workflow updates" Breakouts — recurring, no dated event. chatbot consumer queries — no builder event.
+- "que es n8n"/"nod"/"grokbot"/"upwork" Breakouts (30d) — navigational, already covered, or off-niche.
+
+## 2026-12-12 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:21 UTC, 1–25 of 506): no AI/tech/automation/n8n/chatbot/MCP entries; only gaming-adjacent "steam free games december 11" #5, "injustice 3" #16. No CAPTCHA/Oops.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: all loaded, no sign-in/CAPTCHA/Oops. Renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 11):** "autonomous ai agent workflow updates" Breakout, **"gitlab ai agent instructions" Breakout**, "neuralese" Breakout, "amboras ai agent" Breakout, "linux 7.5 ai agent skills" Breakout.
+- **"n8n" US 7d (1–5 of 7):** "dockerhub n8n" Breakout, "n8n io" +130%, "openrouter" +100%, "n8n community edition" +80%, "zapier vs n8n" +70%.
+- **"MCP server" US 7d:** "whats an mcp server" +250%, "model context protocol" +70%, "postgres mcp server" +60%, "opencode" +50%, "obsidian mcp server" +50%.
+- **"chatbot" US 7d (4 rows):** "instinct chatbot google messages" Breakout, "polybuzz ai" +100%, consumer queries.
+- **"AI automation" US 7d:** only "how to bake a cake" Breakout (noise). **"AI workflow" US 7d:** "autonomous ai agent workflow updates" +4,400%.
+- **"n8n" US 30d (1–5 of 22):** "nod n8n", "docker desktop", "zappier", "n8n que es", "crew ai" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-12 (morning run)
+- **"gitlab ai agent instructions" (Breakout #2 rising related query for "AI agent", Google Trends Explore US past 7 days)** → `gitlab-hidden-ai-context-agent-instructions-n8n-gate.md` — "GitLab Hid Instructions for AI Agents on Every Issue Page — Gate What Your Agent Obeys". No prior dedicated GitLab hidden-context article (only CVE gateway patch mentions GitLab). Verified KyberKit + AgentBeam read directly (+ theforloops): Dec 10, 2026 Mubelotix disclosure; hidden `data-testid="ai-context"` block GitLab 19.2+ (!240378 merged Jul 8, 2026); group custom instructions 19.4 (!245563, up to 2000 chars, outside code review); glab README `ref=HEAD` hard-coded, 12 changes Oct–mid-Nov, install section downloads binaries; renders regardless of Duo, no opt-out per researcher; GitLab evals 12%→72% small project, 13%→28% monolith, glab/AGENTS.md mentions 0/5→5/5; !280416 reword (merge day Dec 10 vs 11 across sources — flagged; no shipping release set; block + no opt-out remain); CVE-2024-4099 precedent. Catches central — not exploitation/malware, pattern risk; pattern-verified not live-tested; nginx workaround unsupported. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (hidden-press, 77 solids, readout "DEC 10, 2026 · GITLAB 19.2+ · 1 HIDDEN BLOCK · 0 OPT-OUTS · 12 README CHANGES"). Template link `/templates/ai-agent-safety-guard/` Step 4 verified live. Live: https://cortexflow.tech/blog/gitlab-hidden-ai-context-agent-instructions-n8n-gate/ (HTTP 200; hero + figure 200). Telegram 'Published Blog' sent (message 661).
+
+### Skipped
+- "linux 7.5 ai agent skills" Breakout — real Dec 11 Sasha Levin PR (5 skills, read-only first four), strong runner-up; GitLab pick fresher disclosure + direct n8n gate angle. Flag for evening if still rising.
+- "neuralese" Breakout — published Dec 9 evening. "obsidian mcp server" +50% — Obsidian published yesterday evening.
+- "dockerhub n8n" Breakout / "docker desktop" Breakout (30d) — Dec 7 Desktop release incremental; no stronger dated event.
+- "openrouter" +100% — Dec 4-5 stealth model / Dec 8 listings, older than pick.
+- "crew ai" Breakout (30d) — CrewAI published Dec 4. "opencode" +50% — published earlier.
+- "amboras ai agent" / "autonomous ai agent workflow updates" Breakouts — no dated event / generic (recurring).
+- "zapier vs n8n" +70% / "postgres mcp server" +60% / "whats an mcp server" +250% — comparison/definitional, no dated event.
+- chatbot consumer queries + "how to bake a cake" noise — no builder event.
+
+## 2026-12-11 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:24 UTC, 1–25 of 510): only niche entry **"Dario Amodei" #25, 50K+, +600%, started 22h ago** — published this morning, never twice in a day. Rest sports/celebrity/gaming ("game of the year 2026" #5, "bioshock" #14, "injustice 3" #18). No n8n/MCP/chatbot/AI-agent/automation entries. No CAPTCHA.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: live browser, no sign-in, no CAPTCHA. Two "Oops!" panels recovered after one reload each ("AI agent" deep link via site nav instead; "n8n" 30d Related topics). "MCP server" 7d Related queries rendered unrelated noise both times (pizza/Schwab/flights) — not treated as a signal. Renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (only 3 rows rendered):** "autonomous ai agent workflow updates" Breakout, "amboras ai agent" Breakout, "neuralese" +2,200% (published Dec 9 evening).
+- **"n8n" US 7d (1–5 of 7):** "firecrawl" Breakout, "n8n icon" Breakout, "n8n valuation" +120%, "comfyui" +90%, "crewai" +60%.
+- **"MCP server" US 7d:** only unrelated noise as rendered (see above) — no signal.
+- **"chatbot" US 7d (1–5 of 12):** "best pizza near me" Breakout (noise), "instinct chatbot google messages" +2,300%, "ai character chat free online" +400% (both consumer intent).
+- **"AI automation" US 7d (only 1 row):** "ai automation society" +60%. **"AI workflow" US 7d (only 1 row):** "autonomous ai agent workflow updates" Breakout (dup).
+- **"n8n" US 30d (1–5 of 23):** "tailscale" Breakout (published Dec 7 morning), **"obsidian" Breakout**, "grokbot" Breakout, "que es n8n" Breakout, "nod by n8n" Breakout. Interest over time peaked 100 on Nov 18; Dec 11 at 50.
+
+### PICKED — PUBLISHED 2026-12-11 (evening run)
+- **"obsidian" (Breakout #2 rising related query for "n8n", Google Trends Explore US past 30 days)** → `obsidian-agent-skills-n8n-vault-automation.md` — "Obsidian Opened Its Vault to AI Agents — Wire It Into n8n Without Letting the Agent Delete Your Notes". Distinct from morning Amodei pick; no prior Obsidian article on the blog (grep: zero mentions in posts/templates). Verified The Independent AI Dec 2, 2026 dated explainer (read directly: Nov 25, 2026 21:19 London announcement, 1.65M views + 12,000+ bookmarks by Dec 2, 7 MIT skills, no built-in AI, no MCP connector in launch — roadmap "Active", Headless open beta, Sync $4/mo Standard / $8 Plus, Publish $8/site/mo, Muse CLI caveat) + llmnet Dec 1, 2026 (read directly: versions 1.2.0 Nov 16 → 1.2.3 Nov 25, Hermes "verified" Nov 26, `hermes plugins install obsidian`, 7-skill table, CLI can delete notes + run JS, exit status 0 even on errors, Defuddle/Knap/Headless ask-before-install) + star counts (54,000+ within days per Dec 9 report; 57,755 GitHub API Dec 10). Catches central — "every agent" is Obsidian's phrasing, speed/token claims untested, neither source tested hands-on, "verified" meaning in Hermes catalog unexplained, pattern-verified from docs not live-tested. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (vault-press, 77 solids, line-ends 0/224, readout "NOV 25, 2026 · 7 SKILLS · 3 FILE FORMATS · 0 MCP SERVERS · 1 DELETE GATE") shipped. Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/obsidian-agent-skills-n8n-vault-automation/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "dario amodei" — published this morning; same day, never twice.
+- "n8n valuation" +120% — verified: no new December round; last priced mark is the May 2026 SAP strategic investment at $5.2B (Series C Oct 2025, $180M at $2.5B); "no talks reported as of early December 2026". The +120% tracks the old May news recirculating (Dec 8 enterprise roundup). No fresh event.
+- "firecrawl" Breakout — Firecrawl MCP already published; no fresh dated December Firecrawl event verified stronger than the pick.
+- "crewai" +60% — CrewAI 1.15.48 published Dec 4; +60% is weak, no newer dated release verified.
+- "comfyui" +90% / "grokbot" Breakout — no dated December event verified stronger than the pick (ComfyUI already skipped Dec 6 for the same reason).
+- "tailscale" Breakout (30d) — published Dec 7 morning; same story, no new angle.
+- "neuralese" +2,200% — published Dec 9 evening; same story.
+- "n8n icon" Breakout / "que es n8n" / "nod by n8n" Breakouts — navigational or already covered (Nod has a dedicated article).
+- "amboras ai agent" Breakout / "autonomous ai agent workflow updates" Breakout — no dated December event verified again; commerce angle / generic.
+- "instinct chatbot google messages" +2,300% / "ai character chat free online" +400% / "ai automation society" +60% — consumer intent or single weak signal, no builder event.
+- "MCP server" noise rows ("best pizza near me" etc.) — not niche signals as rendered.
+
 ## 2026-12-11 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

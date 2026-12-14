@@ -1,0 +1,1141 @@
+{
+  "name": "Website Audit Lead Magnet — Lighthouse Scores, Vendor Flags & AI Scorecard",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔍 WEBSITE AUDIT LEAD MAGNET\n**What it does:** A form POST `{url, email, name}` → SSRF-guarded URL validation + rate-limit/dedupe check → Google PageSpeed Insights (Lighthouse) mobile + desktop scores → homepage vendor/script detection (legacy vendors, accessibility overlays, pre-consent chat/replay/pixels) → AI scorecard with prioritized fixes + a ready-to-send email report → Google Sheets log → Telegram alert (urgent if mobile performance < 60).\n\n**You'll need:**\n- Free Google PageSpeed Insights API key (console.cloud.google.com → enable PageSpeed Insights API)\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credential\n- Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Note:** This is the n8n-only version — PageSpeed Insights API replaces a self-hosted Playwright/Lighthouse microservice, so there is no browser to run or patch.\n\n**Status flow in Sheets:** `NEW` → `AUDITING` → `SCORED` → `DONE` (or `FAILED`)",
+        "height": 260,
+        "width": 5600,
+        "color": 5
+      },
+      "id": "5e0b8bea-37ce-4d89-8024-8b673bee79ac",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake + CONFIG + history\nWebhook receives `{url, email, name}`. CONFIG holds every editable value (PageSpeed key, benchmarks, alert threshold, vendor keyword lists, sheet, Telegram chat, agency name/booking link). Recent audits are read for the dedupe/rate-limit check.",
+        "height": 520,
+        "width": 860,
+        "color": 4
+      },
+      "id": "1eadb91f-804a-4718-824e-ac4576829465",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Validate, SSRF guard, log NEW\nURL normalized; http/https only; localhost/private-IP literals and credentials-in-URL rejected; duplicate (same URL+email, 24h) and per-email rate limit enforced. Caller gets an instant accepted/rejected response; row logs as `NEW`, then `AUDITING`. Invalid → `FAILED` + Telegram.",
+        "height": 520,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "5ce5fe63-b0cc-48f9-acc3-edbf43c1aec5",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — PageSpeed + homepage scan\nPageSpeed Insights mobile + desktop (Performance / Accessibility / Best Practices / SEO, LCP/CLS/TBT/FCP/Speed Index), then homepage HTML fetched for vendor/script detection. All three calls continue on failure.",
+        "height": 520,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "c03f19d6-5be0-4e09-8702-d87b9b259b0f",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Score, grade, AI scorecard\nScores extracted, graded against your benchmarks, flags compiled → sheet `SCORED` → AI Agent (Structured Output Parser) writes headline, top fixes, email report and sales talking points → sheet `DONE`.",
+        "height": 520,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "9a9d981a-c888-41ae-a4ae-f4b264f8f556",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3580,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Telegram alert\nMobile performance below the threshold (default 60) → urgent hot-lead alert. Otherwise a normal completion note. Failures get their own Telegram message — never silent.",
+        "height": 520,
+        "width": 860,
+        "color": 4
+      },
+      "id": "2b3e6870-bc85-456e-a4e9-fbf081dd4968",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4820,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-audit",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "74e5ac5e-e848-483d-92d8-097519e52806",
+      "name": "Webhook — Audit Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6da17593-cfa3-48d5-ac50-e415eed03d79",
+              "name": "pagespeed_api_key",
+              "type": "string",
+              "value": "PASTE_YOUR_PAGESPEED_API_KEY"
+            },
+            {
+              "id": "dbff3376-5f58-4d33-947b-8dca818d80b1",
+              "name": "agency_name",
+              "type": "string",
+              "value": "PASTE_YOUR_AGENCY_NAME"
+            },
+            {
+              "id": "73bb00b3-5fed-4d24-8050-509e2289ce1f",
+              "name": "booking_link",
+              "type": "string",
+              "value": "PASTE_YOUR_BOOKING_LINK"
+            },
+            {
+              "id": "a4f8132d-e237-470a-b7e6-f143f4c055f1",
+              "name": "benchmark_performance",
+              "type": "string",
+              "value": "80"
+            },
+            {
+              "id": "2545b2a0-3921-476c-a17c-36d254d52997",
+              "name": "benchmark_accessibility",
+              "type": "string",
+              "value": "90"
+            },
+            {
+              "id": "15ada5ca-a1ea-454c-a67d-6ace507e5d60",
+              "name": "benchmark_best_practices",
+              "type": "string",
+              "value": "90"
+            },
+            {
+              "id": "ade68f81-89e5-46fe-87e0-02a88ea54396",
+              "name": "benchmark_seo",
+              "type": "string",
+              "value": "90"
+            },
+            {
+              "id": "ed2b8221-556d-4c31-9515-7975a32313ab",
+              "name": "perf_alert_threshold",
+              "type": "string",
+              "value": "60"
+            },
+            {
+              "id": "b032bbd8-cf51-4e87-a4b3-1668bb53ab0c",
+              "name": "max_audits_per_email_24h",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "6622cf8f-c169-4721-b344-a4ffdec0caf5",
+              "name": "legacy_vendor_keywords",
+              "type": "string",
+              "value": "findlaw,scorpion,justia,elementor"
+            },
+            {
+              "id": "0549ea20-e5ff-47f0-bf70-a7d567e5d3df",
+              "name": "overlay_keywords",
+              "type": "string",
+              "value": "accessibe,userway,audioeye"
+            },
+            {
+              "id": "b0ff66dd-a427-464e-af11-cbd257f057d5",
+              "name": "chat_replay_pixel_keywords",
+              "type": "string",
+              "value": "hotjar,clarity.ms,intercom,drift,crisp,fbevents,tiktok pixel"
+            },
+            {
+              "id": "b9acddd4-c099-43ea-9881-e707bb7d8838",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "23c80b54-3d7f-4dbf-bdbd-4934bd5132b8",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Website Audits"
+            },
+            {
+              "id": "26b2ff16-51f4-4d16-99e9-304691811b04",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5e2155cf-cad6-46f9-b97d-cac79dda0074",
+      "name": "CONFIG — Audit Lead Magnet",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8abe3f6c-24e8-4407-b718-4bc35c208c35",
+      "name": "Read Recent Audits — Dedupe & Rate Limit",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate + normalize the submitted URL, SSRF-guard it, dedupe + rate-limit\nconst cfg = $('CONFIG — Audit Lead Magnet').first().json;\nconst body = $('Webhook — Audit Intake').first().json.body || $('Webhook — Audit Intake').first().json;\nlet rawUrl = String(body.url || '').trim();\nconst email = String(body.email || '').trim().toLowerCase();\nconst name = String(body.name || '').trim();\nconst auditId = 'audit_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);\nlet valid = true, reason = '', normalized = '';\nif (rawUrl && !/^https?:\\/\\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;\ntry {\n  const u = new URL(rawUrl);\n  const host = u.hostname.toLowerCase();\n  if (!['http:', 'https:'].includes(u.protocol)) { valid = false; reason = 'Only http/https URLs are allowed'; }\n  else if (u.username || u.password) { valid = false; reason = 'URLs with embedded credentials are rejected'; }\n  else if (host === 'localhost' || host.endsWith('.local') || host === '::1' || host === '[::1]') { valid = false; reason = 'Localhost/internal hostnames are rejected (SSRF guard)'; }\n  else if (/^127\\./.test(host) || /^10\\./.test(host) || /^192\\.168\\./.test(host) || /^169\\.254\\./.test(host) || /^172\\.(1[6-9]|2\\d|3[01])\\./.test(host) || host === '0.0.0.0') { valid = false; reason = 'Private/reserved IP addresses are rejected (SSRF guard)'; }\n  else if (!host.includes('.')) { valid = false; reason = 'Hostname does not look like a public domain'; }\n  else { u.hash = ''; normalized = u.toString(); }\n} catch (e) { valid = false; reason = 'URL could not be parsed'; }\nif (valid && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) { valid = false; reason = 'A valid email is required'; }\nconst dedupeKey = (normalized || rawUrl).toLowerCase() + '|' + email;\n// Dedupe + rate limit against the last 24h of sheet history\nconst history = $input.all().map(i => i.json).filter(r => r && (r['Audit ID'] || r['Dedupe Key']));\nconst cutoff = Date.now() - 24 * 60 * 60 * 1000;\nconst recent = history.filter(r => { const t = Date.parse(r['Received At'] || ''); return isNaN(t) || t >= cutoff; });\nif (valid && recent.some(r => (r['Dedupe Key'] || '') === dedupeKey && (r['Status'] || '') === 'DONE')) {\n  valid = false; reason = 'Duplicate: this URL+email was already audited in the last 24h';\n}\nconst maxPerDay = parseInt(cfg.max_audits_per_email_24h || '3', 10);\nif (valid && recent.filter(r => (r['Email'] || '').toLowerCase() === email).length >= maxPerDay) {\n  valid = false; reason = 'Rate limit: max ' + maxPerDay + ' audits per email per 24h';\n}\nreturn [{ json: {\n  audit_id: auditId, received_at: new Date().toISOString(), name, email,\n  website_url: rawUrl, normalized_url: normalized, dedupe_key: dedupeKey,\n  valid, failure_reason: reason, status: 'NEW',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "644d6c4e-aa36-4953-b998-c6775926248f",
+      "name": "Code — Validate URL & SSRF Guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: $('Code — Validate URL & SSRF Guard').first().json.valid, audit_id: $('Code — Validate URL & SSRF Guard').first().json.audit_id, message: $('Code — Validate URL & SSRF Guard').first().json.valid ? 'Audit accepted — your scorecard is being prepared.' : $('Code — Validate URL & SSRF Guard').first().json.failure_reason }) }}",
+        "options": {}
+      },
+      "id": "3ba6625c-fc9c-45bd-8c5a-ceb30db0c1d3",
+      "name": "Respond — Audit Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Audit ID": "={{ $('Code — Validate URL & SSRF Guard').first().json.audit_id }}",
+            "Received At": "={{ $('Code — Validate URL & SSRF Guard').first().json.received_at }}",
+            "Name": "={{ $('Code — Validate URL & SSRF Guard').first().json.name }}",
+            "Email": "={{ $('Code — Validate URL & SSRF Guard').first().json.email }}",
+            "Website URL": "={{ $('Code — Validate URL & SSRF Guard').first().json.website_url }}",
+            "Normalized URL": "={{ $('Code — Validate URL & SSRF Guard').first().json.normalized_url }}",
+            "Dedupe Key": "={{ $('Code — Validate URL & SSRF Guard').first().json.dedupe_key }}",
+            "Status": "NEW"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "2009daec-08f1-4fc6-9dc6-eb9513947245",
+      "name": "Log Audit — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-cond",
+              "leftValue": "={{ $('Code — Validate URL & SSRF Guard').first().json.valid }}",
+              "rightValue": "={{ true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.boolean.equal"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "0ff22603-2e52-4ee5-9907-f52d9ed7f3d0",
+      "name": "IF — URL Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Audit ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Audit ID": "={{ $('Code — Validate URL & SSRF Guard').first().json.audit_id }}",
+            "Status": "AUDITING"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "20f1632c-e66d-4ec7-b779-493185a17e7b",
+      "name": "Update Sheet — Status AUDITING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Code — Validate URL & SSRF Guard').first().json.normalized_url }}"
+            },
+            {
+              "name": "strategy",
+              "value": "mobile"
+            },
+            {
+              "name": "category",
+              "value": "performance"
+            },
+            {
+              "name": "category",
+              "value": "accessibility"
+            },
+            {
+              "name": "category",
+              "value": "best-practices"
+            },
+            {
+              "name": "category",
+              "value": "seo"
+            },
+            {
+              "name": "key",
+              "value": "={{ $('CONFIG — Audit Lead Magnet').first().json.pagespeed_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "fc557ef8-b75f-407d-b0b0-0a47999eb0e6",
+      "name": "HTTP — PageSpeed Mobile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Code — Validate URL & SSRF Guard').first().json.normalized_url }}"
+            },
+            {
+              "name": "strategy",
+              "value": "desktop"
+            },
+            {
+              "name": "category",
+              "value": "performance"
+            },
+            {
+              "name": "category",
+              "value": "accessibility"
+            },
+            {
+              "name": "category",
+              "value": "best-practices"
+            },
+            {
+              "name": "category",
+              "value": "seo"
+            },
+            {
+              "name": "key",
+              "value": "={{ $('CONFIG — Audit Lead Magnet').first().json.pagespeed_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "7ba6dfdf-2473-403c-8490-37187e9d05dc",
+      "name": "HTTP — PageSpeed Desktop",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Code — Validate URL & SSRF Guard').first().json.normalized_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; CortexFlowAudit/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "a33e920b-76f2-40c1-b634-66837ce33c7d",
+      "name": "HTTP — Fetch Homepage HTML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract Lighthouse scores + vitals, detect vendors/scripts, grade vs benchmark\nconst cfg = $('CONFIG — Audit Lead Magnet').first().json;\nconst lead = $('Code — Validate URL & SSRF Guard').first().json;\nfunction psi(nodeName) {\n  try { return $(nodeName).first().json || {}; } catch (e) { return {}; }\n}\nfunction score(res, cat) {\n  const s = res && res.lighthouseResult && res.lighthouseResult.categories && res.lighthouseResult.categories[cat]\n    ? res.lighthouseResult.categories[cat].score : null;\n  return (s === null || s === undefined) ? null : Math.round(s * 100);\n}\nfunction auditVal(res, id) {\n  const a = res && res.lighthouseResult && res.lighthouseResult.audits ? res.lighthouseResult.audits[id] : null;\n  return a ? (a.displayValue || '') : '';\n}\nconst mobile = psi('HTTP — PageSpeed Mobile');\nconst desktop = psi('HTTP — PageSpeed Desktop');\nconst mPerf = score(mobile, 'performance');\nconst scores = {\n  mobile_performance: mPerf,\n  mobile_accessibility: score(mobile, 'accessibility'),\n  mobile_best_practices: score(mobile, 'best-practices'),\n  mobile_seo: score(mobile, 'seo'),\n  desktop_performance: score(desktop, 'performance'),\n};\nconst vitals = {\n  lcp: auditVal(mobile, 'largest-contentful-paint'),\n  cls: auditVal(mobile, 'cumulative-layout-shift'),\n  tbt: auditVal(mobile, 'total-blocking-time'),\n  fcp: auditVal(mobile, 'first-contentful-paint'),\n  speed_index: auditVal(mobile, 'speed-index'),\n};\n// Homepage vendor / script detection\nconst fetchOut = psi('HTTP — Fetch Homepage HTML');\nlet html = '';\nif (typeof fetchOut.data === 'string') html = fetchOut.data;\nelse if (typeof fetchOut.body === 'string') html = fetchOut.body;\nelse if (typeof fetchOut === 'string') html = fetchOut;\nconst lower = html.toLowerCase();\nfunction hits(list) {\n  return String(list || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)\n    .filter(k => lower.includes(k));\n}\nconst legacy = hits(cfg.legacy_vendor_keywords);\nconst overlays = hits(cfg.overlay_keywords);\nconst trackers = hits(cfg.chat_replay_pixel_keywords);\nconst flags = [];\nlegacy.forEach(k => flags.push('Legacy vendor/platform signal: ' + k));\noverlays.forEach(k => flags.push('Accessibility overlay detected: ' + k + ' (overlays do not equal WCAG compliance)'));\ntrackers.forEach(k => flags.push('Chat/replay/pixel script on homepage (check pre-consent loading): ' + k));\nif (html) {\n  if (!/<title[^>]*>[^<]{3,}<\\/title>/i.test(html)) flags.push('Missing or empty <title>');\n  if (!/name=[\"']description[\"']/i.test(html)) flags.push('Missing meta description');\n  const h1s = (html.match(/<h1[\\s>]/gi) || []).length;\n  if (h1s === 0) flags.push('No <h1> on homepage');\n  if (h1s > 1) flags.push('Multiple <h1> tags (' + h1s + ')');\n  if (!/name=[\"']viewport[\"']/i.test(html)) flags.push('Missing viewport meta (mobile rendering risk)');\n} else {\n  flags.push('Homepage HTML could not be fetched — vendor scan skipped');\n}\nif (!/^https:/i.test(lead.normalized_url || '')) flags.push('Site not served over HTTPS');\n// Grade vs benchmark (mobile-weighted)\nconst bench = {\n  performance: parseInt(cfg.benchmark_performance || '80', 10),\n  accessibility: parseInt(cfg.benchmark_accessibility || '90', 10),\n  best_practices: parseInt(cfg.benchmark_best_practices || '90', 10),\n  seo: parseInt(cfg.benchmark_seo || '90', 10),\n};\nlet grade = 'F', overall = null;\nif (mPerf !== null) {\n  const parts = [[scores.mobile_performance, 0.4], [scores.mobile_accessibility, 0.2],\n                 [scores.mobile_best_practices, 0.2], [scores.mobile_seo, 0.2]]\n    .filter(p => p[0] !== null);\n  const wsum = parts.reduce((a, p) => a + p[1], 0);\n  overall = Math.round(parts.reduce((a, p) => a + p[0] * p[1], 0) / wsum);\n  grade = overall >= 90 ? 'A' : overall >= 80 ? 'B' : overall >= 70 ? 'C' : overall >= 60 ? 'D' : 'F';\n}\nconst threshold = parseInt(cfg.perf_alert_threshold || '60', 10);\nreturn [{ json: {\n  audit_id: lead.audit_id, name: lead.name, email: lead.email,\n  normalized_url: lead.normalized_url,\n  pagespeed_ok: mPerf !== null,\n  failure_reason: mPerf === null ? 'PageSpeed Insights returned no mobile performance score (site unreachable, blocked, or API key/quota issue)' : '',\n  ...scores, ...vitals, overall_score: overall, grade,\n  benchmark: bench, perf_alert_threshold: threshold,\n  below_threshold: mPerf !== null && mPerf < threshold,\n  vendor_flags: flags, vendor_flags_text: flags.length ? flags.join('; ') : 'None detected',\n  legacy_vendors: legacy, overlays, trackers,\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b91c88d1-8eb4-44ce-bb3f-ccdb0bfc3e57",
+      "name": "Code — Extract Scores & Detect Vendors",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-cond",
+              "leftValue": "={{ $('Code — Extract Scores & Detect Vendors').first().json.pagespeed_ok }}",
+              "rightValue": "={{ true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.boolean.equal"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "d2808ec9-4940-453f-b7d9-5708655e2ff1",
+      "name": "IF — PageSpeed OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Audit ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Audit ID": "={{ $('Code — Extract Scores & Detect Vendors').first().json.audit_id }}",
+            "Mobile Performance": "={{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_performance }}",
+            "Mobile Accessibility": "={{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_accessibility }}",
+            "Mobile Best Practices": "={{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_best_practices }}",
+            "Mobile SEO": "={{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_seo }}",
+            "Desktop Performance": "={{ $('Code — Extract Scores & Detect Vendors').first().json.desktop_performance }}",
+            "LCP": "={{ $('Code — Extract Scores & Detect Vendors').first().json.lcp }}",
+            "CLS": "={{ $('Code — Extract Scores & Detect Vendors').first().json.cls }}",
+            "TBT": "={{ $('Code — Extract Scores & Detect Vendors').first().json.tbt }}",
+            "Grade": "={{ $('Code — Extract Scores & Detect Vendors').first().json.grade }}",
+            "Vendor Flags": "={{ $('Code — Extract Scores & Detect Vendors').first().json.vendor_flags_text }}",
+            "Status": "SCORED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "e2b34bed-8f7e-4c5c-ac10-8ca77675c85d",
+      "name": "Update Sheet — Status SCORED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a senior web-performance and conversion consultant at {{ $('CONFIG — Audit Lead Magnet').first().json.agency_name }}. You write honest, specific website audit scorecards for business owners who just requested one. Rules: use ONLY the measured scores, vitals and flags provided — never invent numbers, traffic, or revenue claims. Explain impact in plain business language (lost mobile visitors, trust, accessibility risk), not jargon. Prioritize fixes by impact vs effort. The email_report must be ready to send as-is: greet the lead by name if given, summarize the grade, list the top fixes, and end with a soft call to action to book a walkthrough at {{ $('CONFIG — Audit Lead Magnet').first().json.booking_link }}. Output ONLY via the structured output parser."
+        },
+        "text": "=Lead: {{ $('Code — Extract Scores & Detect Vendors').first().json.name }} <{{ $('Code — Extract Scores & Detect Vendors').first().json.email }}>\nWebsite: {{ $('Code — Extract Scores & Detect Vendors').first().json.normalized_url }}\nOverall grade: {{ $('Code — Extract Scores & Detect Vendors').first().json.grade }} ({{ $('Code — Extract Scores & Detect Vendors').first().json.overall_score }}/100)\nMobile — Performance {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_performance }}, Accessibility {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_accessibility }}, Best Practices {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_best_practices }}, SEO {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_seo }}\nDesktop Performance: {{ $('Code — Extract Scores & Detect Vendors').first().json.desktop_performance }}\nBenchmarks — Performance {{ $('Code — Extract Scores & Detect Vendors').first().json.benchmark.performance }}, Accessibility {{ $('Code — Extract Scores & Detect Vendors').first().json.benchmark.accessibility }}, Best Practices {{ $('Code — Extract Scores & Detect Vendors').first().json.benchmark.best_practices }}, SEO {{ $('Code — Extract Scores & Detect Vendors').first().json.benchmark.seo }}\nCore vitals (mobile) — LCP {{ $('Code — Extract Scores & Detect Vendors').first().json.lcp }}, CLS {{ $('Code — Extract Scores & Detect Vendors').first().json.cls }}, TBT {{ $('Code — Extract Scores & Detect Vendors').first().json.tbt }}, FCP {{ $('Code — Extract Scores & Detect Vendors').first().json.fcp }}, Speed Index {{ $('Code — Extract Scores & Detect Vendors').first().json.speed_index }}\nVendor/script flags: {{ $('Code — Extract Scores & Detect Vendors').first().json.vendor_flags_text }}"
+      },
+      "id": "b2377050-9599-4af1-90fb-dae1f05a370a",
+      "name": "AI Agent — Write Scorecard",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "bf1535cb-b900-49cb-9ce7-bb6b4cbc9bd1",
+      "name": "OpenAI Chat Model — Scorecard",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"headline\": \"one-line scorecard headline naming the site and its biggest issue\",\n  \"grade_summary\": \"2-3 sentences: what the grade means vs benchmark, in business language\",\n  \"top_fixes\": [\n    \"prioritized fix 1 with expected impact\",\n    \"fix 2\",\n    \"fix 3\"\n  ],\n  \"email_report\": \"complete ready-to-send plain-text email to the lead, including greeting, scores summary, top fixes and booking call to action\",\n  \"sales_talking_points\": \"comma-separated list of 3 talking points for the follow-up call\"\n}"
+      },
+      "id": "433030d9-8a1d-4ddd-a2a4-38864bc5845d",
+      "name": "Structured Output Parser — Scorecard",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3600,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Audit ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Audit ID": "={{ $('Code — Extract Scores & Detect Vendors').first().json.audit_id }}",
+            "Top Fix": "={{ ($('AI Agent — Write Scorecard').first().json.output.top_fixes || [])[0] || '' }}",
+            "Headline": "={{ $('AI Agent — Write Scorecard').first().json.output.headline }}",
+            "Email Report": "={{ $('AI Agent — Write Scorecard').first().json.output.email_report }}",
+            "Status": "DONE"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "e3b9d7df-1b91-482f-aaba-fca4073b646b",
+      "name": "Update Sheet — Status DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-cond",
+              "leftValue": "={{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_performance }}",
+              "rightValue": "={{ $('CONFIG — Audit Lead Magnet').first().json.perf_alert_threshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "smaller",
+                "name": "filter.operator.number.smaller"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "e9005d7e-b930-47fd-95b4-72ac754b155b",
+      "name": "IF — Mobile Performance < Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Audit Lead Magnet').first().json.telegram_chat_id }}",
+        "text": "=🚨 *HOT LEAD — mobile performance below {{ $('CONFIG — Audit Lead Magnet').first().json.perf_alert_threshold }}*\n\n*{{ $('Code — Extract Scores & Detect Vendors').first().json.normalized_url }}* — Grade *{{ $('Code — Extract Scores & Detect Vendors').first().json.grade }}* ({{ $('Code — Extract Scores & Detect Vendors').first().json.overall_score }}/100)\n📱 Mobile Performance *{{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_performance }}* · Accessibility {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_accessibility }} · Best Practices {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_best_practices }} · SEO {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_seo }}\n🖥 Desktop Performance {{ $('Code — Extract Scores & Detect Vendors').first().json.desktop_performance }} · LCP {{ $('Code — Extract Scores & Detect Vendors').first().json.lcp }} · CLS {{ $('Code — Extract Scores & Detect Vendors').first().json.cls }} · TBT {{ $('Code — Extract Scores & Detect Vendors').first().json.tbt }}\n🚩 Flags: {{ $('Code — Extract Scores & Detect Vendors').first().json.vendor_flags_text }}\n🔧 Top fix: {{ ($('AI Agent — Write Scorecard').first().json.output.top_fixes || [])[0] || '' }}\n👤 {{ $('Code — Extract Scores & Detect Vendors').first().json.name }} — {{ $('Code — Extract Scores & Detect Vendors').first().json.email }}\nFollow up fast — the email report is ready in the sheet.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "87ac2c56-9f1d-4c7e-9977-9fe7385d6c46",
+      "name": "Telegram — Urgent Low-Score Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4080,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Audit Lead Magnet').first().json.telegram_chat_id }}",
+        "text": "=✅ *Website audit complete*\n\n*{{ $('Code — Extract Scores & Detect Vendors').first().json.normalized_url }}* — Grade *{{ $('Code — Extract Scores & Detect Vendors').first().json.grade }}* ({{ $('Code — Extract Scores & Detect Vendors').first().json.overall_score }}/100)\n📱 Mobile Performance {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_performance }} · Accessibility {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_accessibility }} · Best Practices {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_best_practices }} · SEO {{ $('Code — Extract Scores & Detect Vendors').first().json.mobile_seo }}\n🖥 Desktop Performance {{ $('Code — Extract Scores & Detect Vendors').first().json.desktop_performance }} · LCP {{ $('Code — Extract Scores & Detect Vendors').first().json.lcp }} · CLS {{ $('Code — Extract Scores & Detect Vendors').first().json.cls }} · TBT {{ $('Code — Extract Scores & Detect Vendors').first().json.tbt }}\n🚩 Flags: {{ $('Code — Extract Scores & Detect Vendors').first().json.vendor_flags_text }}\n🔧 Top fix: {{ ($('AI Agent — Write Scorecard').first().json.output.top_fixes || [])[0] || '' }}\n👤 {{ $('Code — Extract Scores & Detect Vendors').first().json.name }} — {{ $('Code — Extract Scores & Detect Vendors').first().json.email }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "ff7c6e93-06ea-4f47-9023-6d5c4954503d",
+      "name": "Telegram — Audit Complete",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4080,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Website Audits"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Audit ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Audit ID": "={{ $('Code — Validate URL & SSRF Guard').first().json.audit_id }}",
+            "Failure Reason": "={{ $json.failure_reason || $('Code — Validate URL & SSRF Guard').first().json.failure_reason || 'Audit failed' }}",
+            "Status": "FAILED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "9060f875-698c-4812-b8af-74c52f690552",
+      "name": "Update Sheet — Status FAILED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Audit Lead Magnet').first().json.telegram_chat_id }}",
+        "text": "=⚠️ *Website audit failed*\n\n*{{ $('Code — Validate URL & SSRF Guard').first().json.website_url }}*\n👤 {{ $('Code — Validate URL & SSRF Guard').first().json.name }} — {{ $('Code — Validate URL & SSRF Guard').first().json.email }}\nReason: {{ $json.failure_reason || $('Code — Validate URL & SSRF Guard').first().json.failure_reason || 'Audit failed' }}\nThe lead got an instant rejection/failure response — check the sheet row (Status FAILED) before following up.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "6d3d0477-0390-48f5-8019-d8f738b1c821",
+      "name": "Telegram — Audit Failed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Audit Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Audit Lead Magnet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Audit Lead Magnet": {
+      "main": [
+        [
+          {
+            "node": "Read Recent Audits — Dedupe & Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Audits — Dedupe & Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "Code — Validate URL & SSRF Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Validate URL & SSRF Guard": {
+      "main": [
+        [
+          {
+            "node": "Respond — Audit Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond — Audit Accepted": {
+      "main": [
+        [
+          {
+            "node": "Log Audit — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Audit — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "IF — URL Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — URL Valid?": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status AUDITING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — Status FAILED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status AUDITING": {
+      "main": [
+        [
+          {
+            "node": "HTTP — PageSpeed Mobile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — PageSpeed Mobile": {
+      "main": [
+        [
+          {
+            "node": "HTTP — PageSpeed Desktop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — PageSpeed Desktop": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Fetch Homepage HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Fetch Homepage HTML": {
+      "main": [
+        [
+          {
+            "node": "Code — Extract Scores & Detect Vendors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Extract Scores & Detect Vendors": {
+      "main": [
+        [
+          {
+            "node": "IF — PageSpeed OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — PageSpeed OK?": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status SCORED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — Status FAILED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status SCORED": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Write Scorecard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Write Scorecard": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status DONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status DONE": {
+      "main": [
+        [
+          {
+            "node": "IF — Mobile Performance < Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Mobile Performance < Threshold": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Urgent Low-Score Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram — Audit Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status FAILED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Audit Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Scorecard": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Write Scorecard",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Scorecard": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Write Scorecard",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

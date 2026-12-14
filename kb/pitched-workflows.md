@@ -58,6 +58,7 @@ Demand-research picks for the n8n templates library. The daily-workflow-research
 
 | 2026-12-08 | accounting-bank-reconciliation-doc-chaser | Accounting Bank Reconciliation & Missing-Document Chaser | n8n forum Jobs Dec 7 "[HIRING] Freelancer or duo – AI automation pilot for a Portuguese accounting firm (fixed price)" (137 views — buyer spec: bank statement lines reconciled against invoices with match scoring, missing-document email drafts sent only after human approval, replies/attachments proposed as matches, accountant review of uncertain matches) |
 | 2026-12-09 | webhook-payload-contract-guard | Webhook Payload Contract Guard — Missing Fields, Type & Format Drift Quarantine | n8n forum Dec 4-9 "How do you check that a changed webhook payload won't break the next step?" (15 replies / 139 views — required-field/type checks before side effects, ISO8601→epoch-seconds format drift, cents-vs-units range checks, extra fields warn-only, quarantine before downstream) |
+| 2026-12-14 | website-audit-lead-magnet | Website Audit Lead Magnet — Lighthouse Scores, Vendor Flags & AI Scorecard | n8n forum Jobs Dec 14 "[Hiring] Docker + Self-Hosted n8n + Playwright/Lighthouse Audit Microservice" (Phase 1 $200–300 fixed + paid Phases 2–3, 167 views — form {url,email,name} → Lighthouse mobile scores/LCP/TBT/CLS, vendor/overlay/pixel detection, scorecard vs benchmark, instant alert if mobile perf <60, SSRF + rate-limit hardening); corroborated by fresh PageSpeed-audit n8n workflow writeups |
 
 ## Skipped days (no strong demand — never force a weak topic)
 

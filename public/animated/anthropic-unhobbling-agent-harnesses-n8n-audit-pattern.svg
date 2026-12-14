@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract harness scaffolding being removed around a core">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="#FFFDF5"/><rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<circle cx="400" cy="225" r="70" fill="#fff"/>
+<circle cx="400" cy="225" r="115" stroke-dasharray="18 14"><animateTransform attributeName="transform" type="rotate" from="0 400 225" to="360 400 225" dur="40s" repeatCount="indefinite"/></circle>
+<path d="M250 360 H550"/>
+<path d="M310 360 V300 M490 360 V300 M310 300 H490" stroke="#FF4D00"/>
+</g>
+<g fill="#FF4D00"><rect x="382" y="207" width="36" height="36"><animateTransform attributeName="transform" type="rotate" from="0 400 225" to="360 400 225" dur="36s" repeatCount="indefinite"/></rect></g>
+<g stroke="#111" stroke-width="4" fill="#fff">
+<rect x="130" y="110" width="44" height="60"><animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="8s" repeatCount="indefinite"/></rect>
+<rect x="626" y="110" width="44" height="60"><animateTransform attributeName="transform" type="translate" values="0 -16;0 0;0 -16" dur="8s" repeatCount="indefinite"/></rect>
+<rect x="160" y="290" width="44" height="60"><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="7s" repeatCount="indefinite"/></rect>
+<rect x="596" y="290" width="44" height="60"><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="7s" repeatCount="indefinite"/></rect>
+</g>
+<g fill="#111"><circle cx="400" cy="225" r="9"><animate attributeName="r" values="9;13;9" dur="6s" repeatCount="indefinite"/></circle></g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Encrypted blocks feeding a callback gate with two error lamps">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<g stroke="#111" stroke-width="1" opacity="0.12"><path d="M0 50H800M0 100H800M0 150H800M0 200H800M0 250H800M0 300H800M0 350H800M0 400H800M50 0V450M100 0V450M150 0V450M200 0V450M250 0V450M300 0V450M350 0V450M400 0V450M450 0V450M500 0V450M550 0V450M600 0V450M650 0V450M700 0V450M750 0V450"/></g>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="330" y="90" width="140" height="270" fill="#FFFDF5"/>
+<rect x="360" y="40" width="80" height="60" fill="#FFFDF5"/>
+<path d="M120 360H680"/>
+</g>
+<circle cx="400" cy="70" r="16" fill="#FF4D00" stroke="#111" stroke-width="4">
+<animate attributeName="opacity" values="1;0.25;1" dur="6s" repeatCount="indefinite"/>
+</circle>
+<g stroke="#111" stroke-width="4">
+<rect x="140" y="300" width="56" height="56" fill="#FFFDF5">
+<animateTransform attributeName="transform" type="translate" values="0 0;130 0;0 0" dur="12s" repeatCount="indefinite"/>
+</rect>
+<rect x="560" y="300" width="56" height="56" fill="#FF4D00">
+<animateTransform attributeName="transform" type="translate" values="0 0;-60 0;0 0" dur="12s" repeatCount="indefinite"/>
+</rect>
+</g>
+<circle cx="220" cy="150" r="22" fill="none" stroke="#111" stroke-width="4">
+<animate attributeName="r" values="22;30;22" dur="8s" repeatCount="indefinite"/>
+</circle>
+<circle cx="580" cy="150" r="22" fill="none" stroke="#FF4D00" stroke-width="4">
+<animate attributeName="r" values="30;22;30" dur="8s" repeatCount="indefinite"/>
+</circle>
+<g stroke="#111" stroke-width="3" fill="none">
+<path d="M242 150H330M470 150H558"/>
+<animate attributeName="opacity" values="0.3;1;0.3" dur="6s" repeatCount="indefinite"/>
+</g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract domain card moving toward an approval gate">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<path d="M80 340H720"/>
+<rect x="470" y="110" width="34" height="230" fill="#fff"/>
+<rect x="640" y="110" width="34" height="230" fill="#fff"/>
+<rect x="455" y="80" width="235" height="42" fill="#fff"/>
+<circle cx="572" cy="215" r="52" fill="#fff"/>
+<circle cx="572" cy="215" r="14" fill="#FF4D00" stroke="none">
+<animate attributeName="r" values="12;18;12" dur="6s" repeatCount="indefinite"/>
+</circle>
+<path d="M572 229v42" stroke="#FF4D00" stroke-width="10"/>
+</g>
+<g>
+<rect x="110" y="235" width="190" height="92" rx="10" fill="#fff" stroke="#111" stroke-width="5"/>
+<circle cx="160" cy="281" r="26" fill="none" stroke="#111" stroke-width="4"/>
+<path d="M205 262h70M205 286h52M205 310h62" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;130 0;0 0" dur="12s" repeatCount="indefinite"/>
+</g>
+<g fill="#fff" stroke="#111" stroke-width="4">
+<rect x="120" y="105" width="86" height="58"/>
+<rect x="235" y="105" width="86" height="58"/>
+<rect x="350" y="105" width="86" height="58"/>
+</g>
+<circle cx="163" cy="134" r="10" fill="#FF4D00"><animate attributeName="opacity" values="1;.25;1" dur="6s" repeatCount="indefinite"/></circle>
+<circle cx="278" cy="134" r="10" fill="#111"><animate attributeName="opacity" values=".25;1;.25" dur="6s" repeatCount="indefinite"/></circle>
+<circle cx="393" cy="134" r="10" fill="#111"><animate attributeName="opacity" values=".25;.25;1;.25" dur="9s" repeatCount="indefinite"/></circle>
+<g stroke="#111" stroke-width="4" fill="none">
+<path d="M206 134h29M321 134h29M436 134h60v60"/>
+</g>
+<circle cx="400" cy="390" r="16" fill="none" stroke="#111" stroke-width="4">
+<animateTransform attributeName="transform" type="rotate" from="0 400 390" to="360 400 390" dur="36s" repeatCount="indefinite"/>
+</circle>
+</svg>

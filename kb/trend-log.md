@@ -1,3 +1,86 @@
+## 2026-12-15 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:27 UTC, 1–25 of 402): only AI-related entry **"skydive" #14, 50K+, +600%, 16h ago** (openai/chatgpt in breakdown); rest sports/entertainment. No CAPTCHA/sign-in.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; MCP/chatbot Render B Oops, reloads rendered.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** "neuralese", **"skydive"**, "linux 7.5 ai agent skills", "gitlab ai agent instructions" all Breakout (both renders; gitlab +4,350% Render B), "riley walz" +4,650% / "anthropic unhobbling" +3,600%.
+- **"n8n" US 7d:** Render A "google ai studio" Breakout, "n8n discount" +3,400%; Render B "n8n sign up"/"t3 code"/"ffmpeg" Breakout + noise.
+- **"MCP server" US 7d:** Render A "alpha vantage" +550%, "sonarqube" +140%; Render C noise + "codex"/"roblox mcp server" +50%.
+- **"chatbot" US 7d:** "instinct"/"instinct chatbot google messages" Breakout, consumer noise. **"AI automation":** noise + "ai automation society" +50%. **"AI workflow":** "remotion" Breakout, Claude Code claude.md question +160%.
+- **"n8n" US 30d:** "n8n nod agent"/"google ai studio"/"langgraph vs n8n"/"postgresql"/"docker desktop"/"muse" Breakout.
+
+### PICKED — PUBLISHED 2026-12-15 (evening run)
+- **"skydive" (Breakout #2 rising related query for "AI agent", Google Trends Explore US past 7 days; also #14 Trending Now US 50K+ +600%)** → `openai-skydive-live-video-computer-use-n8n-pattern.md` — "OpenAI Skydive Streams Your Screen Live — Steal the Supervision Pattern for n8n". Distinct from morning GoDaddy pick; no prior Skydive article. Verified official OpenAI Dec 14, 2026 announcement read directly (live video + audio-token streams, GPT-6.1 Terra same model, 17x Default/26x Fastest reaction, ~2 vs 11 min OSWorld 2.1 at similar accuracy, 1.6h human median, Pro outside EEA/UK/Switzerland + Business Premium global, hours/week 5/10/25/2.7/5, few-second review pause, no screen/video/audio retention with transcript/summary/action-record qualifier) + MacRumors Dec 14 + TechCrunch Dec 14 read directly (300 clicks/min Fastest, two-stage safety probe, Free/Go/Plus excluded). Catches central — vendor-measured speed, 5x end-to-end not 26x, Fastest 2.7 h/week, pause presumes watching, safety accuracy unpublished; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (stream-press, readout "DEC 14, 2026 · 17X DEFAULT · 26X FASTEST · 2 MIN VS 11 MIN · 2.7 H/WK FASTEST"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/openai-skydive-live-video-computer-use-n8n-pattern/ (HTTP 200; hero + figure 200). Note: first build missed the post (stale Astro content cache); cleared .astro cache, rebuilt, redeployed, verified title + template link live.
+
+### Skipped
+- "godaddy" — published this morning; never twice in a day. "neuralese"/"linux 7.5"/"gitlab"/"anthropic unhobbling" — published Dec 9/12/12/14.
+- "google ai studio" Breakout — Dec 8 Managed Agents dashboard, older than Dec 14 pick. "alpha vantage" +550% — Dec 2 commit, no fresher event. "remotion" Breakout — Dec 1-9 skills story older.
+- "t3 code"/"ffmpeg"/"langgraph vs n8n"/"muse" Breakouts — no dated event verified stronger than pick. "n8n discount"/"sign up" — commerce/navigational. chatbot consumer + noise rows.
+
+## 2026-12-15 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:27 UTC, 1–25 of 469): no AI agent/automation/n8n/chatbot/MCP entries; sports/entertainment dominated, only AI-adjacent "skydive" #14 20K+ +400% (ChatGPT terms in breakdown).
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; one reCAPTCHA cleared; several noise/Oops panels.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 9):** "neuralese" Breakout, "gitlab ai agent instructions" +3,600%, "anthropic unhobbling agent harnesses" +3,250%, "linux 7.5 ai agent skills" +250%, "amboras ai agent" +250%.
+- **"n8n" US 7d (1–5 of 11):** "postiz", "zappier", "stripe", "t3 code", "retell ai" all Breakout, "miro" +1,000%, "n8n discount" +700%.
+- **"MCP server" US 7d Render B (1–5 of 7):** **"godaddy" Breakout**, "apify mcp server" Breakout, "obsidian vault" +2,900%, "codex" +40% (Render A noise + codex +60%).
+- **"chatbot" US 7d:** "instinct chatbot google messages" Breakout/+2,900%, consumer noise. **"AI automation":** Oops then noise. **"AI workflow":** "remotion" Breakout, Claude Code claude.md question +110%.
+- **"n8n" US 30d (1–5 of 15):** "grokbot", "que es n8n", "nod by n8n", "hugging face", "is n8n free?", "supabase", "docker desktop", "firecrawl" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-15 (morning run)
+- **"godaddy" (Breakout #1 rising related query for "MCP server", Google Trends Explore US past 7 days, Render B)** → `godaddy-mcp-server-n8n-checkout-gate-pattern.md` — "GoDaddy Put Domains, Email and Checkout Behind One MCP Server — Gate the Writes in n8n". No prior GoDaddy article. Verified official GoDaddy Dec 10, 2026 announcement (read directly: one endpoint mcp.godaddy.com, domains/email/commerce/shopping, anonymous search vs OAuth account tools, Claude/ChatGPT/Gemini distribution) + official developer docs updated Dec 14 (read directly: Streamable HTTP, mixed auth, 6 categories, scope step-up domains.domain:read/email.mailbox:create, cart id as credential, idempotency_key, Gemini discovery-only) + mcptest.io independent inventory (57 tools observed Dec 7, anonymous handshake/tools/list). Catches central — cart ID is a credential, retries can double-buy, confirmation is user's job, pattern-verified not live-tested. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (checkout-press, line-ends 0/204, readout "DEC 10, 2026 · 1 ENDPOINT · 6 CATEGORIES · 57 TOOLS OBSERVED · 0 SIGN-IN TO SEARCH"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/godaddy-mcp-server-n8n-checkout-gate-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 676.
+
+### Skipped
+- "neuralese"/"gitlab"/"anthropic unhobbling"/"linux 7.5" — published Dec 9/12/14/12. "postiz"/"retell ai" Breakouts — already covered, no fresher angle than pick. "apify mcp server" Breakout — Apify already covered, runner-up. "remotion" Breakout — Dec 1-9 skills story older than pick. "stripe"/"t3 code"/"miro"/"zappier" — no dated event verified stronger. "obsidian vault" — Dec 11. chatbot consumer + noise rows.
+
+## 2026-12-14 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:20–11:26 UTC, 1–25 of 614): no AI/automation/n8n/chatbot/MCP entries; NFL/NBA/soccer dominated, only tech-adjacent "instagram down" #21 500K+.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; two reCAPTCHA checks cleared; several Oops panels/noise rows.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 9):** "gitlab ai agent instructions" Breakout, "linux 7.5 ai agent skills" Breakout, **"anthropic unhobbling agent harnesses" +3,800%**, "neuralese" +1,500%, "amboras ai agent" +550%.
+- **"n8n" US 7d:** Render A "n8n discount code" +450%, "openbot"/"higgsfield" +300%, "docker desktop" +250%; Render B "samsung galaxy" Breakout (noise), "n8n discount code" +1,000%, "n8n io" +500%.
+- **"MCP server" US 7d:** noise + "whats an mcp server" +130%/+60%, "sonarqube mcp server" +120%, "ollama mcp server" +70%/+130%, "terraform mcp server" +100%, "canva mcp server" +90%.
+- **"chatbot" US 7d:** "instinct chatbot google messages" Breakout, polybuzz variants. **"AI automation":** "walmart ai automation engineer" Breakout, noise. **"AI workflow":** noise + Claude Code context-window/claude.md questions.
+- **"n8n" US 30d (1–5 of 22, both renders identical):** "hermes agent", "grokbot", "elevenlabs", "nod by n8n", "openclaw" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-14 (evening run)
+- **"anthropic unhobbling agent harnesses" (+3,800% rising #3 for "AI agent", Google Trends Explore US past 7 days; morning runner-up at +400%, still climbing)** → `anthropic-unhobbling-agent-harnesses-n8n-audit-pattern.md` — "Anthropic Says Your Agent Harness Is Hobbling the Model — Audit Your n8n Agent Before You Add Another Rule". Distinct from morning ngrok pick; no prior unhobbling article. Verified official Anthropic claude.dev Dec 8, 2026 playbook (read directly: 9 anti-patterns in 3 families, 44-ticket toy benchmark, +23%/+89%/+55%/+11% separate baselines, 6k vs 40k token budget 41% vs 100% over 18 shifts, >80% Claude Code system-prompt cut, audit commands, planted-pattern 23% illustrative) + independent Dec 9 coverage read directly (same numbers, boundaries-vs-patches read, caveats). Catches central — toy benchmark, non-additive percentages, self-planted audit saving, Fermat run started from earlier proof; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (harness-press, readout "DEC 8, 2026 · 9 ANTI-PATTERNS · REVIEWER +89% · BUDGET 41% VS 100%"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/anthropic-unhobbling-agent-harnesses-n8n-audit-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "gitlab ai agent instructions"/"linux 7.5 ai agent skills" Breakouts — published Dec 12. "neuralese" +1,500% — Dec 9. "ngrok" — this morning.
+- "n8n discount code"/"black friday"/"n8n io" — commerce/navigational. "higgsfield"/"openbot"/"docker desktop" — no dated event stronger than pick.
+- "ollama/terraform/canva/sonarqube mcp server" — no dated event verified stronger than pick; sonarqube already published.
+- "hermes agent"/"grokbot"/"elevenlabs"/"nod"/"openclaw" Breakouts (30d) — already covered or no fresher dated event.
+- "amboras"/"instinct chatbot"/polybuzz/Claude Code how-to questions — commerce/consumer/no dated event. Noise: samsung galaxy/maldives/paris/laptop/walmart.
+
+## 2026-12-14 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:22 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; NFL Sunday sports dominated. No CAPTCHA/sign-in.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: all loaded, no Oops. Renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 12):** "gitlab ai agent instructions", "neuralese", "linux 7.5 ai agent skills" all Breakout, "anthropic unhobbling agent harnesses" +400%, "amboras ai agent" +300%.
+- **"n8n" US 7d (1–5 of 8):** **"ngrok" Breakout**, "n8n sign up" Breakout, "cheapest flights to tokyo" Breakout (noise), "langgraph vs n8n" +4,950%, "skool" +3,750%.
+- **"MCP server" US 7d:** noise rows (maldives/laptop/flights), "godaddy" +250%, "fastapi" +200%.
+- **"chatbot" US 7d:** "instinct chatbot google messages" Breakout, consumer noise. **"AI automation":** only "emergency plumber" +300% noise. **"AI workflow":** Claude Code claude.md question +250%, context-window question +90%.
+- **"n8n" US 30d (1–5 of 25):** "hostinger n8n", "n8n nod agent", "elevenlabs", "que es n8n", "is n8n free?" all Breakout.
+
+### PICKED — PUBLISHED 2026-12-14 (morning run)
+- **"ngrok" (Breakout #1 rising related query for "n8n", Google Trends Explore US past 7 days)** → `ngrok-setup-ai-agents-skills-mcp-n8n-webhook-pattern.md` — "ngrok 3.39.14 Installs Its Skills and MCP Server Into Your Coding Agent — Wire the Tunnel Into n8n Safely". No prior dedicated ngrok article. Verified official ngrok agent changelog (read directly: 3.39.14 Dec 11, 2026, setup ai-agents, --harness/--remove, Ctrl+K, optional_telemetry, brotli CVE-2026-111497) + official skills docs (read directly: 7 harnesses, 7 skills + 2 reference, MIT, dry-run/remove semantics) + official MCP server docs (read directly: mcp.ngrok.com/mcp, OAuth not read-only, scoped ngrok_pat_ tokens, write/delete/revoke powers, Nov 16, 2026 server announcement). Catches central — OAuth write access, telemetry inventory + off switch, current-state-only visibility; pattern-verified from docs, not live-tested. No license-verified stock images (commercial/screenshot only) skipped; AI hero + animated SVG + Anatomy figure (tunnel-press, line-ends 0/204, readout "DEC 11, 2026 · v3.39.14 · 7 HARNESSES · 7 SKILLS + 2 REFERENCE · 1 MCP SERVER"). Template link `/templates/webhook-payload-contract-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/ngrok-setup-ai-agents-skills-mcp-n8n-webhook-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "gitlab ai agent instructions"/"neuralese"/"linux 7.5 ai agent skills" Breakouts — published Dec 12/9/12. "anthropic unhobbling agent harnesses" +400% — real Dec 8 Anthropic playbook, strong runner-up; ngrok Breakout #1 fresher (Dec 11) + direct n8n webhook angle. Flag for evening.
+- "langgraph vs n8n" +4,950% — comparison intent, no dated event stronger than pick. "skool"/"hostinger n8n"/"n8n sign up"/"is n8n free?" — commerce/navigational. "elevenlabs"/"n8n nod agent" — already covered. "instinct chatbot" — consumer, covered. Noise: flights/maldives/pizza/plumber.
+
 ## 2026-12-13 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

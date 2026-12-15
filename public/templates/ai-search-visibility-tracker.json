@@ -1,0 +1,732 @@
+{
+  "name": "AI Search Visibility Tracker — Brand Mentions & Citations in ChatGPT/Perplexity Answers",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔎 AI SEARCH VISIBILITY TRACKER\n**What it does:** Every Monday it asks your buyers' real questions to Perplexity (neutrally — your brand is never named in the prompt) → scores whether your brand is **mentioned** and **cited** vs competitors → logs every result to Google Sheets → files a citation-gap backlog → AI summarises the week → Telegram report with mention rate + gap count.\n\n**You'll need:**\n- Perplexity API key (perplexity.ai/settings/api)\n- OpenAI API key (platform.openai.com)\n- Google Sheets OAuth2 credential + a sheet with Prompts / Results / Gaps tabs\n- Telegram bot token + your chat ID (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` → `CHECKED` → `SCORED` → `LOGGED` (plus `GAP` rows in the Gaps tab, `FAILED` if the API call fails)",
+        "height": 220,
+        "width": 3560,
+        "color": 5
+      },
+      "id": "69fa6d49-6aaa-4789-8067-b0677ea7e139",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Schedule + CONFIG + buyer prompts\nWeekly Monday 08:00 trigger → `CONFIG — Brand & Tracking` (brand, domain, competitors, API key, sheet, Telegram, alert threshold) → read the **Prompts** tab.",
+        "height": 100,
+        "width": 940,
+        "color": 4
+      },
+      "id": "99c14b91-822b-465b-8fad-ce47daea53fb",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Ask Perplexity neutrally\nFilter to Active prompts (status `NEW`), then ask each buyer question via the Perplexity `sonar` model. Your brand is **never** named in the prompt — that's the point.",
+        "height": 100,
+        "width": 700,
+        "color": 4
+      },
+      "id": "8d3d83ed-e877-44b0-ae55-79300193ab5d",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Score mentions & citations, file gaps\nBrand mentioned? Brand domain cited? Which competitors showed up, and in what position? Brand absent + competitor present = `GAP` row in the Gaps tab.",
+        "height": 100,
+        "width": 700,
+        "color": 4
+      },
+      "id": "082506da-74a6-456c-9009-ee09516c008f",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Log results + AI weekly summary\nAppend every scored prompt to **Results** (`LOGGED`), aggregate mention/citation rates, then the AI Agent writes the summary, top gaps and content actions (structured output).",
+        "height": 100,
+        "width": 700,
+        "color": 4
+      },
+      "id": "0af434e3-59cf-420e-b96c-c26cf2341364",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Telegram report\nMention rate, citation rate, gap count and the AI's top actions. Flags 🚨 when the mention rate drops below your threshold.",
+        "height": 100,
+        "width": 460,
+        "color": 4
+      },
+      "id": "a813f5ed-067b-43dd-b2f0-4badac63155c",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weekday": [
+                {
+                  "name": "Monday",
+                  "value": "1"
+                }
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "bcd3da2f-380a-4cbc-ad87-b8e7f314f0d4",
+      "name": "Weekly Monday 8AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "249ec681-c059-4fc0-bc49-6543da3bd940",
+              "name": "brand_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BRAND_NAME"
+            },
+            {
+              "id": "7717d8ad-0d08-4735-8e3a-d84fe40d1737",
+              "name": "brand_domain",
+              "type": "string",
+              "value": "PASTE_YOUR_BRAND_DOMAIN"
+            },
+            {
+              "id": "60c42f05-bf3c-4f04-ac53-2083b0445e98",
+              "name": "competitor_list",
+              "type": "string",
+              "value": "PASTE_YOUR_COMPETITORS_COMMA_SEPARATED"
+            },
+            {
+              "id": "f7f5a82e-3e27-4423-bada-959c1eaa8368",
+              "name": "perplexity_api_key",
+              "type": "string",
+              "value": "PASTE_YOUR_PERPLEXITY_API_KEY"
+            },
+            {
+              "id": "cc24f957-5e99-40be-bf2c-4aca3434ba2c",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "f65bad75-f4d2-4ea1-b1f7-17647b425590",
+              "name": "prompts_tab",
+              "type": "string",
+              "value": "Prompts"
+            },
+            {
+              "id": "5d9be300-c7d7-4892-bcaa-8408854706bd",
+              "name": "results_tab",
+              "type": "string",
+              "value": "Results"
+            },
+            {
+              "id": "4170447f-6a78-4bf0-ad39-c805dea030dc",
+              "name": "gaps_tab",
+              "type": "string",
+              "value": "Gaps"
+            },
+            {
+              "id": "39df9bfd-2206-4c9f-81e6-48639eec54f1",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "fc0e3de5-a0f2-4694-8347-aa78cb7f697a",
+              "name": "mention_drop_alert_threshold",
+              "type": "string",
+              "value": "50"
+            },
+            {
+              "id": "3ad9517a-f1b0-4ae0-bd9c-a7ef34c23531",
+              "name": "engine_name",
+              "type": "string",
+              "value": "Perplexity (sonar)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "119f1f3c-fabb-4c82-95e8-1cea009a8a6d",
+      "name": "CONFIG — Brand & Tracking",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Prompts"
+        },
+        "options": {}
+      },
+      "id": "0912cdff-f316-42cc-990c-0ae47b47a402",
+      "name": "Read Buyer Prompts — Prompts Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only Active buyer prompts and stamp them NEW with brand context.\n// The prompt text is sent to the AI engine exactly as written — never add\n// your brand name to it, or the visibility check is meaningless.\nconst cfg = $('CONFIG — Brand & Tracking').first().json;\nconst runDate = new Date().toISOString().slice(0, 10);\nconst isActive = (v) => ['yes', 'true', '1', 'active', 'y'].includes(String(v ?? '').trim().toLowerCase());\n\nreturn $input.all()\n  .map(i => i.json)\n  .filter(r => String(r['Prompt'] || '').trim() && isActive(r['Active']))\n  .map(r => ({ json: {\n    prompt_id: String(r['Prompt ID'] || '').trim(),\n    prompt: String(r['Prompt']).trim(),\n    topic: String(r['Topic'] || '').trim(),\n    brand_name: cfg.brand_name,\n    brand_domain: cfg.brand_domain,\n    competitor_list: cfg.competitor_list,\n    engine: cfg.engine_name || 'Perplexity (sonar)',\n    run_date: runDate,\n    status: 'NEW',\n  }}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "c5d208c6-ea91-46fa-9e62-5e53c14c8622",
+      "name": "Code — Filter Active Prompts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('CONFIG — Brand & Tracking').first().json.perplexity_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'sonar', messages: [ { role: 'system', content: 'Answer the question helpfully and name the specific products, tools or companies you would recommend, with sources.' }, { role: 'user', content: $json.prompt } ] }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "380b2740-eb93-4bd1-a058-a77e575151f3",
+      "name": "HTTP — Ask Perplexity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Score each AI answer: brand mentioned? brand cited? competitors? position?\n// HTTP output replaces the item JSON, so pair answers back to prompts by index\n// (the HTTP node runs once per prompt, in order, and continues on failure).\nconst cfg = $('CONFIG — Brand & Tracking').first().json;\nconst prompts = $('Code — Filter Active Prompts').all().map(i => i.json);\nconst answers = $input.all().map(i => i.json);\n\nconst brandName = String(cfg.brand_name || '').trim();\nconst brandDomain = String(cfg.brand_domain || '').trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').replace(/\\/.*$/, '');\nconst competitors = String(cfg.competitor_list || '').split(',').map(s => s.trim()).filter(Boolean);\n\nconst firstIndex = (haystack, needle) => {\n  if (!needle) return -1;\n  return haystack.indexOf(needle.toLowerCase());\n};\n\nreturn answers.map((res, idx) => {\n  const p = prompts[idx] || {};\n  const answer = (((res.choices || [])[0] || {}).message || {}).content || '';\n  const citations = []\n    .concat(Array.isArray(res.citations) ? res.citations : [])\n    .concat(Array.isArray(res.search_results) ? res.search_results.map(s => s.url || '') : [])\n    .map(u => String(u).toLowerCase());\n\n  if (!answer) {\n    return { json: { ...p, status: 'FAILED', brand_mentioned: 'No', brand_cited: 'No',\n      competitors_mentioned: '', position: '', is_gap: false,\n      notes: 'No answer returned by the AI engine (check API key / quota).' } };\n  }\n\n  const text = answer.toLowerCase();\n  // Status: NEW -> CHECKED (answer received) -> SCORED (below)\n  const brandIdx = Math.min(\n    ...[firstIndex(text, brandName), firstIndex(text, brandDomain)].filter(i => i >= 0),\n    Infinity);\n  const brandMentioned = brandIdx !== Infinity;\n  const brandCited = !!brandDomain && citations.some(u => u.includes(brandDomain));\n\n  const compHits = competitors\n    .map(name => ({ name, idx: firstIndex(text, name) }))\n    .filter(c => c.idx >= 0)\n    .sort((a, b) => a.idx - b.idx);\n\n  // Position = rank of the brand's first mention among brand + competitors.\n  let position = 'Not mentioned';\n  if (brandMentioned) {\n    position = String(1 + compHits.filter(c => c.idx < brandIdx).length);\n  }\n\n  const isGap = !brandMentioned && compHits.length > 0;\n  const notes = isGap\n    ? 'GAP: brand absent, competitor(s) recommended instead.'\n    : brandMentioned\n      ? (brandCited ? 'Mentioned and cited.' : 'Mentioned but not cited — no source link to your domain.')\n      : 'Neither brand nor tracked competitors mentioned.';\n\n  return { json: { ...p,\n    status: 'SCORED',\n    brand_mentioned: brandMentioned ? 'Yes' : 'No',\n    brand_cited: brandCited ? 'Yes' : 'No',\n    competitors_mentioned: compHits.map(c => c.name).join(', '),\n    position,\n    is_gap: isGap,\n    answer_excerpt: answer.slice(0, 500),\n    notes,\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "a82d8500-4f2b-42e0-b864-c8f1790eb33a",
+      "name": "Code — Score Mentions & Citations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-gap",
+              "leftValue": "={{ $json.is_gap }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "5aefd179-35b0-4e94-8773-76b854e4e4a0",
+      "name": "IF — Citation Gap?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Gaps"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Run Date": "={{ $json.run_date }}",
+            "Prompt ID": "={{ $json.prompt_id }}",
+            "Prompt": "={{ $json.prompt }}",
+            "Topic": "={{ $json.topic }}",
+            "Competitors Mentioned": "={{ $json.competitors_mentioned }}",
+            "Status": "GAP",
+            "Suggested Action": "={{ 'Create/refresh content answering this prompt; earn a citable source (docs, comparison page, third-party listing) so AI answers can name ' + $json.brand_name + '.' }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "3d1f9de8-bc1c-4b5d-864c-f73bd5309371",
+      "name": "Log Gap — Gaps Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "7eadcd5d-791e-4252-93cc-1b425d533822",
+      "name": "Merge — Combine Gap & Normal",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Results"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Run Date": "={{ $json.run_date }}",
+            "Prompt ID": "={{ $json.prompt_id }}",
+            "Prompt": "={{ $json.prompt }}",
+            "Engine": "={{ $json.engine }}",
+            "Brand Mentioned": "={{ $json.brand_mentioned }}",
+            "Brand Cited": "={{ $json.brand_cited }}",
+            "Competitors Mentioned": "={{ $json.competitors_mentioned }}",
+            "Position": "={{ $json.position }}",
+            "Status": "={{ $json.status === 'SCORED' ? 'LOGGED' : $json.status }}",
+            "Notes": "={{ $json.notes }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "206de428-fc58-49e0-b584-6166d6859012",
+      "name": "Log Results — Results Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregate this week's scored prompts into one summary item for the AI Agent.\n// Reads the Merge output directly — the Sheets append node's output shape varies.\nconst cfg = $('CONFIG — Brand & Tracking').first().json;\nconst rows = $('Merge — Combine Gap & Normal').all().map(i => i.json);\nconst scored = rows.filter(r => r.status === 'SCORED');\nconst total = scored.length;\nconst mentioned = scored.filter(r => r.brand_mentioned === 'Yes').length;\nconst cited = scored.filter(r => r.brand_cited === 'Yes').length;\nconst gaps = scored.filter(r => r.is_gap);\nconst failed = rows.filter(r => r.status === 'FAILED').length;\nconst pct = (n) => total ? Math.round((n / total) * 100) : 0;\nconst mentionRate = pct(mentioned);\nconst threshold = Number(cfg.mention_drop_alert_threshold || 50);\n\nconst compCounts = {};\nfor (const r of scored) {\n  for (const c of String(r.competitors_mentioned || '').split(',').map(s => s.trim()).filter(Boolean)) {\n    compCounts[c] = (compCounts[c] || 0) + 1;\n  }\n}\nconst competitorLeaderboard = Object.entries(compCounts)\n  .sort((a, b) => b[1] - a[1])\n  .map(([name, n]) => `${name}: ${n}/${total} answers`)\n  .join('\\n') || 'No tracked competitor was mentioned.';\n\nconst rowLines = scored.map(r =>\n  `- [${r.prompt_id || '?'}] \"${r.prompt}\" | mentioned: ${r.brand_mentioned} | cited: ${r.brand_cited} | position: ${r.position} | competitors: ${r.competitors_mentioned || 'none'}${r.is_gap ? ' | GAP' : ''}`\n).join('\\n');\n\nreturn [{ json: {\n  brand_name: cfg.brand_name,\n  brand_domain: cfg.brand_domain,\n  engine: cfg.engine_name || 'Perplexity (sonar)',\n  run_date: (rows[0] || {}).run_date || new Date().toISOString().slice(0, 10),\n  total_prompts: total,\n  mentioned_count: mentioned,\n  cited_count: cited,\n  gap_count: gaps.length,\n  failed_count: failed,\n  mention_rate: mentionRate,\n  citation_rate: pct(cited),\n  alert_threshold: threshold,\n  alert: total > 0 && mentionRate < threshold,\n  competitor_leaderboard: competitorLeaderboard,\n  gap_prompts: gaps.map(g => `- \"${g.prompt}\" (competitors: ${g.competitors_mentioned})`).join('\\n') || 'None this week.',\n  scored_rows: rowLines,\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "595ec6a3-e407-4122-a8ad-6eef29f0755c",
+      "name": "Code — Build Weekly Summary Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an AI-search visibility analyst. You are given one week of measured results: buyer prompts asked neutrally to an AI answer engine, and whether the brand was mentioned and cited versus competitors.\n\nRules:\n- Use ONLY the measured numbers and rows provided. Never invent traffic, rankings, market share or causes you cannot see in the data.\n- A GAP means the brand was absent while a competitor was recommended — those prompts are the content backlog.\n- Suggested actions must be concrete and citable-source oriented: comparison/alternatives pages, docs/FAQ answers to the exact prompt, third-party listings/reviews, structured data. Name the prompt each action addresses.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Brand: {{ $json.brand_name }} ({{ $json.brand_domain }})\nEngine checked: {{ $json.engine }}\nRun date: {{ $json.run_date }}\nPrompts scored: {{ $json.total_prompts }} (failed: {{ $json.failed_count }})\nBrand mentioned: {{ $json.mentioned_count }} ({{ $json.mention_rate }}%)\nBrand cited: {{ $json.cited_count }} ({{ $json.citation_rate }}%)\nCitation gaps: {{ $json.gap_count }}\n\nCompetitor leaderboard:\n{{ $json.competitor_leaderboard }}\n\nGap prompts:\n{{ $json.gap_prompts }}\n\nAll scored rows:\n{{ $json.scored_rows }}"
+      },
+      "id": "9c080073-2d3d-4dd3-9992-c6fd2769e219",
+      "name": "AI Agent — Visibility Summary & Actions",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "bec7ae51-8267-4a89-ab0c-a715d05ec556",
+      "name": "OpenAI Chat Model — Summary",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        560
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"headline\": \"one-line verdict on this week's AI visibility\",\n  \"visibility_summary\": \"2-3 sentences using only the measured mention/citation numbers\",\n  \"top_gaps\": [\n    \"gap prompt + which competitor won it\"\n  ],\n  \"content_actions\": [\n    \"concrete citable-source action, naming the prompt it addresses\"\n  ],\n  \"alert_message\": \"short alert line if mention rate is below threshold, else empty string\"\n}"
+      },
+      "id": "d9108cb0-965f-4c7e-ae4b-ac240379f2b3",
+      "name": "Structured Output Parser — Visibility Summary",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the final Telegram report (HTML parse mode, everything escaped).\nconst s = $('Code — Build Weekly Summary Input').first().json;\nconst ai = ($input.first().json.output || {});\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst list = (arr) => (Array.isArray(arr) ? arr : [arr].filter(Boolean))\n  .slice(0, 5).map(x => `• ${esc(x)}`).join('\\n');\n\nconst lines = [\n  s.alert ? '🚨 <b>AI VISIBILITY ALERT</b>' : '🔎 <b>Weekly AI Visibility Report</b>',\n  `<b>${esc(s.brand_name)}</b> · ${esc(s.engine)} · ${esc(s.run_date)}`,\n  '',\n  `Mention rate: <b>${s.mention_rate}%</b> (${s.mentioned_count}/${s.total_prompts} prompts)${s.alert ? ` — below your ${s.alert_threshold}% threshold` : ''}`,\n  `Citation rate: <b>${s.citation_rate}%</b> (${s.cited_count}/${s.total_prompts})`,\n  `Citation gaps: <b>${s.gap_count}</b>${s.failed_count ? ` · Failed checks: ${s.failed_count}` : ''}`,\n];\nif (ai.headline) lines.push('', `<b>${esc(ai.headline)}</b>`);\nif (ai.visibility_summary) lines.push(esc(ai.visibility_summary));\nconst gaps = list(ai.top_gaps);\nif (gaps) lines.push('', '<b>Top gaps</b>', gaps);\nconst actions = list(ai.content_actions);\nif (actions) lines.push('', '<b>Suggested content actions</b>', actions);\nlines.push('', 'Full rows are in the Results tab; the gap backlog is in the Gaps tab.');\n\nreturn [{ json: { telegram_text: lines.join('\\n'), mention_rate: s.mention_rate, gap_count: s.gap_count } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "d9eb9976-1446-4063-ad7f-858ee117393e",
+      "name": "Code — Build Telegram Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Brand & Tracking').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "5ba4329a-be4a-4647-9012-ba61d20361c7",
+      "name": "Telegram — Weekly Visibility Report",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Monday 8AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Brand & Tracking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Brand & Tracking": {
+      "main": [
+        [
+          {
+            "node": "Read Buyer Prompts — Prompts Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Buyer Prompts — Prompts Tab": {
+      "main": [
+        [
+          {
+            "node": "Code — Filter Active Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Filter Active Prompts": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Ask Perplexity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Ask Perplexity": {
+      "main": [
+        [
+          {
+            "node": "Code — Score Mentions & Citations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Score Mentions & Citations": {
+      "main": [
+        [
+          {
+            "node": "IF — Citation Gap?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Citation Gap?": {
+      "main": [
+        [
+          {
+            "node": "Log Gap — Gaps Tab",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — Combine Gap & Normal",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Log Gap — Gaps Tab": {
+      "main": [
+        [
+          {
+            "node": "Merge — Combine Gap & Normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — Combine Gap & Normal": {
+      "main": [
+        [
+          {
+            "node": "Log Results — Results Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Results — Results Tab": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Weekly Summary Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Weekly Summary Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Visibility Summary & Actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Visibility Summary & Actions": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Telegram Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Telegram Report": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Weekly Visibility Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Summary": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Visibility Summary & Actions",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Visibility Summary": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Visibility Summary & Actions",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

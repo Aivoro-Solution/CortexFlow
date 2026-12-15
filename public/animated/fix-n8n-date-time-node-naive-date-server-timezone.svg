@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract clock dial shifting sideways">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="6">
+<circle cx="250" cy="225" r="130" fill="#fff"/>
+<circle cx="550" cy="225" r="130" fill="#fff"/>
+<path d="M380 225h40" stroke="#FF4D00" stroke-width="10"/>
+</g>
+<g stroke="#111" stroke-width="4">
+<path d="M250 105v24M250 321v24M130 225h24M346 225h24"/>
+<path d="M550 105v24M550 321v24M430 225h24M646 225h24"/>
+</g>
+<g>
+<line x1="250" y1="225" x2="250" y2="145" stroke="#111" stroke-width="8" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0 250 225" to="360 250 225" dur="60s" repeatCount="indefinite"/>
+</line>
+<line x1="250" y1="225" x2="315" y2="260" stroke="#FF4D00" stroke-width="10" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0 250 225" to="-120 250 225" dur="12s" repeatCount="indefinite"/>
+</line>
+<line x1="550" y1="225" x2="550" y2="145" stroke="#111" stroke-width="8" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0 550 225" to="360 550 225" dur="60s" repeatCount="indefinite"/>
+</line>
+<line x1="550" y1="225" x2="615" y2="260" stroke="#FF4D00" stroke-width="10" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0 550 225" to="60 550 225" dur="12s" repeatCount="indefinite"/>
+</line>
+</g>
+<circle cx="250" cy="225" r="12" fill="#FF4D00"/>
+<circle cx="550" cy="225" r="12" fill="#FF4D00"/>
+<rect x="360" y="360" width="80" height="14" fill="#111">
+<animate attributeName="x" values="180;540;180" dur="12s" repeatCount="indefinite"/>
+</rect>
+</svg>

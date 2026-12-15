@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animation of a stamp approving an empty token card">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="250" y="250" width="300" height="120" fill="#fff"/>
+<circle cx="330" cy="310" r="34" fill="none"/>
+<path d="M364 310h110M430 310v34M474 310v24"/>
+</g>
+<circle cx="330" cy="310" r="34" fill="none" stroke="#FF4D00" stroke-width="5" stroke-dasharray="10 12">
+<animateTransform attributeName="transform" type="rotate" from="0 330 310" to="360 330 310" dur="36s" repeatCount="indefinite"/>
+</circle>
+<g>
+<rect x="340" y="70" width="120" height="70" fill="#FF4D00" stroke="#111" stroke-width="5"/>
+<rect x="385" y="140" width="30" height="60" fill="#111"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 46;0 0" dur="8s" repeatCount="indefinite"/>
+</g>
+<g stroke="#111" stroke-width="4" fill="none">
+<path d="M120 390h560"/>
+<circle cx="150" cy="140" r="26"><animate attributeName="r" values="22;30;22" dur="7s" repeatCount="indefinite"/></circle>
+<rect x="620" y="110" width="52" height="52"><animateTransform attributeName="transform" type="rotate" from="0 646 136" to="360 646 136" dur="40s" repeatCount="indefinite"/></rect>
+</g>
+</svg>

@@ -1,0 +1,1888 @@
+{
+  "name": "Home Services AI Front Desk — Voice Receptionist, Emergency Routing & Field-Service Booking",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🏠 HOME SERVICES AI FRONT DESK\n**What it does:** One webhook receives voice-agent call results, missed calls, SMS replies and web leads (HVAC / plumbing / roofing / restoration / remodeling) → everything is logged to Google Sheets → an AI Agent classifies + scores each intake in English or Spanish (never invents prices) → emergencies escalate to the on-call tech, bookings are created in your field-service platform, missed calls get an SMS text-back, consented web leads get a 60-second AI call-back → the owner gets a Telegram summary for every intake. An hourly schedule sends quote follow-ups and appointment / 6–12-month maintenance reminders, plus an owner digest with call scores.\n\n**You'll need:**\n- Voice AI provider: Retell AI (retellai.com) or Vapi (vapi.ai) — post-call webhook + transfer / outbound-call endpoints\n- Twilio account with A2P 10DLC approved (twilio.com) for SMS text-backs\n- Field-service platform: Jobber, Housecall Pro, or ServiceTitan API access\n- OpenAI API key (platform.openai.com) · Google Sheets OAuth2 · Telegram bot (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` → `CLASSIFIED` → (`EMERGENCY_ESCALATED` | `BOOKED` | `TEXTBACK_SENT` | `CALLBACK_QUEUED` | `QUOTE_FOLLOWUP` | `REMINDER_SENT` | `NEEDS_REVIEW`) → `DONE`\n**Rules baked in:** prices are NEVER invented (confirmed after inspection/quote) · web leads are called back ONLY with consent · quote follow-up stops on reply or booking.",
+        "height": 300,
+        "width": 7200,
+        "color": 5
+      },
+      "id": "499763ec-ee88-41c3-b77e-1adc615504d9",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Path A intake: webhook + CONFIG + log NEW\n`Webhook — Front Desk Intake` (POST, path `home-services-front-desk`) receives voice-provider post-call payloads, Twilio missed-call / SMS-reply webhooks, and web-lead form posts. `CONFIG — Front Desk` holds every editable value. `Code — Normalize Intake` detects the event type, extracts phone / transcript / consent, flags emergency keywords, and builds a dedupe key. The intake is appended to Sheets as `NEW` BEFORE any AI or routing runs — no conversation is ever lost.",
+        "height": 420,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "866441c4-2793-4b6f-b83f-554f925bacde",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — AI classify, score, draft reply\n`AI Agent — Classify & Score` (gpt-4o-mini + Structured Output Parser) returns: language (en/es), intent, service type, urgency, name, address, problem summary, callback consent, is-real-job, booked?, not-booked reason, call score 0–100, owner summary, and an SMS-safe reply in the customer's language. Hard rule in the prompt: NEVER invent a price — say the price is confirmed after inspection/quote. Sheet flips to `CLASSIFIED`.",
+        "height": 420,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "1880b9cd-e1d1-4b02-9755-9cb5a72ea1a4",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Emergency escalation + field-service booking\nEmergency (urgency = emergency OR an emergency keyword hit) → live-transfer/escalation POST to your voice provider for the on-call tech → `EMERGENCY_ESCALATED` → urgent owner alert. Booking intent → availability check against your field-service API → create job/booking → `BOOKED`. No slot → `NEEDS_REVIEW` (the owner summary carries the details — never a silent drop). Adapt the generic `/availability` and `/jobs` paths to Jobber / Housecall Pro / ServiceTitan in the two HTTP nodes.",
+        "height": 420,
+        "width": 1700,
+        "color": 4
+      },
+      "id": "40afc7c5-ab16-499a-8726-ab50c3eeb4a1",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2740,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Missed-call text-back + consented 60-second call-back\nMissed call OR SMS reply → Twilio SMS text-back using the agent's `reply_text` → `TEXTBACK_SENT`. The conversation continues: each customer SMS reply re-enters this same webhook and classify path, so booking details gathered by text flow into STEP 3. Web lead WITH explicit callback consent → voice-provider outbound call (target: within 60 seconds) → `CALLBACK_QUEUED`. **No consent = no call, ever** → `NEEDS_REVIEW` for a human follow-up.",
+        "height": 420,
+        "width": 1700,
+        "color": 4
+      },
+      "id": "c3ce643b-6106-4c59-acfa-23700250717e",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Owner summary for every intake\nAll Path A branches merge → `Code — Build Owner Summary` composes one Telegram message (customer, service, urgency, outcome, call score, real-job?, booked / why not, summary) → sheet closes as `DONE` with the terminal outcome preserved in the Outcome column → `Telegram — Owner Summary`. Emergencies get an urgent header in the same run — the owner hears about every call, text and lead.",
+        "height": 420,
+        "width": 1200,
+        "color": 4
+      },
+      "id": "b6390990-cbb7-4079-bf08-d96151bf1797",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6220,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Path B: hourly follow-ups + owner digest\nHourly schedule → read the Front Desk Log → `Code — Pick Due Follow-Ups & Draft Text` selects: quotes sent `quote_followup_days` ago with no customer reply (stop-on-reply: rows with Customer Replied = true or a booking are skipped), appointments inside the reminder window, and 6/12-month maintenance due dates. It drafts EN/ES texts (no invented prices), sends via Twilio, and stamps `QUOTE_FOLLOWUP` / `REMINDER_SENT`. `Telegram — Owner Digest` reports emergencies, bookings, text-backs, call-backs, follow-ups and the average call score (sent when follow-ups went out, plus a daily 08:00 summary — set your timezone in n8n settings).",
+        "height": 420,
+        "width": 3000,
+        "color": 4
+      },
+      "id": "3a4c8271-c697-4d87-9ba6-4146ea437735",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "home-services-front-desk",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a4a0e6ec-a428-413c-b030-888a269f46db",
+      "name": "Webhook — Front Desk Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "833312f1-db64-4dc8-aa37-73fdce5da21c",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "fd4b98d8-78b6-4512-8b79-eecd0a7d5773",
+              "name": "trades_served",
+              "type": "string",
+              "value": "HVAC, plumbing, roofing, restoration, remodeling"
+            },
+            {
+              "id": "0958cf46-59cf-4883-b1e6-6617cd0135a3",
+              "name": "service_area",
+              "type": "string",
+              "value": "PASTE_YOUR_SERVICE_AREA"
+            },
+            {
+              "id": "286a8b61-4603-4536-8470-ea64ce18f188",
+              "name": "oncall_phone",
+              "type": "string",
+              "value": "PASTE_YOUR_ONCALL_PHONE_NUMBER"
+            },
+            {
+              "id": "27d217e2-b514-4330-9026-eafa5277eb38",
+              "name": "field_service_platform",
+              "type": "string",
+              "value": "jobber"
+            },
+            {
+              "id": "d780e95a-3ad4-48f3-b182-cece7ab576cd",
+              "name": "field_service_api_base_url",
+              "type": "string",
+              "value": "PASTE_YOUR_FIELD_SERVICE_API_BASE_URL"
+            },
+            {
+              "id": "a924be52-b9d6-4881-ac16-244663f7157a",
+              "name": "field_service_api_key",
+              "type": "string",
+              "value": "PASTE_YOUR_FIELD_SERVICE_API_KEY"
+            },
+            {
+              "id": "70816aec-216c-4200-b4e6-8cc3e01e94c5",
+              "name": "voice_provider",
+              "type": "string",
+              "value": "retell"
+            },
+            {
+              "id": "2563a72f-3c47-437f-b304-a75737f86f0c",
+              "name": "voice_transfer_url",
+              "type": "string",
+              "value": "PASTE_YOUR_VOICE_PROVIDER_TRANSFER_URL"
+            },
+            {
+              "id": "f7c39f66-0297-4a00-89c0-69ebaedb6cba",
+              "name": "voice_outbound_call_url",
+              "type": "string",
+              "value": "PASTE_YOUR_VOICE_PROVIDER_OUTBOUND_CALL_URL"
+            },
+            {
+              "id": "33331846-b602-4fd1-8bca-2fb3b2155a6f",
+              "name": "twilio_account_sid",
+              "type": "string",
+              "value": "PASTE_YOUR_TWILIO_ACCOUNT_SID"
+            },
+            {
+              "id": "80fc9bbf-d2c2-4d72-bf29-18b668c0b5ba",
+              "name": "twilio_from_number",
+              "type": "string",
+              "value": "PASTE_YOUR_TWILIO_FROM_NUMBER"
+            },
+            {
+              "id": "61402745-12ca-4a74-bb37-1144aacd6a36",
+              "name": "emergency_keywords",
+              "type": "string",
+              "value": "no heat,no water,gas smell,sewage,flooding,burst pipe,carbon monoxide,no ac extreme heat,sin calefaccion,sin agua,olor a gas,inundacion,tuberia rota"
+            },
+            {
+              "id": "fba0a81d-0e23-48a1-9b51-7877cbabc312",
+              "name": "quote_followup_days",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "9f2ebc1a-2abc-4b2c-b95e-04d4bb61f0be",
+              "name": "appointment_reminder_hours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "601bf1e6-8410-4752-9b52-7975a5e11d92",
+              "name": "maintenance_reminder_months",
+              "type": "string",
+              "value": "6,12"
+            },
+            {
+              "id": "326a34f5-c57a-41e7-8acb-5abc7841e714",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "d017f984-d73f-4504-b060-4529c959e615",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Front Desk Log"
+            },
+            {
+              "id": "737b191f-122b-4843-833d-ac032daa5d57",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1b44376f-ab49-4a8b-af08-4cf95b77284e",
+      "name": "CONFIG — Front Desk",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize every intake source (voice provider, Twilio, web form) into one shape\nconst cfg = $('CONFIG \\u2014 Front Desk').first().json;\nconst wh = $('Webhook \\u2014 Front Desk Intake').first().json;\nconst body = wh.body || wh;\nconst pick = (...vals) => { for (const v of vals) { if (v !== undefined && v !== null && String(v).trim() !== '') return v; } return ''; };\nconst asBool = v => v === true || v === 1 || ['true','yes','1','si','s\\u00ed'].includes(String(v || '').trim().toLowerCase());\n\nconst phone = String(pick(body.phone, body.from, body.From, body.caller, body.caller_number, body.customer_phone, body.to_number)).trim();\nconst name = String(pick(body.name, body.customer_name, body.full_name, body.caller_name)).trim();\nconst address = String(pick(body.address, body.service_address, body.location)).trim();\nconst text = String(pick(body.transcript, body.call_summary, body.summary, body.Body, body.message, body.problem, body.description, body.notes)).trim();\nconst consent = asBool(pick(body.consent_for_callback, body.consent, body.callback_consent, body.opt_in, body.consent_to_call));\n\n// Detect the event type from payload fingerprints, explicit field first\nlet eventType = String(pick(body.event_type, body.type, body.event)).trim().toLowerCase();\nif (!['call_completed','missed_call','web_lead','sms_reply'].includes(eventType)) {\n  const callStatus = String(pick(body.CallStatus, body.call_status, body.status)).trim().toLowerCase();\n  if (body.missed_call === true || ['no-answer','busy','failed','canceled','missed'].includes(callStatus)) eventType = 'missed_call';\n  else if (body.SmsSid || body.MessageSid || body.sms_sid) eventType = 'sms_reply';\n  else if (body.source === 'web' || body.form_id || body.lead_id || body.consent_for_callback !== undefined || body.callback_consent !== undefined) eventType = 'web_lead';\n  else eventType = 'call_completed';\n}\n\n// Emergency keyword pre-flag (the AI Agent makes the final urgency call)\nconst keywords = String(cfg.emergency_keywords || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\nconst lower = text.toLowerCase();\nconst hit = keywords.find(k => lower.includes(k)) || '';\n\nconst now = new Date();\nconst bucket = Math.floor(now.getTime() / (10 * 60 * 1000)); // 10-minute dedupe bucket\nreturn [{ json: {\n  intake_id: 'FD-' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7),\n  received_at: now.toISOString(),\n  event_type: eventType,\n  phone, name, address,\n  intake_text: text.slice(0, 4000),\n  consent_for_callback: consent,\n  emergency_keyword_hit: !!hit,\n  emergency_keyword: hit,\n  dedupe_key: (phone || 'unknown') + '|' + eventType + '|' + bucket,\n  status: 'NEW',\n  raw_payload: JSON.stringify(body).slice(0, 2000),\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "77dee679-2a89-4203-b496-597be82d896a",
+      "name": "Code — Normalize Intake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Received At": "={{ $('Code — Normalize Intake').first().json.received_at }}",
+            "Event Type": "={{ $('Code — Normalize Intake').first().json.event_type }}",
+            "Customer Name": "={{ $('Code — Normalize Intake').first().json.name }}",
+            "Phone": "={{ $('Code — Normalize Intake').first().json.phone }}",
+            "Address": "={{ $('Code — Normalize Intake').first().json.address }}",
+            "Consent For Callback": "={{ $('Code — Normalize Intake').first().json.consent_for_callback }}",
+            "Status": "NEW",
+            "Dedupe Key": "={{ $('Code — Normalize Intake').first().json.dedupe_key }}",
+            "Raw Payload": "={{ $('Code — Normalize Intake').first().json.raw_payload }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "4bf21d77-a221-43c4-9afb-3a55b103a30b",
+      "name": "Log Intake — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the AI front desk for {{ $('CONFIG — Front Desk').first().json.business_name }}, a home-services company serving {{ $('CONFIG — Front Desk').first().json.trades_served }} in {{ $('CONFIG — Front Desk').first().json.service_area }}. You classify and score one customer intake (a call transcript/summary, a missed call, an SMS, or a web lead) and draft the customer reply.\n\nHARD RULES:\n1. NEVER invent, estimate, or hint at a price, rate, or cost range. If the customer asks about price, the reply must say the price is confirmed after an on-site inspection/quote (English: 'Pricing is confirmed after an on-site inspection and quote.' Spanish: 'El precio se confirma despues de una inspeccion y cotizacion en el lugar.').\n2. Detect the customer's language: 'es' if they communicate in Spanish, otherwise 'en'. Write reply_text in that language.\n3. urgency = 'emergency' for safety or no-service emergencies: no heat, no water, gas smell, sewage backup, flooding, burst pipe, carbon monoxide, or any keyword in this list: {{ $('CONFIG — Front Desk').first().json.emergency_keywords }}. 'high' = urgent same-day problem, 'normal' = standard booking/quote, 'low' = general question.\n4. intent: 'emergency' when urgency is emergency; 'booking' when the customer wants a visit/job scheduled; 'quote_followup' when the intake is about an existing quote; 'general' otherwise.\n5. consent_for_callback = true ONLY if the customer explicitly agreed to a call-back (form consent flag or clear words like 'call me back'). Never assume consent.\n6. booked = true only if a booking was actually agreed/confirmed in this intake; otherwise booked = false and not_booked_reason explains why (e.g. 'price question only', 'no slot offered yet', 'outside service area', 'not a real job').\n7. is_real_job = true when this is a genuine service need inside the trades/service area; false for spam, wrong numbers, vendors selling, or out-of-area.\n8. call_score 0-100: how well the intake was handled and how valuable/complete it is (complete name+address+problem+booking = high; vague or lost = low).\n9. reply_text: SMS-safe, under 320 characters, friendly, names the business, confirms the next step (booking, text-back conversation, or call-back). For emergencies, tell the customer help is being escalated now and, for gas smell / carbon monoxide, to leave the home and call emergency services.\n10. Use ONLY facts present in the intake. Leave unknown fields empty — never invent names, addresses, or appointment times.\nOutput ONLY via the structured output parser."
+        },
+        "text": "=Event type: {{ $('Code — Normalize Intake').first().json.event_type }}\nCustomer phone: {{ $('Code — Normalize Intake').first().json.phone }}\nName (if known): {{ $('Code — Normalize Intake').first().json.name }}\nAddress (if known): {{ $('Code — Normalize Intake').first().json.address }}\nCallback consent flag from payload: {{ $('Code — Normalize Intake').first().json.consent_for_callback }}\nEmergency keyword pre-flag: {{ $('Code — Normalize Intake').first().json.emergency_keyword_hit }} ({{ $('Code — Normalize Intake').first().json.emergency_keyword }})\n\nIntake text (transcript / summary / message):\n{{ $('Code — Normalize Intake').first().json.intake_text }}"
+      },
+      "id": "8dd18783-3911-4530-944f-e413e1bb082e",
+      "name": "AI Agent — Classify & Score",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "f82caf96-0c5f-4d90-80b7-2d7219a79ecf",
+      "name": "OpenAI Chat Model — Front Desk",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"language\": \"en or es\",\n  \"intent\": \"one of: emergency | booking | quote_followup | general\",\n  \"service_type\": \"e.g. HVAC repair, plumbing, roofing, restoration, remodeling, or empty\",\n  \"urgency\": \"one of: emergency | high | normal | low\",\n  \"customer_name\": \"customer name or empty string\",\n  \"address\": \"service address or empty string\",\n  \"problem_summary\": \"one-sentence summary of the problem/request\",\n  \"consent_for_callback\": false,\n  \"is_real_job\": true,\n  \"booked\": false,\n  \"not_booked_reason\": \"why not booked, or empty string if booked\",\n  \"call_score\": 0,\n  \"owner_summary\": \"short summary for the business owner (max 2 sentences)\",\n  \"reply_text\": \"SMS-safe reply in the customer's language, never inventing prices\"\n}"
+      },
+      "id": "6488b8b3-2ec4-4902-a3bd-450f164a3d38",
+      "name": "Structured Output Parser — Front Desk",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Customer Name": "={{ $('AI Agent — Classify & Score').first().json.output.customer_name || $('Code — Normalize Intake').first().json.name }}",
+            "Address": "={{ $('AI Agent — Classify & Score').first().json.output.address || $('Code — Normalize Intake').first().json.address }}",
+            "Language": "={{ $('AI Agent — Classify & Score').first().json.output.language }}",
+            "Intent": "={{ $('AI Agent — Classify & Score').first().json.output.intent }}",
+            "Service Type": "={{ $('AI Agent — Classify & Score').first().json.output.service_type }}",
+            "Urgency": "={{ $('AI Agent — Classify & Score').first().json.output.urgency }}",
+            "Problem Summary": "={{ $('AI Agent — Classify & Score').first().json.output.problem_summary }}",
+            "Consent For Callback": "={{ $('AI Agent — Classify & Score').first().json.output.consent_for_callback }}",
+            "Is Real Job": "={{ $('AI Agent — Classify & Score').first().json.output.is_real_job }}",
+            "Booked": "={{ $('AI Agent — Classify & Score').first().json.output.booked }}",
+            "Not Booked Reason": "={{ $('AI Agent — Classify & Score').first().json.output.not_booked_reason }}",
+            "Call Score": "={{ $('AI Agent — Classify & Score').first().json.output.call_score }}",
+            "Owner Summary": "={{ $('AI Agent — Classify & Score').first().json.output.owner_summary }}",
+            "Reply Text": "={{ $('AI Agent — Classify & Score').first().json.output.reply_text }}",
+            "Status": "CLASSIFIED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "9ea4df5b-4e68-4483-bc29-53e63083a8e2",
+      "name": "Update Sheet — Status CLASSIFIED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "1d169ecc-f03a-49cf-8ccb-628a63ed09e7",
+              "leftValue": "={{ $('AI Agent — Classify & Score').first().json.output.urgency }}",
+              "rightValue": "emergency",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            },
+            {
+              "id": "09438433-a0a1-4664-885c-1258ed995d76",
+              "leftValue": "={{ $('Code — Normalize Intake').first().json.emergency_keyword_hit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "a95debe6-719a-409f-bf3f-cda476c76c98",
+      "name": "IF — Emergency?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG — Front Desk').first().json.voice_transfer_url }}",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ action: 'emergency_transfer', to: $('CONFIG — Front Desk').first().json.oncall_phone, customer_phone: $('Code — Normalize Intake').first().json.phone, customer_name: $('AI Agent — Classify & Score').first().json.output.customer_name, address: $('AI Agent — Classify & Score').first().json.output.address, service_type: $('AI Agent — Classify & Score').first().json.output.service_type, problem: $('AI Agent — Classify & Score').first().json.output.problem_summary, intake_id: $('Code — Normalize Intake').first().json.intake_id }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "id": "e6286fd8-b632-492f-9e3d-fb0044956421",
+      "name": "HTTP — Emergency Live Transfer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Status": "EMERGENCY_ESCALATED",
+            "Outcome": "EMERGENCY_ESCALATED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "86f11b15-2bd6-439a-8e53-d88c70ad078e",
+      "name": "Update Sheet — EMERGENCY_ESCALATED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "352a6be1-74f4-452b-bbe9-cf1cb656017c",
+              "leftValue": "={{ $('AI Agent — Classify & Score').first().json.output.intent }}",
+              "rightValue": "booking",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "00111edd-bafa-42a1-a276-349117ee4640",
+      "name": "IF — Booking Intent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('CONFIG — Front Desk').first().json.field_service_api_base_url }}/availability",
+        "options": {
+          "timeout": 30000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "service",
+              "value": "={{ $('AI Agent — Classify & Score').first().json.output.service_type }}"
+            },
+            {
+              "name": "urgency",
+              "value": "={{ $('AI Agent — Classify & Score').first().json.output.urgency }}"
+            },
+            {
+              "name": "address",
+              "value": "={{ $('AI Agent — Classify & Score').first().json.output.address }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('CONFIG — Front Desk').first().json.field_service_api_key }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "f46cf7a1-b147-4f07-96d4-097fb6a1fd8d",
+      "name": "HTTP — Check Availability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8c1dfdbc-0be1-4151-a93c-3cb3871b676f",
+              "leftValue": "={{ $json.available === true || $json.slot_available === true || (Array.isArray($json.slots) && $json.slots.length > 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "e987ff4d-aed2-4e49-97d2-d7b0a4434685",
+      "name": "IF — Slot Available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG — Front Desk').first().json.field_service_api_base_url }}/jobs",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('CONFIG — Front Desk').first().json.field_service_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ platform: $('CONFIG — Front Desk').first().json.field_service_platform, customer_name: $('AI Agent — Classify & Score').first().json.output.customer_name, phone: $('Code — Normalize Intake').first().json.phone, address: $('AI Agent — Classify & Score').first().json.output.address, service_type: $('AI Agent — Classify & Score').first().json.output.service_type, urgency: $('AI Agent — Classify & Score').first().json.output.urgency, problem: $('AI Agent — Classify & Score').first().json.output.problem_summary, language: $('AI Agent — Classify & Score').first().json.output.language, source: 'ai-front-desk', intake_id: $('Code — Normalize Intake').first().json.intake_id }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "id": "092a3366-48af-48ac-a114-ff76d10adcc9",
+      "name": "HTTP — Create Job / Booking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Status": "BOOKED",
+            "Outcome": "BOOKED",
+            "Booked": "true",
+            "Appointment At": "={{ $json.scheduled_at || $json.appointment_at || $json.start_time || '' }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "a310250d-3d1b-4b88-8609-c46d4a95a058",
+      "name": "Update Sheet — Status BOOKED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "3ca8ca0d-13a1-4304-ad03-6f7061d8ecba",
+              "leftValue": "={{ $('Code — Normalize Intake').first().json.event_type }}",
+              "rightValue": "missed_call",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            },
+            {
+              "id": "cd6821de-da1c-42e1-8bf7-a3eccaf13a9d",
+              "leftValue": "={{ $('Code — Normalize Intake').first().json.event_type }}",
+              "rightValue": "sms_reply",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "d92e6240-29a1-4607-82cb-12c30b35140a",
+      "name": "IF — Text-Back Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.twilio.com/2010-04-01/Accounts/{{ $('CONFIG — Front Desk').first().json.twilio_account_sid }}/Messages.json",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "To",
+              "value": "={{ $('Code — Normalize Intake').first().json.phone }}"
+            },
+            {
+              "name": "From",
+              "value": "={{ $('CONFIG — Front Desk').first().json.twilio_from_number }}"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $('AI Agent — Classify & Score').first().json.output.reply_text }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "cc4f4b8b-7f95-4d90-bb64-f96375d4f543",
+      "name": "HTTP — Twilio SMS Text-Back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        480
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "",
+          "name": "Twilio Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Status": "TEXTBACK_SENT",
+            "Outcome": "TEXTBACK_SENT"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1a50ebb1-9e6a-4b17-9525-43740a46a46c",
+      "name": "Update Sheet — TEXTBACK_SENT",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2621f0b-2c7c-4eb6-8a7e-95b03eb8d479",
+              "leftValue": "={{ $('Code — Normalize Intake').first().json.event_type }}",
+              "rightValue": "web_lead",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            },
+            {
+              "id": "6f97c91d-923d-49c1-a47f-a94aeb9c6ac7",
+              "leftValue": "={{ $('AI Agent — Classify & Score').first().json.output.consent_for_callback }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "aba664c8-560d-45c5-ae76-c8ca3c895f52",
+      "name": "IF — Web Lead With Consent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG — Front Desk').first().json.voice_outbound_call_url }}",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ action: 'outbound_callback', to: $('Code — Normalize Intake').first().json.phone, customer_name: $('AI Agent — Classify & Score').first().json.output.customer_name, language: $('AI Agent — Classify & Score').first().json.output.language, context: $('AI Agent — Classify & Score').first().json.output.problem_summary, consent: true, intake_id: $('Code — Normalize Intake').first().json.intake_id }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "id": "ac3e7566-2c59-4e68-87be-c945a4ac4410",
+      "name": "HTTP — Voice Provider Outbound Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Status": "CALLBACK_QUEUED",
+            "Outcome": "CALLBACK_QUEUED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "933baf43-a740-4f46-bba1-e3db2b8c472e",
+      "name": "Update Sheet — CALLBACK_QUEUED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Normalize Intake').first().json.intake_id }}",
+            "Status": "NEEDS_REVIEW",
+            "Outcome": "NEEDS_REVIEW"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "5f378bd6-01bd-4a39-a2df-ea38d4562fb1",
+      "name": "Update Sheet — NEEDS_REVIEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberOfInputs": 5,
+        "options": {}
+      },
+      "id": "b7ed0bcd-5406-4f1f-ac42-5574c4a8a976",
+      "name": "Merge — Path A Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compose the owner Telegram summary + terminal outcome for this intake\nconst norm = $('Code \\u2014 Normalize Intake').first().json;\nconst out = ($('AI Agent \\u2014 Classify & Score').first().json.output) || {};\nconst cfg = $('CONFIG \\u2014 Front Desk').first().json;\nfunction executed(name) { try { return $(name).all().length > 0; } catch (e) { return false; } }\nlet outcome = 'NEEDS_REVIEW';\nif (executed('Update Sheet \\u2014 EMERGENCY_ESCALATED')) outcome = 'EMERGENCY_ESCALATED';\nelse if (executed('Update Sheet \\u2014 Status BOOKED')) outcome = 'BOOKED';\nelse if (executed('Update Sheet \\u2014 TEXTBACK_SENT')) outcome = 'TEXTBACK_SENT';\nelse if (executed('Update Sheet \\u2014 CALLBACK_QUEUED')) outcome = 'CALLBACK_QUEUED';\nlet bookingRef = '';\ntry { const j = $('HTTP \\u2014 Create Job / Booking').first().json; bookingRef = j.id || j.job_id || j.booking_id || ''; } catch (e) {}\nconst urgent = outcome === 'EMERGENCY_ESCALATED';\nconst lines = [\n  urgent ? '\\uD83D\\uDEA8 *EMERGENCY \\u2014 ' + cfg.business_name + '*' : '\\uD83D\\uDCDE *Front desk \\u2014 ' + cfg.business_name + '*',\n  'Outcome: *' + outcome + '* \\u00b7 Event: ' + norm.event_type + ' \\u00b7 Urgency: ' + (out.urgency || '-'),\n  'Customer: ' + (out.customer_name || norm.name || 'Unknown') + (norm.phone ? ' (' + norm.phone + ')' : ''),\n  out.address || norm.address ? 'Address: ' + (out.address || norm.address) : '',\n  'Service: ' + (out.service_type || '-') + ' \\u00b7 Language: ' + (out.language || 'en'),\n  'Problem: ' + (out.problem_summary || '-'),\n  'Real job: ' + (out.is_real_job ? 'yes' : 'no') + ' \\u00b7 Booked: ' + (outcome === 'BOOKED' ? 'yes' : 'no') + (outcome !== 'BOOKED' && out.not_booked_reason ? ' (' + out.not_booked_reason + ')' : ''),\n  bookingRef ? 'Booking ref: ' + bookingRef : (outcome === 'BOOKED' ? 'Booking ref: pending platform confirmation' : ''),\n  'Call score: ' + (out.call_score ?? '-') + '/100',\n  out.owner_summary ? 'Summary: ' + out.owner_summary : '',\n  urgent ? 'On-call escalation sent to ' + cfg.oncall_phone + ' \\u2014 check the customer now.' : '',\n  'Intake: ' + norm.intake_id,\n].filter(Boolean);\nreturn [{ json: { telegram_text: lines.join('\\n'), outcome, intake_id: norm.intake_id, completed_at: new Date().toISOString() } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b7e77a87-4e21-489e-8f4b-052e034ed8dc",
+      "name": "Code — Build Owner Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $json.intake_id }}",
+            "Status": "DONE",
+            "Outcome": "={{ $json.outcome }}",
+            "Booked": "={{ $json.outcome === 'BOOKED' }}",
+            "Completed At": "={{ $json.completed_at }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "07dca3e4-4d79-46d2-80ef-aa0287aa8513",
+      "name": "Update Sheet — Status DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3360,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Front Desk').first().json.telegram_chat_id }}",
+        "text": "={{ $('Code — Build Owner Summary').first().json.telegram_text }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "36048669-2ca0-401d-84a8-8452b7e6be31",
+      "name": "Telegram — Owner Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3600,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "315cffe1-2e94-4d2c-aa7c-b7f3e8f0b9b8",
+      "name": "Schedule Trigger — Hourly Follow-Ups",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01354512-ceec-4b8a-b24d-b84abda7b833",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "18f5bb30-83da-419f-aabf-0b9cad97ceb3",
+              "name": "twilio_account_sid",
+              "type": "string",
+              "value": "PASTE_YOUR_TWILIO_ACCOUNT_SID"
+            },
+            {
+              "id": "1e503591-eff5-4c94-b1c6-49c9f106a836",
+              "name": "twilio_from_number",
+              "type": "string",
+              "value": "PASTE_YOUR_TWILIO_FROM_NUMBER"
+            },
+            {
+              "id": "28bb0678-b3b3-4c98-9b6c-cc12f9b4283d",
+              "name": "quote_followup_days",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "4202ac1e-6589-4d2f-b960-f1f68ee884b7",
+              "name": "appointment_reminder_hours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "0227db35-eb5b-4a57-858a-98f5be8f7868",
+              "name": "maintenance_reminder_months",
+              "type": "string",
+              "value": "6,12"
+            },
+            {
+              "id": "0ae31615-a6cf-4ad7-8de3-0773eea60f67",
+              "name": "digest_hour",
+              "type": "string",
+              "value": "8"
+            },
+            {
+              "id": "0b37ee4c-e551-4fb1-b1e1-31ce39a88ff3",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "48db83f0-3963-410a-865d-caabccb804a7",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Front Desk Log"
+            },
+            {
+              "id": "347d1251-a4e4-4f41-9180-f626504c8e30",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "68171f87-6035-4293-949b-d2383d8c4814",
+      "name": "CONFIG — Follow-Ups",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1ac538be-21b5-4a46-aa21-3db2b5850c1f",
+      "name": "Read Front Desk Log — Follow-Up Candidates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1100
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pick due follow-ups (stop-on-reply) + draft EN/ES texts + compute owner digest stats\nconst cfg = $('CONFIG \\u2014 Follow-Ups').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r['Intake ID']);\nconst now = Date.now();\nconst DAY = 24 * 60 * 60 * 1000;\nconst followupDays = parseInt(cfg.quote_followup_days || '3', 10);\nconst reminderHours = parseInt(cfg.appointment_reminder_hours || '24', 10);\nconst maintMonths = String(cfg.maintenance_reminder_months || '6,12').split(',').map(s => parseInt(s, 10)).filter(Boolean);\nconst truthy = v => v === true || ['true','yes','1'].includes(String(v || '').trim().toLowerCase());\nconst parseT = v => { const t = Date.parse(v || ''); return isNaN(t) ? null : t; };\n\nfunction draftText(row, type) {\n  const es = String(row.Language || 'en').toLowerCase() === 'es';\n  const name = (row['Customer Name'] || '').trim();\n  const biz = cfg.business_name;\n  const service = (row['Service Type'] || '').trim();\n  if (type === 'quote_followup') return es\n    ? 'Hola' + (name ? ' ' + name : '') + ', soy de ' + biz + '. Queria dar seguimiento a su cotizacion' + (service ? ' de ' + service : '') + '. Le gustaria que agendemos el trabajo? Responda a este mensaje y lo coordinamos.'\n    : 'Hi' + (name ? ' ' + name : '') + ', this is ' + biz + ' following up on your quote' + (service ? ' for ' + service : '') + '. Would you like us to get it scheduled? Just reply here and we will take care of it.';\n  if (type === 'appointment_reminder') return es\n    ? 'Hola' + (name ? ' ' + name : '') + ', le recordamos su cita con ' + biz + (row['Appointment At'] ? ' el ' + row['Appointment At'] : '') + '. Responda a este mensaje si necesita cambiarla.'\n    : 'Hi' + (name ? ' ' + name : '') + ', a friendly reminder about your appointment with ' + biz + (row['Appointment At'] ? ' on ' + row['Appointment At'] : '') + '. Reply here if you need to reschedule.';\n  return es\n    ? 'Hola' + (name ? ' ' + name : '') + ', soy de ' + biz + '. Ya es tiempo de su mantenimiento programado' + (service ? ' de ' + service : '') + '. Le gustaria agendarlo? Responda a este mensaje.'\n    : 'Hi' + (name ? ' ' + name : '') + ', this is ' + biz + '. Your scheduled maintenance' + (service ? ' for ' + service : '') + ' is due. Would you like us to book it? Just reply here.';\n}\n\nconst due = [];\nfor (const r of rows) {\n  const status = String(r.Status || '').toUpperCase();\n  const outcome = String(r.Outcome || '').toUpperCase();\n  if (truthy(r['Customer Replied'])) continue;            // stop-on-reply\n  if (outcome === 'BOOKED' && status === 'BOOKED') continue;\n  const phone = String(r.Phone || '').trim();\n  if (!phone) continue;\n  const lastFollow = parseT(r['Follow-Up Sent At']);\n  const quoteAt = parseT(r['Quote Sent At']);\n  const apptAt = parseT(r['Appointment At']);\n  const lastService = parseT(r['Last Service At']);\n  let type = '', newStatus = '';\n  if (status === 'QUOTE_SENT' && quoteAt && now - quoteAt >= followupDays * DAY && (!lastFollow || now - lastFollow >= followupDays * DAY)) {\n    type = 'quote_followup'; newStatus = 'QUOTE_FOLLOWUP';\n  } else if (apptAt && apptAt > now && apptAt - now <= reminderHours * 60 * 60 * 1000 && status !== 'REMINDER_SENT' && (!lastFollow || now - lastFollow >= DAY)) {\n    type = 'appointment_reminder'; newStatus = 'REMINDER_SENT';\n  } else if (lastService && (!lastFollow || now - lastFollow >= 30 * DAY)) {\n    for (const m of maintMonths) {\n      const dueAt = lastService + m * 30 * DAY;\n      if (now >= dueAt && now - dueAt <= 14 * DAY) { type = 'maintenance_reminder'; newStatus = 'REMINDER_SENT'; break; }\n    }\n  }\n  if (!type) continue;\n  due.push({ json: {\n    intake_id: r['Intake ID'], phone, customer_name: r['Customer Name'] || '',\n    language: r.Language || 'en', followup_type: type, new_status: newStatus,\n    followup_text: draftText(r, type), due: true,\n  }});\n}\n\n// Owner digest stats across the whole log\nconst count = pred => rows.filter(pred).length;\nconst scores = rows.map(r => parseFloat(r['Call Score'])).filter(n => !isNaN(n));\nconst avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;\nconst digest = [\n  '\\uD83D\\uDCCA *Front desk digest \\u2014 ' + cfg.business_name + '*',\n  'Total intakes logged: ' + rows.length,\n  '\\uD83D\\uDEA8 Emergencies escalated: ' + count(r => String(r.Outcome || '').toUpperCase() === 'EMERGENCY_ESCALATED'),\n  '\\u2705 Booked: ' + count(r => String(r.Outcome || '').toUpperCase() === 'BOOKED' || truthy(r.Booked)),\n  '\\uD83D\\uDCF1 Text-backs sent: ' + count(r => String(r.Outcome || '').toUpperCase() === 'TEXTBACK_SENT'),\n  '\\u260E\\uFE0F Call-backs queued: ' + count(r => String(r.Outcome || '').toUpperCase() === 'CALLBACK_QUEUED'),\n  '\\uD83D\\uDD01 Follow-ups sent: ' + count(r => ['QUOTE_FOLLOWUP','REMINDER_SENT'].includes(String(r.Status || '').toUpperCase())),\n  '\\uD83D\\uDCBC Real jobs: ' + count(r => truthy(r['Is Real Job'])),\n  'Average call score: ' + (avg === null ? 'n/a' : avg + '/100'),\n  'Follow-ups due this run: ' + due.length,\n].join('\\n');\nconst sendDigest = due.length > 0 || new Date().getHours() === parseInt(cfg.digest_hour || '8', 10);\nif (!due.length) return [{ json: { due: false, digest_text: digest, send_digest: sendDigest } }];\ndue[0].json.digest_text = digest;\ndue[0].json.send_digest = sendDigest;\nreturn due;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "46033b16-dd6b-49d9-9df1-4e3aa527f278",
+      "name": "Code — Pick Due Follow-Ups & Draft Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "70458cab-b8c5-4f81-b3ed-223afee322b4",
+              "leftValue": "={{ $json.due }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "bc17805c-5cb4-4ed7-ad78-9483fee074f9",
+      "name": "IF — Follow-Up Due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.twilio.com/2010-04-01/Accounts/{{ $('CONFIG — Follow-Ups').first().json.twilio_account_sid }}/Messages.json",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "To",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "From",
+              "value": "={{ $('CONFIG — Follow-Ups').first().json.twilio_from_number }}"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $json.followup_text }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "561aac4e-b184-4e84-a0c6-7631df3da42b",
+      "name": "HTTP — Twilio SMS Follow-Up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        1020
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "",
+          "name": "Twilio Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Front Desk Log"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Intake ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Intake ID": "={{ $('Code — Pick Due Follow-Ups & Draft Text').first().json.intake_id }}",
+            "Status": "={{ $('Code — Pick Due Follow-Ups & Draft Text').first().json.new_status }}",
+            "Reply Text": "={{ $('Code — Pick Due Follow-Ups & Draft Text').first().json.followup_text }}",
+            "Follow-Up Sent At": "={{ $now.toISO() }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d2618a31-64d8-42c1-a66c-76142ebb6d93",
+      "name": "Update Sheet — Follow-Up Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "82bb02e2-34a0-4cc4-bbe1-48b286dd7555",
+              "leftValue": "={{ $('Code — Pick Due Follow-Ups & Draft Text').first().json.send_digest }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "name": "filter.operator.boolean.true"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "28cc90e8-c209-4931-883b-28678f443d3c",
+      "name": "IF — Send Digest?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Follow-Ups').first().json.telegram_chat_id }}",
+        "text": "={{ $('Code — Pick Due Follow-Ups & Draft Text').first().json.digest_text }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "9ff91ad9-9731-41fc-8863-8cc755a9d1a0",
+      "name": "Telegram — Owner Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        1100
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Front Desk Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Front Desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Front Desk": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Intake": {
+      "main": [
+        [
+          {
+            "node": "Log Intake — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Intake — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Classify & Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Classify & Score": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status CLASSIFIED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status CLASSIFIED": {
+      "main": [
+        [
+          {
+            "node": "IF — Emergency?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Emergency?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Emergency Live Transfer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Booking Intent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Emergency Live Transfer": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — EMERGENCY_ESCALATED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — EMERGENCY_ESCALATED": {
+      "main": [
+        [
+          {
+            "node": "Merge — Path A Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Booking Intent?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Check Availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Text-Back Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Check Availability": {
+      "main": [
+        [
+          {
+            "node": "IF — Slot Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Slot Available?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Create Job / Booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — NEEDS_REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Create Job / Booking": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status BOOKED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status BOOKED": {
+      "main": [
+        [
+          {
+            "node": "Merge — Path A Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "IF — Text-Back Needed?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Twilio SMS Text-Back",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Web Lead With Consent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Twilio SMS Text-Back": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — TEXTBACK_SENT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — TEXTBACK_SENT": {
+      "main": [
+        [
+          {
+            "node": "Merge — Path A Outcomes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "IF — Web Lead With Consent?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Voice Provider Outbound Callback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet — NEEDS_REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Voice Provider Outbound Callback": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — CALLBACK_QUEUED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — CALLBACK_QUEUED": {
+      "main": [
+        [
+          {
+            "node": "Merge — Path A Outcomes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Update Sheet — NEEDS_REVIEW": {
+      "main": [
+        [
+          {
+            "node": "Merge — Path A Outcomes",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge — Path A Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Owner Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Owner Summary": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status DONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status DONE": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Front Desk": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Classify & Score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Front Desk": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Classify & Score",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger — Hourly Follow-Ups": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Follow-Ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Follow-Ups": {
+      "main": [
+        [
+          {
+            "node": "Read Front Desk Log — Follow-Up Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Front Desk Log — Follow-Up Candidates": {
+      "main": [
+        [
+          {
+            "node": "Code — Pick Due Follow-Ups & Draft Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Follow-Up Due?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Twilio SMS Follow-Up",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Send Digest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Pick Due Follow-Ups & Draft Text": {
+      "main": [
+        [
+          {
+            "node": "IF — Follow-Up Due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Twilio SMS Follow-Up": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Follow-Up Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Follow-Up Sent": {
+      "main": [
+        [
+          {
+            "node": "IF — Send Digest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Send Digest?": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

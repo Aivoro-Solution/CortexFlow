@@ -1,3 +1,42 @@
+## 2026-12-16 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:24 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; sports/news/entertainment dominated.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; "AI agent"/"n8n" Oops renders reloaded; one reCAPTCHA cleared on "AI automation".
+
+### Rising / breakout queries found
+- **"AI agent" US 7d Render 2 (1–5 of 10):** "gitlab ai agent instructions" Breakout, "skydive" Breakout, **"ai coding agent malware" Breakout**, "linux 7.5 ai agent skills" Breakout, "what is an agent in ai" +120%.
+- **"n8n" US 7d:** "powerbi"/"lightology discount code"/"ffmpeg"/"upwork"/"higgsfield" Breakout (co-search noise). **"MCP server" US 7d:** "astra 6.3" Breakout, "qwen 4 35b" +3,350%, "eleven labs" +2,950%, "roblox mcp server" +70%, "codex" +50%.
+- **"chatbot" US 7d:** "instinct chatbot google messages" Breakout, "rigel" +1,150%, consumer noise. **"AI automation":** "machine learning for beginners" +4,000%. **"AI workflow":** noise only.
+- **"n8n" US 30d:** "n8n cloud login"/"n8n nod agent"/"perplexity"/"opencode" Breakout.
+
+### PICKED — PUBLISHED 2026-12-16 (evening run)
+- **"ai coding agent malware" (Breakout #3 rising related query for "AI agent", Google Trends Explore US past 7 days, Render 2)** → `ai-hulud-worm-coding-agent-config-n8n-gate.md` — "AI Hulud Plants Malware in Your Coding Agent's Config — Scan the Repo Before Your Agent Opens It". Distinct from morning Gemini pick; no prior AI Hulud article. Verified AIR Research Lab Dec 10, 2026 report read directly (345 repos/39 accounts/44 min Dec 7 01:41–02:25 UTC, 400+/~50 by Dec 10, 4 trigger files + 6.9–7.5 MB loader, fake deploy-pipeline-action, wipe tripwire, empty exfil repos, domain dead Dec 8–10) + TechCrunch Dec 15 + IT Daily Dec 16 read directly. Catches central — no tool vulnerability/patch, exfiltration unproven, cleanup order matters, disguised commits; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (worm-press, 77 solids, line-ends 0/220, readout "DEC 10, 2026 · 345 REPOS / 44 MIN · 4 TRIGGER FILES · 1 LOADER ~7 MB · 0 CLICKS TO RUN"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/ai-hulud-worm-coding-agent-config-n8n-gate/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- "new gemini ai agent google" — published this morning; never twice in a day. "gitlab ai agent instructions"/"skydive"/"linux 7.5 ai agent skills" Breakouts — published Dec 12/15/12.
+- "instinct chatbot google messages" Breakout — covered, consumer. "qwen 4 35b"/"eleven labs" — co-searches, no MCP-specific dated event stronger than pick. "machine learning for beginners" +4,000% — beginner intent, not automation-specific.
+- "n8n nod agent"/"opencode" Breakouts (30d) — already covered. Noise: powerbi/ffmpeg/upwork/higgsfield/sushi/maldives/pizza/walmart.
+
+## 2026-12-16 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:26 UTC, 1–25 of 438): no AI/tech/automation/n8n/chatbot/MCP entries; Rob Reiner news + American football dominated. Three unusual-traffic reCAPTCHAs cleared during Explore navigation.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d: renders labeled, never merged; several panels Oops/noise; "n8n" 30d Related queries still Oops after reload + CAPTCHA clear.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 10):** "gitlab ai agent instructions" Breakout, "skydive" Breakout, "linux 7.5 ai agent skills" Breakout, **"new gemini ai agent google" +850%**, "neuralese" +750%.
+- **"n8n" US 7d (1–5 of 11):** noise (best laptop/powerbi/ffmpeg/ngrok Breakout, "rakazo" +3,950%).
+- **"MCP server" US 7d Render 2 (1–5 of 9):** "obsidian vault"/"astra 6.3"/"forgegui" Breakout + flights/laptop noise.
+- **"chatbot" US 7d:** "instinct chatbot google messages" Breakout, consumer noise. **"AI automation":** "github copilot"/"amazon ec2" Breakout + generic noise. **"AI workflow":** "ai checker" +400% + noise; Render B Oops.
+
+### PICKED — PUBLISHED 2026-12-16 (morning run)
+- **"new gemini ai agent google" (+850% rising #4 for "AI agent", Google Trends Explore US past 7 days)** → `google-gemini-agent-continuous-thread-n8n-pattern.md` — "Google's New Gemini Agent Runs Errands in One Continuous Thread — Steal the Pattern for n8n". Genuinely new angle vs Oct 9 enterprise Gemini-agent playbook + Dec 9 business expansion: Dec 14, 2026 consumer Agent tab (one continuous conversation, morning rundown, threshold-style nudges, Password Manager sign-in, Google Pay/UCP checkout, business calls, hardware-isolated VM background work on Agent Compute Engine, voice/1-tap approval, Gemini Live on Gemini 4 Live 70+ languages). Verified official Google Dec 14 post read directly + Mobile World Live Dec 15 + The Hindu Dec 15 read directly. Catches central — 1-tap approval is the whole gate, credential delegation via Password Manager, geo fences (4 countries, US Pay, select-market calls, Live UK/EEA excluded), zero reliability numbers published, one-thread context mixing; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (thread-press, 79 solids, audit passed, line-ends 0/528, readout "DEC 14, 2026 · 4 COUNTRIES · 1 CONTINUOUS THREAD · 70+ LIVE LANGUAGES"). Template link `/templates/ai-agent-safety-guard/` Step 5 verified live. Live: https://cortexflow.tech/blog/google-gemini-agent-continuous-thread-n8n-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 681.
+
+### Skipped
+- "gitlab ai agent instructions"/"skydive"/"linux 7.5 ai agent skills" Breakouts — published Dec 12/15/12. "neuralese" +750% — Dec 9.
+- "ngrok"/"obsidian vault" Breakouts — published Dec 14/11. "ffmpeg"/"powerbi"/"astra 6.3"/"forgegui"/"rakazo"/"github copilot"/"amazon ec2" — no dated event verified stronger than pick. "instinct chatbot" — covered, consumer. Noise: laptop/flights/sushi/pizza/cake/maldives/vpn.
+
 ## 2026-12-15 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

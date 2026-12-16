@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="120" y="150" width="220" height="170" fill="#fff"/>
+<path d="M120 190h220M170 150v170M230 150v170M290 150v170" stroke-width="3"/>
+<rect x="480" y="120" width="200" height="210" fill="#fff"/>
+<path d="M480 165h200M480 220h200M480 275h200" stroke-width="3"/>
+</g>
+<g>
+<circle cx="580" cy="142" r="10" fill="#FF4D00"><animate attributeName="cy" values="142;197;252;307;142" dur="12s" repeatCount="indefinite"/></circle>
+<path d="M340 235 C 400 235, 420 225, 480 225" fill="none" stroke="#111" stroke-width="5" stroke-dasharray="12 8"><animate attributeName="stroke-dashoffset" values="0;-80" dur="8s" repeatCount="indefinite"/></path>
+<g transform="translate(400 225)"><rect x="-14" y="-70" width="28" height="140" fill="#FF4D00" stroke="#111" stroke-width="4"><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="10s" repeatCount="indefinite"/></rect></g>
+<g><circle cx="230" cy="235" r="26" fill="none" stroke="#111" stroke-width="5"><animate attributeName="r" values="22;30;22" dur="9s" repeatCount="indefinite"/></circle><circle cx="230" cy="235" r="8" fill="#111"/></g>
+<g stroke="#111" stroke-width="4" fill="#fff"><rect x="150" y="350" width="60" height="40"/><rect x="240" y="350" width="60" height="40"/><rect x="330" y="350" width="60" height="40"/><rect x="420" y="350" width="60" height="40"/></g>
+<circle cx="180" cy="370" r="7" fill="#FF4D00"><animate attributeName="cx" values="180;270;360;450;180" dur="14s" repeatCount="indefinite"/></circle>
+</g>
+</svg>

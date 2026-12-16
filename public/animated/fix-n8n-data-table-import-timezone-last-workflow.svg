@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract table card passing under a rotating timezone dial">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<g fill="#fff" stroke="#111" stroke-width="6">
+<rect x="90" y="150" width="260" height="170"/>
+<path d="M90 205h260M90 260h260M220 150v170" fill="none" stroke-width="4"/>
+</g>
+<g fill="#FF4D00"><rect x="108" y="168" width="70" height="18"/><rect x="238" y="222" width="70" height="18"/><rect x="108" y="278" width="70" height="18"/></g>
+<path d="M350 235h90" stroke="#111" stroke-width="8" stroke-linecap="round">
+<animate attributeName="stroke-dasharray" values="0 120;90 30;0 120" dur="8s" repeatCount="indefinite"/>
+</path>
+<circle cx="580" cy="225" r="130" fill="#fff" stroke="#111" stroke-width="6"/>
+<g stroke="#111" stroke-width="4"><path d="M580 105v24M580 321v24M460 225h24M676 225h24"/></g>
+<line x1="580" y1="225" x2="580" y2="145" stroke="#111" stroke-width="8" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" values="0 580 225;165 580 225;-150 580 225;0 580 225" dur="18s" repeatCount="indefinite"/>
+</line>
+<line x1="580" y1="225" x2="645" y2="260" stroke="#FF4D00" stroke-width="10" stroke-linecap="round">
+<animateTransform attributeName="transform" type="rotate" from="0 580 225" to="360 580 225" dur="60s" repeatCount="indefinite"/>
+</line>
+<circle cx="580" cy="225" r="12" fill="#FF4D00"/>
+<rect x="90" y="360" width="620" height="14" fill="#111">
+<animate attributeName="width" values="120;620;120" dur="12s" repeatCount="indefinite"/>
+</rect>
+</svg>

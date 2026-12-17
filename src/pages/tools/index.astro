@@ -1,6 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../components/BaseLayout.astro";
 import { SITE } from "../../config";
+
+const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).length;
 
 const tools = [
   {
@@ -33,6 +36,12 @@ const tools = [
     desc: "Paste any cURL command — get a ready-to-paste n8n HTTP Request node JSON with method, headers, body, and auth mapped.",
     tag: "n8n",
   },
+  {
+    href: "/tools/small-business-profit-checker/",
+    name: "Small business profit checker",
+    desc: "Check a seller's stated profit before you buy: judge each add-back, see what a lender may actually count.",
+    tag: "Business",
+  },
 ];
 ---
 <BaseLayout
@@ -58,7 +67,7 @@ const tools = [
 
     <aside class="cta-box">
       <p class="cta-title">Tools answer questions. Templates ship results.</p>
-      <p>26 free production-ready n8n workflow templates.</p>
+      <p>{tplCount} free production-ready n8n workflow templates.</p>
       <a class="btn" href="/templates/">Browse free templates</a>
     </aside>
   </main>

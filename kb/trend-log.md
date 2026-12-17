@@ -1,3 +1,22 @@
+## 2026-12-17 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:24 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; NBA/sports + entertainment dominated. No CAPTCHA/sign-in.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow") + "n8n" US 30d + "AI agent" Worldwide 7d: renders labeled, never merged; "n8n" Render A all-Oops, Render B loaded after reload; "AI automation" Render B single noise row.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 15):** "skydive"/"gitlab ai agent instructions"/"ai coding agent malware"/"linux 7.5 ai agent skills" all Breakout, "anthropic unhobbling agent harnesses" +2,500%. Worldwide: gitlab/skydive Breakout, "agent 00k9" Breakout (film, off-niche), linux +3,250%, malware +1,000%.
+- **"n8n" US 7d Render B (1–5 of 7):** **"n8n doc" Breakout**, "how to bake a cake" Breakout (noise), "n8n discount code" +950%, "n8n black friday" +650%, "n8n code" +130%.
+- **"MCP server" US 7d:** noise + "whats an mcp server" +200%. **"chatbot":** "instinct chatbot google messages" Breakout, consumer (talkie/emochi). **"AI automation"/"AI workflow":** noise only (walmart/sushi/maldives).
+- **"n8n" US 30d (1–5 of 9):** "n8n 是 什么"/"nod by n8n"/"8n8" Breakout, "vercel" +4,900%, "google ai studio" +4,550%.
+
+### PICKED — PUBLISHED 2026-12-17 (morning run)
+- **"n8n doc" (Breakout #1 rising related query for "n8n", Google Trends Explore US past 7 days, Render B)** → `n8n-37-execution-limits-ollama-agents-upgrade-pattern.md` — "n8n 3.7 Adds Execution Limits and Ollama Agents — Run 3.6.4 in Production, Test 3.7 on Staging". Genuinely new angle vs Dec 6 v3-stable checklist (3.4.1): Dec 15, 2026 3.7.0 beta + 3.6.4 stable shift, 3.7.1/2.50.13 images Dec 16. Verified The n8n Blog 3.7 roundup Dec 16 read directly (upgrade test 3.5.7→3.6.4 16 migrations/9s, →3.7.0 10 migrations/9s; execution limits Enterprise Preview day/week/month UTC, 429+Retry-After, polling events no replay, ~10s soft counts, 403 non-Enterprise; API sortBy/publication-status; Assistant Bedrock/Foundry env vars; Vertex default gemini-2.5-flash→gemini-3.8-flash) + AI Agent News Dec 15 read directly (Ollama agents, service accounts, guardrails before/after model calls, durable tasks default) + changelog listings (3.7.0 Dec 15, 3.7.1 Dec 16). Catches central — limits Preview/soft/no-replay, refused executions leave no record, service-accounts API changelog-listed but not in served spec on test instance, tag drift, 2.x→3.x one-way; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (quota-press, 67 solids, line-ends 0/354, readout "DEC 15, 2026 · v3.7.0 BETA · 3 PERIODS (DAY/WEEK/MONTH) · 429 AT LIMIT · ~10s SOFT COUNT"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/n8n-37-execution-limits-ollama-agents-upgrade-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 686.
+
+### Skipped
+- "skydive"/"gitlab"/"ai coding agent malware"/"linux 7.5"/"anthropic unhobbling" — published Dec 15/12/16/12/14, no fresher dated development verified.
+- "vercel" +4,900% (30d) — AI SDK 7.1 published Dec 5, no newer release. "google ai studio" +4,550% (30d) — Dec 14 Gemini agent published Dec 16. "nod by n8n"/"instinct chatbot" — covered. "agent 00k9" — animated film, off-niche. "whats an mcp server" +200% — definitional, weaker than dated 3.7 release. Commerce: n8n discount/black friday. Noise: cake/sushi/laptop/flights/maldives/walmart/talkie/emochi.
+
 ## 2026-12-16 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

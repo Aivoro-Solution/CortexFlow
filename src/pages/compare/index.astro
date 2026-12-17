@@ -5,6 +5,7 @@ import { SITE } from "../../config";
 
 const items = (await getCollection("comparisons", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).length;
 ---
 <BaseLayout
   title="Automation Platform Comparisons — n8n vs Zapier vs Make"
@@ -36,7 +37,7 @@ const items = (await getCollection("comparisons", ({ data }) => !data.draft))
 
     <aside class="cta-box">
       <p class="cta-title">Whichever you pick, start free</p>
-      <p>26 production-ready n8n workflow templates. Download, import, automate.</p>
+      <p>{tplCount} production-ready n8n workflow templates. Download, import, automate.</p>
       <a class="btn" href="/templates/">Browse free templates</a>
     </aside>
   </main>

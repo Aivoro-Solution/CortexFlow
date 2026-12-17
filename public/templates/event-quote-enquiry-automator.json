@@ -1,0 +1,1829 @@
+{
+  "name": "Event Quote Enquiry Automator — Dedup, Calendar Clash Check & Human-Approved AI Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎪 EVENT QUOTE ENQUIRY AUTOMATOR\n**What it does:** Landing-page enquiry → deduped Google Sheet row → AI parses the event date + drafts a reply with size/price *guidance* → Google Calendar clash check (flag only, never auto-reject) → draft waits in the sheet for **human approval** → you approve via a small webhook and only then is the email sent → one safe follow-up after 2 days if there's no reply, then it stops.\n\n**You'll need:**\n- Google Sheets + Google Calendar + Gmail OAuth2 credentials (created inside n8n)\n- OpenAI API key (platform.openai.com)\n- Telegram bot token + chat ID (@BotFather → /newbot)\n- A form that POSTs JSON to a webhook\n\n**Status flow:** `NEW` → `CHECKING` → `AWAITING_APPROVAL` → `SENT` → `FOLLOWED_UP` → `CLOSED` (manual) · side exits: `DUPLICATE`, `FAILED`\n**Approval is a status, not a long-running Wait** — the main run ends at `AWAITING_APPROVAL`; the Approve webhook sends later.",
+        "height": 260,
+        "width": 5600,
+        "color": 5
+      },
+      "id": "6508e33b-68c9-4d95-bbe3-a3af3146c046",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake, instant receipt, dedupe\n`Webhook — Enquiry Intake` → `CONFIG — Event Quote Enquiry` → normalize + enquiry_id → `Respond — Enquiry Received` answers the form immediately → read the sheet → composite dedupe key `lowercase(email)|normalized_date`. Duplicates are logged as `DUPLICATE` and never drafted.",
+        "height": 460,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "53305d7d-2ea4-4254-b651-f8fe8e578915",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Log NEW → CHECKING, AI date-parse + draft\nRow is appended as `NEW`, flipped to `CHECKING`, then the AI Agent parses free-text dates (\"first Saturday in June\") against today's date and drafts a reply with size/price **guidance only** — it must ask about access/ground type and must never invent a firm price. After parsing, dedupe is re-checked with the normalized ISO date.",
+        "height": 460,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "9fec10aa-72cb-40f8-8b5f-1c0a412a7fd1",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Calendar clash check (flag, don't reject)\nParsed date → Google Calendar events list for the day ± setup/teardown buffer hours. Overlap on the day = `CLASH`, buffer-only = `PARTIAL`, none = `CLEAR`, unparsed date = `DATE_UNCONFIRMED` (calendar skipped). Partial overlaps are often workable — a human decides.",
+        "height": 460,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "3aa8ba3c-99d4-4411-b878-4c08893a5901",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Hold for human approval\nDraft + clash flag + questions are written to the sheet as `AWAITING_APPROVAL` and Telegram pings you with the enquiry_id and approve instructions. **Nothing is emailed yet.** Edit `draft_reply` in the sheet if you want changes.",
+        "height": 460,
+        "width": 1200,
+        "color": 4
+      },
+      "id": "fa7b6053-4b4a-468c-adc2-70cdb4749d54",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4260,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Approve & Send webhook (separate trigger)\nPOST `{enquiry_id}` (optionally `edited_reply`) to `Webhook — Approve & Send`. It only sends when status is `AWAITING_APPROVAL`, emails the approved text via Gmail, then sets `SENT` + `sent_at`. Calling it twice is safe — the second call is blocked.",
+        "height": 460,
+        "width": 1900,
+        "color": 4
+      },
+      "id": "7677d856-4d4c-49d9-965f-64b5325c9bfd",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — One follow-up, then stop (daily schedule)\nDaily scan: status `SENT`, `sent_at` older than `follow_up_days` (2), and `follow_up_sent_at` still empty → the row is claimed (`FOLLOWED_UP` + timestamp) **before** sending, so running twice can never double-send. Exactly one follow-up, then silence. Set `CLOSED` yourself when the customer replies or books.",
+        "height": 460,
+        "width": 1900,
+        "color": 4
+      },
+      "id": "feba878f-ec1e-40d3-9ea9-8583e9516a54",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        1420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-quote-enquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fb986a9d-b8e6-4595-ab58-01030e898333",
+      "name": "Webhook — Enquiry Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f6f2ed0-374c-4702-88a6-1019d6f7c0ea",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "c92f440f-0681-4a87-a560-468ca9c2fe8c",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "9f2ce16e-720b-4900-9914-14e1d68ae4b5",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Enquiries"
+            },
+            {
+              "id": "24889496-7372-4e56-b2f9-11313035020d",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "d4282fd5-ff8a-449d-912a-6e1b0c941027",
+              "name": "from_email",
+              "type": "string",
+              "value": "PASTE_YOUR_FROM_EMAIL"
+            },
+            {
+              "id": "7cbd8066-8cac-48bd-b242-d79a44c59b83",
+              "name": "follow_up_days",
+              "type": "string",
+              "value": "2"
+            },
+            {
+              "id": "666f08fb-da18-40c9-ae79-874ae8794088",
+              "name": "hire_catalogue_guidance",
+              "type": "string",
+              "value": "PASTE_YOUR_HIRE_CATALOGUE_WITH_SIZE_AND_PRICE_GUIDANCE — example format: Marquee 6x6m (up to 40 guests, guidance £450-£650 depending on access/ground); Marquee 9x12m (up to 100 guests, guidance £850-£1,200); Tables/chairs per 10 guests guidance £60-£90. Guidance only — final price depends on access, ground type, setup time and delivery distance."
+            },
+            {
+              "id": "d93f2421-5661-465a-ae3a-ee4a3c64bc80",
+              "name": "setup_buffer_hours",
+              "type": "string",
+              "value": "6"
+            },
+            {
+              "id": "3dc4ce65-96e8-4d89-9ee5-33429c1ad25e",
+              "name": "teardown_buffer_hours",
+              "type": "string",
+              "value": "4"
+            },
+            {
+              "id": "8fd2e093-81ba-49b7-93e2-cc3fd1174a71",
+              "name": "calendar_id",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_CALENDAR_ID"
+            },
+            {
+              "id": "25f2ab39-c244-40c2-893e-7e519d1a00be",
+              "name": "approval_webhook_path_note",
+              "type": "string",
+              "value": "Approve webhook path: event-quote-approve (POST {enquiry_id} or {enquiry_id, edited_reply}) — keep this URL private, it sends email"
+            },
+            {
+              "id": "375b11a3-f912-4aa2-aaef-7dcfe8bb37ca",
+              "name": "timezone",
+              "type": "string",
+              "value": "Europe/London"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca2116a1-743e-4975-95fd-22000b621cd5",
+      "name": "CONFIG — Event Quote Enquiry",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize the form payload and build a provisional dedupe key\nconst body = $input.first().json.body || $input.first().json;\nconst clean = (v) => String(v ?? '').trim();\nconst email = clean(body.email).toLowerCase();\nconst rawDate = clean(body.event_date || body.event_date_raw || body.date);\nconst normDateText = rawDate.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n// Deterministic ISO-ish parse for the provisional key (AI refines free-text dates later)\nlet provisionalIso = '';\nconst iso = rawDate.match(/(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\nconst dmy = rawDate.match(/(\\d{1,2})[\\/\\-](\\d{1,2})[\\/\\-](\\d{4})/);\nif (iso) provisionalIso = `${iso[1]}-${iso[2].padStart(2,'0')}-${iso[3].padStart(2,'0')}`;\nelse if (dmy) provisionalIso = `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;\nconst dedupe_key = `${email}|${provisionalIso || normDateText}`;\nconst enquiry_id = 'EQ-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();\nreturn [{ json: {\n  enquiry_id,\n  received_at: new Date().toISOString(),\n  name: clean(body.name), email, phone: clean(body.phone),\n  event_date_raw: rawDate, event_date_parsed: provisionalIso,\n  guest_count: clean(body.guest_count || body.guests),\n  postcode: clean(body.postcode).toUpperCase(),\n  hire_items: Array.isArray(body.hire_items) ? body.hire_items.join(', ') : clean(body.hire_items || body.items),\n  message: clean(body.message),\n  dedupe_key, provisional_iso: provisionalIso, norm_date_text: normDateText,\n  valid: Boolean(email.includes('@') && rawDate),\n  today: new Date().toISOString().slice(0,10),\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "f6cbfc40-5244-4277-a4f4-2fe0079b707e",
+      "name": "Code — Normalize Enquiry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"enquiry_id\": \"{{ $json.enquiry_id }}\", \"message\": \"Thank you — your enquiry has been received. We will reply shortly with availability and guidance.\" }",
+        "options": {}
+      },
+      "id": "9304ad70-584c-440a-af21-dbd85ed464f1",
+      "name": "Respond — Enquiry Received",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "ec5ac679-b22a-4110-811f-b1b1d366ef87",
+      "name": "Read Enquiries — Dedupe Check",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Composite dedupe: lowercase(email) + normalized date (ISO if known, else normalized raw text)\nconst e = $('Code — Normalize Enquiry').first().json;\nconst rows = $('Read Enquiries — Dedupe Check').all().map(i => i.json);\nconst active = rows.filter(r => !['DUPLICATE','FAILED'].includes(String(r.status || '').toUpperCase()));\nconst isDup = active.some(r => {\n  const key = String(r.dedupe_key || '').trim().toLowerCase();\n  if (key && key === e.dedupe_key) return true;\n  const sameEmail = String(r.email || '').trim().toLowerCase() === e.email;\n  const rowIso = String(r.event_date_parsed || '').trim();\n  const rowRaw = String(r.event_date_raw || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();\n  return sameEmail && ((e.provisional_iso && rowIso === e.provisional_iso) || (e.norm_date_text && rowRaw === e.norm_date_text));\n});\nreturn [{ json: { ...e, is_duplicate: isDup, status: !e.valid ? 'FAILED' : (isDup ? 'DUPLICATE' : 'NEW'),\n  notes: !e.valid ? 'Missing valid email or event date in form payload' : (isDup ? 'Duplicate of an existing enquiry (same email + date)' : '') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "9720f878-597a-441a-becb-c810df1aaa36",
+      "name": "Code — Check Duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8a0490fa-f22d-4ba9-a357-4aae165d85d1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "NEW",
+              "operator": {
+                "type": "string",
+                "operation": "notEqual",
+                "name": "filter.operator.string.notEqual"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "fa277533-44f5-43e8-b147-774e6d443e6c",
+      "name": "IF — Duplicate or Invalid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "event_date_raw": "={{ $json.event_date_raw }}",
+            "event_date_parsed": "={{ $json.event_date_parsed }}",
+            "guest_count": "={{ $json.guest_count }}",
+            "postcode": "={{ $json.postcode }}",
+            "hire_items": "={{ $json.hire_items }}",
+            "message": "={{ $json.message }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "status": "={{ $json.status }}",
+            "notes": "={{ $json.notes }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "cb587095-c4c0-4d7f-be9b-8a5d71aae041",
+      "name": "Log Enquiry — DUPLICATE or FAILED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Event Quote Enquiry').first().json.telegram_chat_id }}",
+        "text": "=⚠️ *Enquiry not drafted — {{ $('Code — Check Duplicate').first().json.status }}*\n\nID: `{{ $('Code — Check Duplicate').first().json.enquiry_id }}`\n{{ $('Code — Check Duplicate').first().json.name }} ({{ $('Code — Check Duplicate').first().json.email }})\nDate asked: {{ $('Code — Check Duplicate').first().json.event_date_raw }}\nReason: {{ $('Code — Check Duplicate').first().json.notes }}\n\nNo reply was drafted or sent. Check the Enquiries sheet if this looks wrong.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "84232e00-fcdf-49bd-bfda-82f01f730759",
+      "name": "Telegram — Duplicate or Failed Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "event_date_raw": "={{ $json.event_date_raw }}",
+            "event_date_parsed": "={{ $json.event_date_parsed }}",
+            "guest_count": "={{ $json.guest_count }}",
+            "postcode": "={{ $json.postcode }}",
+            "hire_items": "={{ $json.hire_items }}",
+            "message": "={{ $json.message }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "status": "NEW"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "f12e33f9-9b47-4b99-96f3-842556ca6b4c",
+      "name": "Log Enquiry — Status NEW",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $('Code — Check Duplicate').first().json.enquiry_id }}",
+            "status": "CHECKING"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "c2672359-bbb4-4523-910b-2ae307ff3551",
+      "name": "Update Sheet — Status CHECKING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You draft quote-enquiry replies for {{ $('CONFIG — Event Quote Enquiry').first().json.business_name }}, a small event-hire business. Today is {{ $('Code — Normalize Enquiry').first().json.today }}.\n\nHIRE CATALOGUE AND PRICE GUIDANCE (guidance only, never a firm quote):\n{{ $('CONFIG — Event Quote Enquiry').first().json.hire_catalogue_guidance }}\n\nRules you must follow:\n1. Parse the customer's free-text event date relative to today (e.g. 'first Saturday in June' means the first Saturday of the next June from today; 'next summer' is too vague). Return parsed_event_date as YYYY-MM-DD only when you are reasonably confident; otherwise return an empty string, set date_confidence to LOW, explain in date_note, and make the draft ask the customer to confirm the exact date, starting that part with NEEDS_DATE_CONFIRMATION.\n2. Recommend a size from guest count and hire items using the catalogue. price_guidance must be a range/guidance taken from the catalogue — NEVER invent a firm price, NEVER promise availability.\n3. The draft must ask about access (vehicle access, gates, steps) and ground type (grass, hardstanding, slope), plus setup access time, because the final price depends on them and the form does not capture them. Put those in questions_to_ask too.\n4. draft_reply is a warm, professional email body ready for a human to approve: thank them, reflect their date/guests/items, give size + price guidance as guidance, ask the access/ground questions, and say you will confirm availability and a firm quote once they reply. Do not claim the date is available or booked.\n5. clash_summary: you do not have calendar data yet — set it to 'Calendar check runs after this draft; human must review the clash_flag in the sheet before approving.'\nOutput ONLY via the structured output parser."
+        },
+        "text": "=Customer: {{ $('Code — Check Duplicate').first().json.name }} <{{ $('Code — Check Duplicate').first().json.email }}>\nEvent date (as typed): {{ $('Code — Check Duplicate').first().json.event_date_raw }}\nGuest count: {{ $('Code — Check Duplicate').first().json.guest_count }}\nPostcode: {{ $('Code — Check Duplicate').first().json.postcode }}\nHire items requested: {{ $('Code — Check Duplicate').first().json.hire_items }}\nCustomer message: {{ $('Code — Check Duplicate').first().json.message }}"
+      },
+      "id": "d62a80d4-0dc7-4354-bc3b-01d4bc68b835",
+      "name": "AI Agent — Parse Date & Draft Reply",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2160,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "edb37d20-478a-4797-a5b1-d4279fa34bc8",
+      "name": "OpenAI Chat Model — Draft",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"parsed_event_date\": \"YYYY-MM-DD or empty string if not confident\",\n  \"date_confidence\": \"HIGH / MEDIUM / LOW\",\n  \"date_note\": \"how the date was interpreted, or why it could not be parsed\",\n  \"recommended_size\": \"recommended hire size/setup for the guest count\",\n  \"price_guidance\": \"range/guidance only from the catalogue — never a firm price\",\n  \"draft_reply\": \"complete email body for human approval; must ask about access and ground type\",\n  \"questions_to_ask\": [\"access/ground/setup questions the customer must answer\"],\n  \"clash_summary\": \"calendar note for the human reviewer\"\n}"
+      },
+      "id": "4b7805bc-26d0-44be-a017-50a00b02ad83",
+      "name": "Structured Output Parser — Draft",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The AI may have normalized a free-text date to ISO — rebuild the final dedupe key and re-check\nconst e = $('Code — Check Duplicate').first().json;\nconst o = $input.first().json.output || {};\nconst parsed = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(o.parsed_event_date || '')) ? o.parsed_event_date : '';\nconst finalKey = `${e.email}|${parsed || e.norm_date_text}`;\nconst rows = $('Read Enquiries — Dedupe Check').all().map(i => i.json)\n  .filter(r => !['DUPLICATE','FAILED'].includes(String(r.status || '').toUpperCase()));\nconst postDup = rows.some(r => String(r.dedupe_key || '').trim().toLowerCase() === finalKey\n  || (parsed && String(r.email || '').trim().toLowerCase() === e.email && String(r.event_date_parsed || '').trim() === parsed));\nconst draftOk = Boolean(String(o.draft_reply || '').trim());\nreturn [{ json: { ...e, output: o, event_date_parsed: parsed, dedupe_key: finalKey,\n  post_parse_duplicate: postDup, draft_ok: draftOk,\n  date_confidence: o.date_confidence || 'LOW', date_note: o.date_note || '',\n  recommended_size: o.recommended_size || '', price_guidance: o.price_guidance || '',\n  draft_reply: o.draft_reply || '', questions_to_ask: Array.isArray(o.questions_to_ask) ? o.questions_to_ask : [],\n  ai_clash_summary: o.clash_summary || '' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7ff7cff8-47c2-4976-99e7-ec3bc314a887",
+      "name": "Code — Re-check Dedupe After Date Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d14bbb96-a5ea-4d0f-b40b-a998774311eb",
+              "leftValue": "={{ $json.post_parse_duplicate || !$json.draft_ok ? 'BLOCK' : 'OK' }}",
+              "rightValue": "BLOCK",
+              "operator": {
+                "type": "string",
+                "operation": "equal",
+                "name": "filter.operator.string.equal"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "522994dc-7042-4263-b8e7-196c68e45d24",
+      "name": "IF — Post-Parse Duplicate or No Draft?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "event_date_parsed": "={{ $json.event_date_parsed }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "status": "={{ $json.post_parse_duplicate ? 'DUPLICATE' : 'FAILED' }}",
+            "notes": "={{ $json.post_parse_duplicate ? 'Duplicate found after AI normalized the date (same email + ISO date)' : 'AI returned no usable draft — review manually' }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d21bdb60-443f-4118-8c03-3e80faa1924a",
+      "name": "Update Sheet — DUPLICATE or FAILED After Parse",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Event Quote Enquiry').first().json.telegram_chat_id }}",
+        "text": "=⚠️ *Enquiry blocked after date parse*\n\nID: `{{ $('Code — Re-check Dedupe After Date Parse').first().json.enquiry_id }}`\nDuplicate after normalization: {{ $('Code — Re-check Dedupe After Date Parse').first().json.post_parse_duplicate }}\nDraft OK: {{ $('Code — Re-check Dedupe After Date Parse').first().json.draft_ok }}\n\nStatus set in the sheet; nothing was sent.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "68232bd1-4dcb-46ee-aeb0-e23ac4bf6b8e",
+      "name": "Telegram — Post-Parse Block Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the calendar window: event day plus setup/teardown buffers from CONFIG\nconst cfg = $('CONFIG — Event Quote Enquiry').first().json;\nconst e = $input.first().json;\nconst setupH = parseFloat(cfg.setup_buffer_hours || '6');\nconst teardownH = parseFloat(cfg.teardown_buffer_hours || '4');\nif (!e.event_date_parsed) {\n  return [{ json: { ...e, clash_flag: 'DATE_UNCONFIRMED', clash_summary: 'Event date could not be parsed confidently, so the calendar was not checked. Confirm the date with the customer first.', calendar_events: [] } }];\n}\nconst dayStart = new Date(e.event_date_parsed + 'T00:00:00.000Z');\nconst dayEnd = new Date(dayStart.getTime() + 24*3600*1000);\nconst timeMin = new Date(dayStart.getTime() - setupH*3600*1000).toISOString();\nconst timeMax = new Date(dayEnd.getTime() + teardownH*3600*1000).toISOString();\nreturn [{ json: { ...e, day_start: dayStart.toISOString(), day_end: dayEnd.toISOString(), time_min: timeMin, time_max: timeMax, setup_buffer_hours: setupH, teardown_buffer_hours: teardownH } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "00cfdaf8-bc9a-47db-a83f-4177d8177fd7",
+      "name": "Code — Build Calendar Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ca151361-8378-4d36-bb1e-144a7f00aeea",
+              "leftValue": "={{ $json.event_date_parsed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEqual",
+                "name": "filter.operator.string.notEqual"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "8eceb1fb-a6c0-4c33-ad07-975a52c60a55",
+      "name": "IF — Date Parsed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{ encodeURIComponent($('CONFIG — Event Quote Enquiry').first().json.calendar_id) }}/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeMin",
+              "value": "={{ $json.time_min }}"
+            },
+            {
+              "name": "timeMax",
+              "value": "={{ $json.time_max }}"
+            },
+            {
+              "name": "singleEvents",
+              "value": "true"
+            },
+            {
+              "name": "orderBy",
+              "value": "startTime"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar API"
+        }
+      },
+      "id": "c47d6474-c3cb-469c-8789-970b07676e81",
+      "name": "HTTP — Google Calendar Events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calendar returns events, not availability — flag only, never auto-reject.\n// Overlap with the event day = CLASH; overlap only in buffer zones = PARTIAL; none = CLEAR.\nconst e = $('Code — Build Calendar Window').first().json;\nconst items = ($input.first().json.items || []);\nconst dayStart = new Date(e.day_start).getTime();\nconst dayEnd = new Date(e.day_end).getTime();\nconst overlaps = (s, en, a, b) => s < b && en > a;\nlet flag = 'CLEAR';\nconst hits = [];\nfor (const ev of items) {\n  const s = new Date((ev.start && (ev.start.dateTime || ev.start.date)) || '').getTime();\n  const en = new Date((ev.end && (ev.end.dateTime || ev.end.date)) || '').getTime();\n  if (isNaN(s) || isNaN(en)) continue;\n  if (overlaps(s, en, dayStart, dayEnd)) { flag = 'CLASH'; hits.push(ev.summary || 'Busy'); }\n  else if (flag !== 'CLASH') { flag = 'PARTIAL'; hits.push((ev.summary || 'Busy') + ' (buffer zone)'); }\n}\nconst summary = flag === 'CLEAR'\n  ? 'No calendar events overlap the event day or its setup/teardown buffers.'\n  : flag === 'PARTIAL'\n    ? `Events only in the setup/teardown buffer (${hits.join('; ')}). Often workable — check setup timing before approving.`\n    : `Events overlap the event day (${hits.join('; ')}). Human decision needed — do not promise availability.`;\nreturn [{ json: { ...e, clash_flag: flag, clash_summary: summary, calendar_events: hits } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8c5e1632-a126-4088-806c-6d194de1a044",
+      "name": "Code — Evaluate Calendar Clash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Attach the clash result + questions to the stored draft notes; the customer-facing draft stays clean\nconst e = $input.first().json;\nconst questions = (e.questions_to_ask || []).filter(Boolean);\nconst notes = [\n  `Date confidence: ${e.date_confidence} — ${e.date_note}`,\n  `Clash: ${e.clash_flag} — ${e.clash_summary}`,\n  questions.length ? `Questions to ask: ${questions.join(' | ')}` : '',\n  e.clash_flag === 'DATE_UNCONFIRMED' ? 'NEEDS_DATE_CONFIRMATION: draft asks the customer to confirm the exact date.' : '',\n].filter(Boolean).join('\\n');\nreturn [{ json: { ...e, final_notes: notes } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "695ee21c-9cb4-41b4-9f8d-9e5a13583e92",
+      "name": "Code — Finalize Draft For Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "event_date_parsed": "={{ $json.event_date_parsed }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "clash_flag": "={{ $json.clash_flag }}",
+            "recommended_size": "={{ $json.recommended_size }}",
+            "price_guidance": "={{ $json.price_guidance }}",
+            "draft_reply": "={{ $json.draft_reply }}",
+            "status": "AWAITING_APPROVAL",
+            "notes": "={{ $json.final_notes }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1e0d1045-5a31-426e-a2a8-e356de4f8728",
+      "name": "Update Sheet — Status AWAITING_APPROVAL",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4320,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Event Quote Enquiry').first().json.telegram_chat_id }}",
+        "text": "=📩 *New enquiry awaiting approval*\n\nID: `{{ $('Code — Finalize Draft For Approval').first().json.enquiry_id }}`\n{{ $('Code — Finalize Draft For Approval').first().json.name }} · {{ $('Code — Finalize Draft For Approval').first().json.guest_count }} guests · {{ $('Code — Finalize Draft For Approval').first().json.postcode }}\nDate: {{ $('Code — Finalize Draft For Approval').first().json.event_date_raw }} → {{ $('Code — Finalize Draft For Approval').first().json.event_date_parsed || 'UNCONFIRMED' }}\nClash flag: *{{ $('Code — Finalize Draft For Approval').first().json.clash_flag }}*\nSize: {{ $('Code — Finalize Draft For Approval').first().json.recommended_size }}\nGuidance: {{ $('Code — Finalize Draft For Approval').first().json.price_guidance }}\n\nReview/edit `draft_reply` in the Enquiries sheet, then approve by POSTing {\"enquiry_id\": \"{{ $('Code — Finalize Draft For Approval').first().json.enquiry_id }}\"} to your event-quote-approve webhook. Nothing has been emailed yet.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "a714bb68-0a2e-4aa7-904e-966b72aecbbb",
+      "name": "Telegram — Awaiting Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-quote-approve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5cc11ce1-a8c2-49cf-abc1-85460c97b371",
+      "name": "Webhook — Approve & Send",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0da60be4-928d-4bb8-9561-544469470405",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "dfad4bee-0abd-40e5-8839-14629945e806",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "6bdccaa2-a360-443a-a94e-a5c5b1f791e3",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Enquiries"
+            },
+            {
+              "id": "a0aab1f1-f389-4170-9648-8bc0dc8b5f8a",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "d80ad8de-e088-45ea-94c9-c816d0af38f9",
+              "name": "from_email",
+              "type": "string",
+              "value": "PASTE_YOUR_FROM_EMAIL"
+            },
+            {
+              "id": "ea8a6d08-1f47-4266-94eb-226dc2efdd1d",
+              "name": "follow_up_days",
+              "type": "string",
+              "value": "2"
+            },
+            {
+              "id": "c991802c-9b42-48c5-a973-02a457db3363",
+              "name": "reply_subject_prefix",
+              "type": "string",
+              "value": "Your event hire enquiry"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aee74699-5cb9-4c59-bd2d-d8684944f81e",
+      "name": "CONFIG — Approval",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8a52d50a-c5d8-4180-babe-b09d3185dc2b",
+      "name": "Read Enquiries — Find Approved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Approval-as-status guard: send ONLY from AWAITING_APPROVAL. Safe to call twice.\nconst body = $('Webhook — Approve & Send').first().json.body || $('Webhook — Approve & Send').first().json;\nconst enquiry_id = String(body.enquiry_id || '').trim();\nconst edited = String(body.edited_reply || '').trim();\nconst approvedBy = String(body.approved_by || 'owner').trim();\nconst rows = $('Read Enquiries — Find Approved').all().map(i => i.json);\nconst row = rows.find(r => String(r.enquiry_id || '').trim() === enquiry_id);\nif (!row) return [{ json: { enquiry_id, can_send: false, reason: 'Enquiry not found' } }];\nconst status = String(row.status || '').trim().toUpperCase();\nconst finalText = edited || String(row.draft_reply || '').trim();\nif (status !== 'AWAITING_APPROVAL') return [{ json: { enquiry_id, can_send: false, reason: `Status is ${status || 'empty'}, not AWAITING_APPROVAL — already handled or not ready` } }];\nif (!finalText) return [{ json: { enquiry_id, can_send: false, reason: 'draft_reply is empty — write the reply in the sheet first' } }];\nif (!String(row.email || '').includes('@')) return [{ json: { enquiry_id, can_send: false, reason: 'Customer email missing/invalid in sheet' } }];\nreturn [{ json: { enquiry_id, can_send: true, reason: 'OK', email: String(row.email).trim(), name: row.name || '', event_date_raw: row.event_date_raw || '', final_reply: finalText, approved_by: approvedBy } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "78b0649c-f6b9-44c4-9e63-30475cf7cd91",
+      "name": "Code — Find Enquiry & Guard Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ac59c1b8-3c02-4865-aa32-4989f9e81e8e",
+              "leftValue": "={{ $json.can_send ? 'YES' : 'NO' }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equal",
+                "name": "filter.operator.string.equal"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "97a28e03-7dba-477d-b049-01eda95a69c5",
+      "name": "IF — Can Send Approved Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "email": "={{ $json.email }}",
+        "subject": "={{ $('CONFIG — Approval').first().json.reply_subject_prefix }} — {{ $json.event_date_raw }}",
+        "message": "={{ $json.final_reply }}\n\n— {{ $('CONFIG — Approval').first().json.business_name }} ({{ $('CONFIG — Approval').first().json.from_email }})",
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail API"
+        }
+      },
+      "id": "40d4e1cc-8b2b-4775-b69e-7ed1d07ab912",
+      "name": "Gmail — Send Approved Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $('Code — Find Enquiry & Guard Status').first().json.enquiry_id }}",
+            "draft_reply": "={{ $('Code — Find Enquiry & Guard Status').first().json.final_reply }}",
+            "status": "SENT",
+            "sent_at": "={{ new Date().toISOString() }}",
+            "notes": "Approved by {{ $('Code — Find Enquiry & Guard Status').first().json.approved_by }} via Approve webhook"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8d948d21-7ae0-4080-963a-9e48055eb403",
+      "name": "Update Sheet — Status SENT",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"enquiry_id\": \"{{ $('Code — Find Enquiry & Guard Status').first().json.enquiry_id }}\", \"message\": \"Reply sent. Status set to SENT.\" }",
+        "options": {}
+      },
+      "id": "36733117-e99c-4c5b-bf91-c1f764e8376f",
+      "name": "Respond — Approve OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Approval').first().json.telegram_chat_id }}",
+        "text": "=✅ *Reply sent*\n\nID: `{{ $('Code — Find Enquiry & Guard Status').first().json.enquiry_id }}`\nTo: {{ $('Code — Find Enquiry & Guard Status').first().json.email }}\nApproved by: {{ $('Code — Find Enquiry & Guard Status').first().json.approved_by }}\n\nOne follow-up will go out automatically if there's no reply within {{ $('CONFIG — Approval').first().json.follow_up_days }} days. Set status CLOSED in the sheet when the customer replies or books.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "70096248-dd21-483f-a7e5-3ca0f719bd60",
+      "name": "Telegram — Reply Sent",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": false, \"enquiry_id\": \"{{ $json.enquiry_id }}\", \"message\": \"{{ $json.reason }}\" }",
+        "options": {}
+      },
+      "id": "2f2d5a42-a0eb-4163-99b2-688ae4c1b2cb",
+      "name": "Respond — Approve Blocked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Approval').first().json.telegram_chat_id }}",
+        "text": "=⛔ *Approve call blocked (nothing sent)*\n\nID: `{{ $('Code — Find Enquiry & Guard Status').first().json.enquiry_id }}`\nReason: {{ $('Code — Find Enquiry & Guard Status').first().json.reason }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "23712cbc-fced-4fb6-8f30-3e39705f0d08",
+      "name": "Telegram — Approval Blocked",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "71d6b4a0-d5b4-4386-a2a1-ae8f31a0e5ce",
+      "name": "Daily 10AM Follow-up Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "365ff32a-4859-4a89-ad84-26dc1eb2ddf2",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "139c2fe3-ba0e-4486-b383-d991e43b14e5",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "b2f0c7c9-7862-4cea-9836-b822269d6c66",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Enquiries"
+            },
+            {
+              "id": "c03ed336-8379-4e82-9bc4-7e0f37fd44ea",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "889f2b66-8fc4-4d55-9d0a-d6c76c980bed",
+              "name": "from_email",
+              "type": "string",
+              "value": "PASTE_YOUR_FROM_EMAIL"
+            },
+            {
+              "id": "dd4605e6-1325-42c5-9bab-829126eb237b",
+              "name": "follow_up_days",
+              "type": "string",
+              "value": "2"
+            },
+            {
+              "id": "1cfd1562-7ace-4a78-aaff-966aa5d7e3b6",
+              "name": "follow_up_subject_prefix",
+              "type": "string",
+              "value": "Just checking in on your event hire enquiry"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "78fc38ff-473b-4ab4-8a96-dd83ca7711e4",
+      "name": "CONFIG — Follow-up",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d1524fd3-bd63-4dc2-ab7b-f435cc0d2285",
+      "name": "Read Enquiries — Follow-up Scan",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Idempotent selection: SENT + sent_at older than follow_up_days + follow_up_sent_at empty.\n// The claim update runs BEFORE the send, so a second run sees FOLLOWED_UP and skips.\nconst cfg = $('CONFIG — Follow-up').first().json;\nconst days = parseFloat(cfg.follow_up_days || '2');\nconst cutoff = Date.now() - days * 24 * 3600 * 1000;\nconst rows = $('Read Enquiries — Follow-up Scan').all().map(i => i.json);\nconst due = rows.filter(r => {\n  const status = String(r.status || '').trim().toUpperCase();\n  const sentAt = new Date(r.sent_at || '').getTime();\n  const already = String(r.follow_up_sent_at || '').trim();\n  return status === 'SENT' && !already && !isNaN(sentAt) && sentAt <= cutoff && String(r.email || '').includes('@');\n});\nreturn due.map(r => ({ json: {\n  enquiry_id: r.enquiry_id, email: String(r.email).trim(), name: r.name || 'there',\n  event_date_raw: r.event_date_raw || '', event_date_parsed: r.event_date_parsed || '',\n  follow_up_text: `Hi ${r.name || 'there'},\\n\\nJust checking in on your enquiry for ${r.event_date_raw || 'your event'} — would you still like us to hold guidance on sizes and pricing for you?\\n\\nIf you can share a little about access to the site and the ground type (grass or hardstanding), we can confirm a firm quote and availability.\\n\\nNo problem at all if your plans have changed — just let us know.\\n\\nBest wishes,\\n${cfg.business_name}`,\n}}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e0c1fdf5-f650-4c27-b298-344c2d576a3c",
+      "name": "Code — Select Due Follow-ups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Enquiries"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "status": "FOLLOWED_UP",
+            "follow_up_sent_at": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "3270ab55-a6ff-4fad-b7d8-8e9483bf586a",
+      "name": "Update Sheet — Claim Follow-up FOLLOWED_UP",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "email": "={{ $('Code — Select Due Follow-ups').item.json.email }}",
+        "subject": "={{ $('CONFIG — Follow-up').first().json.follow_up_subject_prefix }} — {{ $('Code — Select Due Follow-ups').item.json.event_date_raw }}",
+        "message": "={{ $('Code — Select Due Follow-ups').item.json.follow_up_text }}",
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail API"
+        }
+      },
+      "id": "7753115a-aa0c-4719-b3f2-af21b8341b52",
+      "name": "Gmail — Send Follow-up",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Follow-up').first().json.telegram_chat_id }}",
+        "text": "=🔁 *One follow-up sent (no more will follow)*\n\nID: `{{ $('Code — Select Due Follow-ups').item.json.enquiry_id }}`\nTo: {{ $('Code — Select Due Follow-ups').item.json.email }}\nEvent date: {{ $('Code — Select Due Follow-ups').item.json.event_date_raw }}\n\nStatus is FOLLOWED_UP. Set CLOSED in the sheet when the customer replies or books.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "e11386ec-e6b5-47c1-b708-e24c142610b6",
+      "name": "Telegram — Follow-up Sent",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1600
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Enquiry Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Event Quote Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Event Quote Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Respond — Enquiry Received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond — Enquiry Received": {
+      "main": [
+        [
+          {
+            "node": "Read Enquiries — Dedupe Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Enquiries — Dedupe Check": {
+      "main": [
+        [
+          {
+            "node": "Code — Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "IF — Duplicate or Invalid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Duplicate or Invalid?": {
+      "main": [
+        [
+          {
+            "node": "Log Enquiry — DUPLICATE or FAILED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Enquiry — Status NEW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Enquiry — DUPLICATE or FAILED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Duplicate or Failed Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Enquiry — Status NEW": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status CHECKING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status CHECKING": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Parse Date & Draft Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Parse Date & Draft Reply": {
+      "main": [
+        [
+          {
+            "node": "Code — Re-check Dedupe After Date Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Re-check Dedupe After Date Parse": {
+      "main": [
+        [
+          {
+            "node": "IF — Post-Parse Duplicate or No Draft?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Post-Parse Duplicate or No Draft?": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — DUPLICATE or FAILED After Parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Build Calendar Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — DUPLICATE or FAILED After Parse": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Post-Parse Block Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Calendar Window": {
+      "main": [
+        [
+          {
+            "node": "IF — Date Parsed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Date Parsed?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Google Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Finalize Draft For Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Google Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Code — Evaluate Calendar Clash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Evaluate Calendar Clash": {
+      "main": [
+        [
+          {
+            "node": "Code — Finalize Draft For Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Finalize Draft For Approval": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status AWAITING_APPROVAL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status AWAITING_APPROVAL": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Awaiting Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Draft": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Parse Date & Draft Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Draft": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Parse Date & Draft Reply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook — Approve & Send": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Approval": {
+      "main": [
+        [
+          {
+            "node": "Read Enquiries — Find Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Enquiries — Find Approved": {
+      "main": [
+        [
+          {
+            "node": "Code — Find Enquiry & Guard Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Find Enquiry & Guard Status": {
+      "main": [
+        [
+          {
+            "node": "IF — Can Send Approved Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Can Send Approved Reply?": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Approved Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond — Approve Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Approved Reply": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Status SENT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Status SENT": {
+      "main": [
+        [
+          {
+            "node": "Respond — Approve OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond — Approve OK": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Reply Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond — Approve Blocked": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Approval Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 10AM Follow-up Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Read Enquiries — Follow-up Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Enquiries — Follow-up Scan": {
+      "main": [
+        [
+          {
+            "node": "Code — Select Due Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Select Due Follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet — Claim Follow-up FOLLOWED_UP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet — Claim Follow-up FOLLOWED_UP": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Follow-up Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

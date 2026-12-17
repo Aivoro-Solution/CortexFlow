@@ -905,6 +905,13 @@ a.track:nth-child(4n+3) p, a.track:nth-child(4n+4) p { color: #33424B; }
   background: #FFF3D6;
   border: 1.5px solid var(--ink); border-radius: 6px;
 }
+.post :not(pre) > code, .prose :not(pre) > code { overflow-wrap: anywhere; }
+.post a, .prose a { overflow-wrap: break-word; }
+.post pre, .prose pre { overflow-x: auto; }
+@media (max-width: 640px) {
+  .post table, .prose table { font-size: 0.82rem; }
+  .post th, .post td, .prose th, .prose td { padding: 0.45rem 0.5rem; }
+}
 .post img { border: 2px solid var(--ink); border-radius: 12px; }
 figure.post-hero {
   border: 2px solid var(--ink); border-radius: 20px;
@@ -1663,6 +1670,7 @@ main.tool-page .crumbs, main.compare-page .crumbs {
   .hv4-sec--tight { padding-top: 0; }
   .hv4-hero { padding: calc(78px + 2.2rem) 0 3rem; }
   .hv4-health-entry { flex-direction: column; }
+  .hv4-health-entry input { flex: none; width: 100%; }
   .hv4-health-entry .hv4-btn { width: 100%; }
   .hv4-chips li { font-size: 0.8rem; padding: 0.45rem 0.7rem; }
   .hv4-canvas { padding: 1.1rem 1rem 1rem; margin: 16px 4px 20px; border-radius: 28px; }

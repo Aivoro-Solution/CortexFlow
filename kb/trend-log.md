@@ -1,3 +1,22 @@
+## 2026-12-17 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:29 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; sports/news/entertainment dominated, closest tech-adjacent "tmobile outage" 10K+ +1,000%. One reCAPTCHA on "AI automation" cleared.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n" x2 renders, "MCP server", "chatbot", "AI automation", "AI workflow", "workflow automation") + "n8n" US 30d + "AI agent" Worldwide 7d: renders labeled, never merged; MCP Render B full Oops, AI workflow Rising disabled, several noise/Oops panels.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d (1–5 of 15):** "skydive"/"gitlab ai agent instructions"/"ai coding agent malware"/"linux 7.5 ai agent skills" all Breakout, "anthropic unhobbling agent harnesses" +4,000% (morning +2,500%). Worldwide (1–5 of 17): gitlab Breakout #1, skydive Breakout, "agent 00k9" Breakout, linux +3,500%, **"meta muse ai agent india" +800%**.
+- **"n8n" US 7d:** Render A "ngrok" +4,850% vanished in Render B minutes later (volatile, not treated as stable); "n8n discount code" +850%/+1,600%, "n8n black friday" +800%. Morning's "n8n doc" absent. **"n8n" US 30d:** "n8n black friday"/typo variants Breakout, "google ai studio" Breakout.
+- **"MCP server" US 7d:** noise + "roblox mcp server" +70%, "blender mcp server" +40%. **"chatbot" US 7d:** "instinct chatbot google messages" Breakout, consumer noise. **"AI automation"/"workflow automation":** walmart noise only.
+
+### PICKED — PUBLISHED 2026-12-17 (evening run)
+- **"meta muse ai agent india" (+800% rising #5 for "AI agent", Google Trends Explore Worldwide past 7 days)** → `meta-muse-india-whatsapp-agent-n8n-pattern.md` — "Meta Muse AI Agent Launched in India on WhatsApp — Steal the Approval Pattern for n8n". Distinct from morning n8n 3.7 pick; no prior Muse India article; corroborated by "instinct chatbot google messages" Breakout (same story: Instinct cut off WhatsApp). Verified TechCrunch Dec 16, 2026 + Business Standard Dec 16 + Hindu BusinessLine Dec 16 read directly (Dec 16 India launch, iOS-first + WhatsApp, 500M+ WhatsApp users, ~20 connectors, Secure VM, approval before send/buy, 35M downloads Sensor Tower). Catches central — paid pricing disagrees across all three reports (₹1,099–₹1,999 entry), iOS-first in 90%+ Android market, Instinct distribution lesson, Secure VM claims unaudited, compute-cost open; pattern-verified not live-tested, primary Meta announcement not read directly (flagged in article). No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy figure (approval-press, 66 solids, line-ends 0/296, readout "DEC 16, 2026 · ~20 CONNECTORS · 500M+ WHATSAPP USERS · 1 APPROVAL BEFORE SEND/BUY"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/meta-muse-india-whatsapp-agent-n8n-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 688.
+
+### Skipped
+- "n8n doc" — published this morning; never twice in a day. "skydive"/"gitlab"/"ai coding agent malware"/"linux 7.5"/"anthropic unhobbling" — published Dec 15/12/16/12/14, no fresher dated development verified (anthropic +4,000% momentum noted, same Dec 8 playbook).
+- "ngrok" +4,850% — unstable across renders + published Dec 14. "google ai studio" Breakout (30d) — Dec 16 Gemini Live 1/Duplex is real but Gemini agent published Dec 16 morning; Muse pick cleaner distinct. "agent 00k9" — animated film, off-niche.
+- "blender mcp server" +40% / "roblox mcp server" +70% — weak signals, Dec 4–8 events older than pick. Commerce: n8n discount/black friday. Noise: walmart/maldives/talkie.
+
 ## 2026-12-17 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

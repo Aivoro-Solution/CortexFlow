@@ -14,7 +14,7 @@ const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).l
     <nav class="crumbs"><a href="/">Home</a> <span>/</span> <a href="/tools/">Tools</a> <span>/</span> <span>Cost calculator</span></nav>
     <p class="kicker">Free tool</p>
     <h1>Automation cost calculator</h1>
-    <p class="lede">Enter your monthly volume. See what n8n, Zapier, and Make would actually charge — with the real billing math (executions vs tasks vs operations).</p>
+    <p class="lede">Enter your monthly volume. See what n8n, Zapier, and Make would actually charge — with the real billing math (executions vs tasks vs credits).</p>
 
     <div class="calc">
       <div class="inputs">
@@ -50,7 +50,7 @@ const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).l
           <p class="note" id="n-make"></p>
         </div>
       </div>
-      <p class="fine">Pricing checked Oct 2026 — n8n in €, others in $. Self-hosted assumes a small VPS. Always verify live pricing pages.</p>
+      <p class="fine">Pricing checked Dec 2026 — annual billing, per month. n8n in €, others in $. n8n Business (€667/mo annual) is self-hosted only, so it is not shown as Cloud. Make bills in credits (formerly operations). Self-hosted assumes a small VPS. Always verify live pricing pages.</p>
     </div>
 
     <aside class="cta-box">
@@ -67,27 +67,38 @@ const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).l
       const steps = Math.max(1, +$("steps").value || 0);
       const tasks = runs * steps; // zapier tasks + make ops approx
 
-      // n8n cloud by executions
+      // n8n cloud by executions (annual billing, €/mo; Business is self-hosted only)
       let cloud, cloudNote;
-      if (runs <= 2500) { cloud = "€24/mo"; cloudNote = "Starter · 2,500 executions"; }
-      else if (runs <= 10000) { cloud = "€60/mo"; cloudNote = "Pro · 10,000 executions"; }
-      else if (runs <= 40000) { cloud = "€800/mo"; cloudNote = "Business · 40,000 executions"; }
+      if (runs <= 2500) { cloud = "€20/mo"; cloudNote = "Starter · 2,500 executions (annual)"; }
+      else if (runs <= 10000) { cloud = "€50/mo"; cloudNote = "Pro · 10,000 executions (annual)"; }
+      else if (runs <= 50000) { cloud = "€121/mo"; cloudNote = "Pro · 50,000 executions (annual)"; }
       else { cloud = "Custom"; cloudNote = "Enterprise — talk to sales"; }
       $("p-cloud").textContent = cloud; $("n-cloud").textContent = cloudNote;
 
-      // zapier by tasks
+      // zapier Professional by tasks (annual billing, $/mo)
       let zap, zapNote;
       if (tasks <= 100) { zap = "$0/mo"; zapNote = "Free · 100 tasks"; }
       else if (tasks <= 750) { zap = "$19.99/mo"; zapNote = "Professional · 750 tasks (annual)"; }
-      else if (tasks <= 2000) { zap = "$69/mo"; zapNote = "Team · 2,000 tasks (annual)"; }
-      else { zap = "$300+/mo"; zapNote = tasks.toLocaleString() + " tasks — high-volume tier"; }
+      else if (tasks <= 1500) { zap = "$39/mo"; zapNote = "Professional · 1,500 tasks (annual)"; }
+      else if (tasks <= 2000) { zap = "$49/mo"; zapNote = "Professional · 2,000 tasks (annual) · Team from $69"; }
+      else if (tasks <= 5000) { zap = "$89/mo"; zapNote = "Professional · 5,000 tasks (annual)"; }
+      else if (tasks <= 10000) { zap = "$129/mo"; zapNote = "Professional · 10,000 tasks (annual)"; }
+      else if (tasks <= 20000) { zap = "$189/mo"; zapNote = "Professional · 20,000 tasks (annual)"; }
+      else if (tasks <= 50000) { zap = "$289/mo"; zapNote = "Professional · 50,000 tasks (annual)"; }
+      else if (tasks <= 100000) { zap = "$489/mo"; zapNote = "Professional · 100,000 tasks (annual)"; }
+      else { zap = "$489+/mo"; zapNote = tasks.toLocaleString() + " tasks — higher tier"; }
       $("p-zapier").textContent = zap; $("n-zapier").textContent = zapNote;
 
-      // make by ops
+      // make Core by credits, formerly operations (annual billing, $/mo)
       let make, makeNote;
-      if (tasks <= 1000) { make = "$0/mo"; makeNote = "Free · 1,000 ops"; }
-      else if (tasks <= 10000) { make = "$9/mo"; makeNote = "Core · 10,000 ops (annual)"; }
-      else { make = "$29+/mo"; makeNote = tasks.toLocaleString() + " ops — higher credit tier"; }
+      if (tasks <= 1000) { make = "$0/mo"; makeNote = "Free · 1,000 credits"; }
+      else if (tasks <= 10000) { make = "$11/mo"; makeNote = "Core · 10,000 credits (annual)"; }
+      else if (tasks <= 20000) { make = "$20/mo"; makeNote = "Core · 20,000 credits (annual)"; }
+      else if (tasks <= 40000) { make = "$37/mo"; makeNote = "Core · 40,000 credits (annual)"; }
+      else if (tasks <= 80000) { make = "$65/mo"; makeNote = "Core · 80,000 credits (annual)"; }
+      else if (tasks <= 150000) { make = "$107/mo"; makeNote = "Core · 150,000 credits (annual)"; }
+      else if (tasks <= 300000) { make = "$189/mo"; makeNote = "Core · 300,000 credits (annual)"; }
+      else { make = "$278+/mo"; makeNote = tasks.toLocaleString() + " credits — Pro tier (annual)"; }
       $("p-make").textContent = make; $("n-make").textContent = makeNote;
 
       $("results").hidden = false;

@@ -940,6 +940,11 @@ figure.shot img { border: 2px solid var(--ink); border-radius: 12px; }
 
 /* ---------- shared: newsletter (hooks preserved) ---------- */
 .nl-strip { background: var(--hv4-mint); border-bottom: 2px solid var(--ink); }
+.site-footer .nl-strip h3,
+.site-footer .nl-strip .nl-kicker,
+.site-footer .nl-strip p.nl-sub,
+.site-footer .nl-strip .nl-label,
+.site-footer .nl-strip .nl-fine { color: var(--ink); }
 .nl-row input[type="email"] {
   border: 2px solid var(--ink); border-right: 0;
   border-radius: 12px 0 0 12px;

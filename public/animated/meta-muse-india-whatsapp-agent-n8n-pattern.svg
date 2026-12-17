@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Animated schematic: task cards move along a conveyor toward an approval gate; one orange card pauses at the gate while a stamp rises and falls slowly.">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <rect x="90" y="300" width="620" height="14" fill="none" stroke="#111111" stroke-width="4"/>
+  <g stroke="#111111" stroke-width="3">
+    <line x1="150" y1="300" x2="150" y2="314"/><line x1="250" y1="300" x2="250" y2="314"/>
+    <line x1="350" y1="300" x2="350" y2="314"/><line x1="450" y1="300" x2="450" y2="314"/>
+    <line x1="550" y1="300" x2="550" y2="314"/><line x1="650" y1="300" x2="650" y2="314"/>
+  </g>
+  <!-- moving cards -->
+  <g>
+    <rect x="0" y="252" width="72" height="48" rx="6" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <line x1="14" y1="268" x2="58" y2="268" stroke="#111111" stroke-width="3"/>
+    <line x1="14" y1="284" x2="44" y2="284" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="110 0; 300 0; 110 0" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <rect x="0" y="252" width="72" height="48" rx="6" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+    <line x1="14" y1="268" x2="58" y2="268" stroke="#111111" stroke-width="3"/>
+    <line x1="14" y1="284" x2="44" y2="284" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="330 0; 372 0; 372 0; 330 0" keyTimes="0;0.35;0.7;1" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <rect x="0" y="252" width="72" height="48" rx="6" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <circle cx="36" cy="276" r="10" fill="none" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="520 0; 620 0; 520 0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <!-- gate -->
+  <rect x="452" y="190" width="10" height="124" fill="#111111"/>
+  <rect x="452" y="252" width="10" height="62" fill="#111111"/>
+  <circle cx="457" cy="182" r="10" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+  <!-- stamp press -->
+  <g>
+    <rect x="392" y="96" width="64" height="40" rx="6" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <line x1="424" y1="96" x2="424" y2="60" stroke="#111111" stroke-width="4"/>
+    <circle cx="424" cy="52" r="12" fill="none" stroke="#111111" stroke-width="4">
+      <animateTransform attributeName="transform" type="rotate" from="0 424 52" to="360 424 52" dur="40s" repeatCount="indefinite"/>
+    </circle>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 34; 0 34; 0 0" keyTimes="0;0.35;0.7;1" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <line x1="392" y1="60" x2="457" y2="60" stroke="#111111" stroke-width="4"/>
+  <line x1="457" y1="60" x2="457" y2="182" stroke="#111111" stroke-width="4"/>
+  <!-- chat bubble accent -->
+  <g>
+    <rect x="120" y="110" width="110" height="66" rx="14" fill="none" stroke="#111111" stroke-width="4"/>
+    <path d="M150 176 L150 200 L180 176" fill="none" stroke="#111111" stroke-width="4"/>
+    <circle cx="152" cy="143" r="6" fill="#111111"/>
+    <circle cx="176" cy="143" r="6" fill="#111111"/>
+    <circle cx="200" cy="143" r="6" fill="#FF4D00"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -10; 0 0" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <!-- connector tiles -->
+  <g fill="none" stroke="#111111" stroke-width="4">
+    <rect x="600" y="100" width="44" height="44" rx="8"/>
+    <rect x="656" y="100" width="44" height="44" rx="8"/>
+    <rect x="600" y="156" width="44" height="44" rx="8"/>
+    <rect x="656" y="156" width="44" height="44" rx="8" fill="#FF4D00" fill-opacity="0.25"/>
+  </g>
+  <path d="M600 178 L510 230" stroke="#111111" stroke-width="3" stroke-dasharray="8 8" fill="none">
+    <animate attributeName="stroke-dashoffset" from="64" to="0" dur="10s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="400" cy="380" r="26" fill="none" stroke="#111111" stroke-width="3" stroke-dasharray="6 8">
+    <animateTransform attributeName="transform" type="rotate" from="0 400 380" to="360 400 380" dur="36s" repeatCount="indefinite"/>
+  </circle>
+</svg>

@@ -3,20 +3,50 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../components/BaseLayout.astro";
 import { SITE } from "../config";
 
+const slugOf = (id: string) => id.replace(/\.md$/, "");
+
 const templates = (await getCollection("templates", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const featured = templates.slice(0, 4);
-const pad = (n: number) => String(n).padStart(3, "0");
-
-const difficultyLabel: Record<string, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
+const posts = (await getCollection("posts", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const latestPosts = posts.slice(0, 4);
 
 const comparisons = (await getCollection("comparisons", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 4);
+
+/* Featured catalog: curated order + goal buckets, resolved against the real
+   collection so titles/descriptions/links always match the live pages. */
+const bySlug = new Map(templates.map((t) => [slugOf(t.id), t]));
+const featuredSpec = [
+  { slug: "ai-agent-safety-guard", goal: "ai-agents", badge: "Approval gate", tone: "yellow", wide: true },
+  { slug: "event-quote-enquiry-automator", goal: "leads", badge: "Sheets logging", tone: "blue", wide: false },
+  { slug: "website-audit-lead-magnet", goal: "leads", badge: "Tested guide", tone: "pink", wide: false },
+  { slug: "home-services-ai-front-desk", goal: "leads", badge: "Human handoff", tone: "mint", wide: false },
+  { slug: "whatsapp-rapid-message-debounce-handoff", goal: "leads", badge: "Human handoff", tone: "peach", wide: false },
+  { slug: "cold-email-outreach-automation", goal: "leads", badge: "Error handling", tone: "lavender", wide: false },
+  { slug: "ai-search-visibility-tracker", goal: "content", badge: "Sheets logging", tone: "blue", wide: false },
+  { slug: "webhook-payload-contract-guard", goal: "ops", badge: "Error handling", tone: "mint", wide: false },
+  { slug: "openai-model-shutdown-auditor", goal: "ops", badge: "Tested guide", tone: "yellow", wide: false },
+  { slug: "vc-deal-flow-screening-router", goal: "ops", badge: "Approval gate", tone: "pink", wide: false },
+  { slug: "competitor-price-monitoring", goal: "ops", badge: "Sheets logging", tone: "peach", wide: false },
+  { slug: "stateful-booking-bot-crm-sync", goal: "leads", badge: "Error handling", tone: "lavender", wide: false },
+];
+const featured = featuredSpec
+  .map((s) => {
+    const t = bySlug.get(s.slug);
+    return t ? { ...s, entry: t } : null;
+  })
+  .filter((x) => x !== null);
+
+const catLabel: Record<string, string> = {
+  "ai-agents": "AI Agents",
+  automation: "Automation",
+  chatbots: "Chatbots",
+  news: "News",
+};
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
 <BaseLayout
@@ -32,116 +62,683 @@ const comparisons = (await getCollection("comparisons", ({ data }) => !data.draf
     logo: new URL("/og-default.svg", SITE.url).toString(),
   })} />
 
-  <section class="hero">
-    <div class="wrap" style="position: relative;">
-      <span class="sticker sticker--free" style="top: 6px; right: 4%;">100% FREE!</span>
-      <span class="sticker sticker--new" style="top: 108px; right: 14%;">★ New drop</span>
-      <p class="kicker">N8N WORKFLOW TEMPLATES — <b>FREE FOREVER</b></p>
-      <h1>Free n8n workflows, <span class="hl-y">ready</span> to <span class="hl-o">import.</span></h1>
-      <p class="lead">
-        Production-grade n8n workflow templates built from real demand — AI agents,
-        chatbots, and automations. Download the JSON, import it in n8n, add your
-        credentials, and you're running in minutes.
-      </p>
-      <div class="hero-actions">
-        <a class="btn" href="/templates/">Browse templates</a>
-        <a class="btn btn-ghost" href="/blog/">Read the tutorials</a>
-      </div>
-    </div>
-  </section>
+  <div class="home-v4">
+    <!-- ================= HERO ================= -->
+    <section class="hv4-hero">
+      <div class="wrap hv4-hero-grid">
+        <div class="hv4-hero-copy">
+          <p class="hv4-eyebrow">Free n8n templates · New daily</p>
+          <h1 class="hv4-h1">Free n8n <span class="hv4-hl">workflows</span>, ready to import.</h1>
+          <p class="hv4-lead">
+            Import-ready n8n workflow JSON built from real demand — AI agents, lead
+            capture, and ops automations. Download the file, import it, add your
+            credentials, and you're running in minutes. No hardcoded keys, ever.
+          </p>
+          <form class="hv4-health-entry" id="hv4HealthEntry">
+            <label class="hv4-sr" for="hv4HeroName">Your workflow name</label>
+            <input
+              id="hv4HeroName"
+              type="text"
+              placeholder="your-workflow-name"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="hv4-btn hv4-btn--black" type="submit">Run Free Health Check →</button>
+          </form>
+          <p class="hv4-trustline">Free forever · Browse without signup · Credential-free JSON</p>
+          <ul class="hv4-chips">
+            <li><span class="hv4-dot hv4-dot--green" aria-hidden="true"></span>{templates.length} free templates</li>
+            <li><span class="hv4-dot hv4-dot--green" aria-hidden="true"></span>No hardcoded credentials</li>
+            <li><span class="hv4-dot hv4-dot--green" aria-hidden="true"></span>Approval gates built in</li>
+            <li><span class="hv4-dot hv4-dot--green" aria-hidden="true"></span>New template daily</li>
+          </ul>
+        </div>
 
-  <section class="section" style="padding-top: 1rem;">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>The stash</h2>
-        <span class="tag">{templates.length} templates · {templates.length} live</span>
-        <a class="more" href="/templates/">View all →</a>
-      </div>
-      {featured.length > 0 ? (
-        <div class="tpl-grid">
-          {featured.map((t, i) => (
-            <a class="tpl-card" href={`/templates/${t.id.replace(/\.md$/, "")}/`}>
-              {i === 0 && <span class="burst" aria-hidden="true">Live</span>}
-              <h3>{t.data.title}</h3>
-              <p class="flow">{t.data.description}</p>
-              <div class="meta">
-                <span class="tpl-tag tpl-tag--live">Live</span>
-                <span class="tpl-tag tpl-tag--diff">{difficultyLabel[t.data.difficulty]}</span>
-                <span class="tpl-dl">↓ JSON</span>
+        <div class="hv4-hero-visual">
+          <div class="hv4-canvas">
+            <span class="hv4-float hv4-float--a">0 hardcoded credentials</span>
+            <span class="hv4-float hv4-float--b">Health 96/100</span>
+            <div class="hv4-canvas-top">
+              <span class="hv4-canvas-file">ai-agent-safety-guard.json</span>
+              <span class="hv4-ready">Ready to import</span>
+            </div>
+            <div class="hv4-nodes" aria-hidden="true">
+              <span class="hv4-pulse"></span>
+              <div class="hv4-node">
+                <span class="hv4-node-ic hv4-node-ic--yellow">WH</span>
+                <span class="hv4-node-tx"><b>Webhook</b><small>Trigger · POST /lead</small></span>
+                <span class="hv4-node-st hv4-node-st--live">Live</span>
               </div>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <p>Templates are on the drawing board — check back soon.</p>
-      )}
-    </div>
-  </section>
-
-  <section class="section" style="padding-top: 0;">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Dead simple</h2>
-        <span class="tag">3 steps</span>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <p class="n">01</p>
-          <h3>Download the JSON</h3>
-          <p>Pick a template and download the workflow JSON. Free forever, no signup.</p>
-        </div>
-        <div class="step">
-          <p class="n">02</p>
-          <h3>Import in n8n</h3>
-          <p>In n8n: Workflows → ⋯ → Import from file. The full workflow appears on your canvas.</p>
-        </div>
-        <div class="step">
-          <p class="n">03</p>
-          <h3>Connect &amp; run</h3>
-          <p>Add your own credentials (Telegram, OpenAI, etc.), activate, and it runs.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top: 0;">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Head-to-head</h2>
-        <span class="tag">{comparisons.length} comparisons</span>
-        <a class="more" href="/compare/">View all →</a>
-      </div>
-      {comparisons.length > 0 ? (
-        <div class="tpl-grid">
-          {comparisons.map((c) => (
-            <a class="tpl-card" href={`/compare/${c.id.replace(/\.md$/, "")}/`}>
-              <h3>{c.data.tool_a} vs {c.data.tool_b}</h3>
-              <p class="flow">{c.data.verdict}</p>
-              <div class="meta">
-                <span class="tpl-tag tpl-tag--live">Comparison</span>
-                <span class="tpl-dl">Read →</span>
+              <div class="hv4-node">
+                <span class="hv4-node-ic hv4-node-ic--lavender">AI</span>
+                <span class="hv4-node-tx"><b>AI Agent</b><small>Classify &amp; draft</small></span>
+                <span class="hv4-node-st hv4-node-st--live">Live</span>
               </div>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <p>Comparisons are on the drawing board — check back soon.</p>
-      )}
-    </div>
-  </section>
-
-  <section class="section" style="padding-top: 0;">
-    <div class="wrap">
-      <div class="rss-strip">
-        <div class="inner">
-          <div>
-            <span class="fmt">Doc. CF-BLOG-001 · Tutorials</span>
-            <h2>Want the full breakdown?</h2>
-            <p>Step-by-step tutorials on AI agents, n8n automation, and chatbots live on the blog — organized by topic.</p>
+              <div class="hv4-node">
+                <span class="hv4-node-ic hv4-node-ic--mint">SG</span>
+                <span class="hv4-node-tx"><b>Safety Guard</b><small>Budget caps · kill switch</small></span>
+                <span class="hv4-node-st hv4-node-st--gate">Gated</span>
+              </div>
+              <div class="hv4-node">
+                <span class="hv4-node-ic hv4-node-ic--blue">GS</span>
+                <span class="hv4-node-tx"><b>Google Sheets</b><small>Status log · NEW → DONE</small></span>
+                <span class="hv4-node-st hv4-node-st--live">Live</span>
+              </div>
+              <div class="hv4-node">
+                <span class="hv4-node-ic hv4-node-ic--peach">TG</span>
+                <span class="hv4-node-tx"><b>Telegram</b><small>Run summary alert</small></span>
+                <span class="hv4-node-st hv4-node-st--live">Live</span>
+              </div>
+            </div>
+            <div class="hv4-status" data-host-panel="self">
+              <p class="hv4-status-t">Import Ready — JSON validated</p>
+              <p class="hv4-status-s">Runs on your server · your credentials stay local</p>
+              <span class="hv4-status-pill">Self-hosted ✓</span>
+            </div>
+            <div class="hv4-status" data-host-panel="cloud" hidden>
+              <p class="hv4-status-t">Cloud Ready — JSON validated</p>
+              <p class="hv4-status-s">Import in n8n Cloud · connect credentials in the UI</p>
+              <span class="hv4-status-pill">n8n Cloud ✓</span>
+            </div>
           </div>
-          <a class="btn btn-ghost" href="/blog/">Visit the blog →</a>
+          <div class="hv4-seg" role="group" aria-label="Hosting mode">
+            <button type="button" data-host="self" aria-pressed="true">Self-hosted</button>
+            <button type="button" data-host="cloud" aria-pressed="false">n8n Cloud</button>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- ================= 3 STEPS ================= -->
+    <section class="hv4-sec">
+      <div class="wrap">
+        <p class="hv4-eyebrow">Import in minutes</p>
+        <h2 class="hv4-h2">3 steps to your first <span class="hv4-hl">automation</span>.</h2>
+        <div class="hv4-steps">
+          <article class="hv4-step hv4-step--yellow">
+            <p class="hv4-step-no">Step 01</p>
+            <h3>Pick your goal</h3>
+            <p>Start from the job, not the tool. Choose a goal and get a matched shortlist.</p>
+            <div class="hv4-mini">
+              <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Pick a goal">
+                <button type="button" data-goal-tab="leads" aria-pressed="true">Leads</button>
+                <button type="button" data-goal-tab="agents" aria-pressed="false">AI Agents</button>
+                <button type="button" data-goal-tab="ops" aria-pressed="false">Ops</button>
+              </div>
+              <div data-goal-panel="leads">
+                <ul class="hv4-check">
+                  <li><a href="/templates/event-quote-enquiry-automator/">Event Quote Enquiry Automator</a></li>
+                  <li><a href="/templates/website-audit-lead-magnet/">Website Audit Lead Magnet</a></li>
+                </ul>
+                <a class="hv4-btn hv4-btn--black hv4-btn--sm" href="/templates/">Browse Leads templates →</a>
+              </div>
+              <div data-goal-panel="agents" hidden>
+                <ul class="hv4-check">
+                  <li><a href="/templates/ai-agent-safety-guard/">AI Agent Safety Guard</a></li>
+                  <li><a href="/templates/ai-search-visibility-tracker/">AI Search Visibility Tracker</a></li>
+                </ul>
+                <a class="hv4-btn hv4-btn--black hv4-btn--sm" href="/templates/">Browse AI Agents templates →</a>
+              </div>
+              <div data-goal-panel="ops" hidden>
+                <ul class="hv4-check">
+                  <li><a href="/templates/webhook-payload-contract-guard/">Webhook Payload Contract Guard</a></li>
+                  <li><a href="/templates/openai-model-shutdown-auditor/">OpenAI Model Shutdown Auditor</a></li>
+                </ul>
+                <a class="hv4-btn hv4-btn--black hv4-btn--sm" href="/templates/">Browse Ops templates →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="hv4-step hv4-step--mint">
+            <p class="hv4-step-no">Step 02</p>
+            <h3>Import the JSON</h3>
+            <p>Every template ships as a clean workflow file — no keys, no account IDs baked in.</p>
+            <div class="hv4-mini">
+              <p class="hv4-filefield"><span>template.json</span><span class="hv4-filetag">↓ JSON</span></p>
+              <div class="hv4-tiles">
+                <p class="hv4-tile"><b>0</b><span>credentials included</span></p>
+                <p class="hv4-tile"><b>1-click</b><span>import in n8n</span></p>
+              </div>
+              <p class="hv4-pills">
+                <span>n8n</span><span>OpenAI</span><span>Google Sheets</span><span>Telegram</span><span>Slack</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="hv4-step hv4-step--lavender">
+            <p class="hv4-step-no">Step 03</p>
+            <h3>Connect &amp; run</h3>
+            <p>Add your own credentials, flip the switch, and watch the first run land.</p>
+            <div class="hv4-mini">
+              <ul class="hv4-runrows">
+                <li><span class="hv4-tick" aria-hidden="true">✓</span>Imported</li>
+                <li><span class="hv4-tick" aria-hidden="true">✓</span>Credentials connected</li>
+                <li><span class="hv4-tick" aria-hidden="true">✓</span>Approval gate <span class="hv4-on">ON</span></li>
+                <li><span class="hv4-tick" aria-hidden="true">✓</span>First run scheduled</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CATALOG ================= -->
+    <section class="hv4-sec hv4-sec--tight">
+      <div class="wrap">
+        <p class="hv4-eyebrow">Live template catalog</p>
+        <h2 class="hv4-h2">Every way to <span class="hv4-hl">automate</span> with n8n.</h2>
+        <div class="hv4-filterrow">
+          <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Filter templates by goal">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="leads" aria-pressed="false">Leads</button>
+            <button type="button" data-filter="ai-agents" aria-pressed="false">AI Agents</button>
+            <button type="button" data-filter="ops" aria-pressed="false">Ops</button>
+            <button type="button" data-filter="content" aria-pressed="false">Content</button>
+          </div>
+          <p class="hv4-filternote" id="hv4CatalogNote" aria-live="polite">Showing {featured.length} of {featured.length} featured</p>
+        </div>
+        <div class="hv4-catalog" id="hv4Catalog">
+          {featured.map((f) => (
+            <a
+              class={`hv4-tpl hv4-tpl--${f.tone}${f.wide ? " hv4-tpl--wide" : ""}`}
+              href={`/templates/${f.slug}/`}
+              data-goal={f.goal}
+            >
+              <h3>{f.entry.data.title}</h3>
+              <p class="hv4-tpl-desc">{f.entry.data.description}</p>
+              <p class="hv4-tpl-foot">
+                <span class="hv4-price">FREE <small>/ import-ready JSON</small></span>
+                <span class="hv4-badge">{f.badge}</span>
+              </p>
+              <span class="hv4-tpl-go" aria-hidden="true">Import →</span>
+            </a>
+          ))}
+          <a class="hv4-tpl hv4-tpl--all" href="/templates/">
+            <h3>All {templates.length} templates, side by side →</h3>
+            <p class="hv4-tpl-desc">The full library — every workflow, guide, and JSON download in one place.</p>
+            <p class="hv4-tpl-foot">
+              <span class="hv4-price hv4-price--light">{templates.length} <small>/ and counting</small></span>
+              <span class="hv4-badge hv4-badge--dark">New daily</span>
+            </p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALCULATOR ================= -->
+    <section class="hv4-sec hv4-sec--tight">
+      <div class="wrap">
+        <p class="hv4-eyebrow">Time math</p>
+        <h2 class="hv4-h2">What manual work <span class="hv4-hl">costs</span> you.</h2>
+        <div class="hv4-calc">
+          <div class="hv4-calc-controls">
+            <div class="hv4-slider">
+              <label for="hv4CalcHours">Hours a week on manual work <output id="hv4CalcHoursOut" for="hv4CalcHours">6 h</output></label>
+              <input id="hv4CalcHours" type="range" min="1" max="40" step="1" value="6" />
+            </div>
+            <div class="hv4-slider">
+              <label for="hv4CalcRate">Hourly cost <output id="hv4CalcRateOut" for="hv4CalcRate">$40</output></label>
+              <input id="hv4CalcRate" type="range" min="10" max="200" step="5" value="40" />
+            </div>
+            <div class="hv4-slider">
+              <label for="hv4CalcPct">Share you could automate <output id="hv4CalcPctOut" for="hv4CalcPct">60%</output></label>
+              <input id="hv4CalcPct" type="range" min="10" max="90" step="5" value="60" />
+            </div>
+          </div>
+          <div class="hv4-calc-result" aria-live="polite">
+            <p class="hv4-calc-big"><span id="hv4CalcSaved">187</span> h <small>saved a year</small></p>
+            <p class="hv4-calc-money">≈ $<span id="hv4CalcMoney">7,488</span> a year</p>
+            <p class="hv4-calc-days">That's about <span id="hv4CalcDays">23</span> working days back — every year.</p>
+            <a class="hv4-btn hv4-btn--black hv4-btn--sm" href="/templates/">Start with a free template →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DARK: COMPARISON + PROOF + STATS ================= -->
+    <section class="hv4-dark">
+      <div class="wrap">
+        <p class="hv4-eyebrow hv4-eyebrow--dark">Why builders stay</p>
+        <h2 class="hv4-h2 hv4-h2--dark">Built from <span class="hv4-hl">real demand</span>.</h2>
+        <div class="hv4-vs">
+          <article class="hv4-vs-card hv4-vs-card--us">
+            <h3>CortexFlow templates</h3>
+            <ul>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>Import-ready JSON:</b> tested structure, not screenshots.</p></li>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>No hardcoded credentials:</b> empty selects + config nodes.</p></li>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>Approval gates:</b> sensitive actions wait for a human.</p></li>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>Error handling:</b> status flow + failure alerts.</p></li>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>Tested guides:</b> verified against n8n docs &amp; GitHub.</p></li>
+              <li><span class="hv4-mark hv4-mark--yes" aria-hidden="true">✓</span><p><b>Fresh daily:</b> new template + guides every day.</p></li>
+            </ul>
+          </article>
+          <article class="hv4-vs-card hv4-vs-card--them">
+            <h3>Random copied workflows</h3>
+            <ul>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>Broken imports:</b> missing nodes &amp; versions.</p></li>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>Leaked keys:</b> credentials baked into JSON.</p></li>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>Silent failures:</b> no error path, no alerts.</p></li>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>No human gate:</b> sends &amp; deletes without asking.</p></li>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>Stale nodes:</b> built for old n8n versions.</p></li>
+              <li><span class="hv4-mark hv4-mark--no" aria-hidden="true">✕</span><p><b>Zero support:</b> no guide, no fixes.</p></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="hv4-proof">
+          <article class="hv4-proof-card">
+            <p class="hv4-proof-tag">n8n Forum</p>
+            <p>Templates start from real hiring &amp; help threads, not guesses.</p>
+          </article>
+          <article class="hv4-proof-card">
+            <p class="hv4-proof-tag">GitHub Issues</p>
+            <p>Error-fix guides track live n8n bugs and CVEs as they land.</p>
+          </article>
+          <article class="hv4-proof-card">
+            <p class="hv4-proof-tag">Daily Cadence</p>
+            <p>A new template and fresh guides land every single day.</p>
+          </article>
+        </div>
+
+        <div class="hv4-stats">
+          <p class="hv4-stat"><b>{templates.length}</b><span>Free templates</span></p>
+          <p class="hv4-stat"><b>{posts.length}</b><span>Guides published</span></p>
+          <p class="hv4-stat"><b>5</b><span>New posts a day</span></p>
+          <p class="hv4-stat"><b>0</b><span>Hardcoded credentials</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GUIDES ================= -->
+    <section class="hv4-sec">
+      <div class="wrap">
+        <div class="hv4-sec-head">
+          <div>
+            <p class="hv4-eyebrow">Latest guides</p>
+            <h2 class="hv4-h2">Fresh from the <span class="hv4-hl">workbench</span>.</h2>
+          </div>
+          <a class="hv4-btn hv4-btn--black" href="/blog/">Browse all guides →</a>
+        </div>
+        <div class="hv4-guides">
+          {latestPosts.map((p) => (
+            <a class="hv4-guide" href={`/blog/${slugOf(p.id)}/`}>
+              <p class="hv4-guide-meta">
+                <span class="hv4-guide-cat">{catLabel[p.data.category] ?? "Guide"}</span>
+                <span class="hv4-guide-date">{fmtDate(p.data.date)}</span>
+              </p>
+              <h3>{p.data.title}</h3>
+              <p class="hv4-guide-desc">{p.data.description}</p>
+              <span class="hv4-guide-go">Read guide →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARISONS ================= -->
+    {comparisons.length > 0 && (
+      <section class="hv4-sec hv4-sec--tight">
+        <div class="wrap">
+          <div class="hv4-sec-head">
+            <div>
+              <p class="hv4-eyebrow">Tool comparisons</p>
+              <h2 class="hv4-h2">Head-to-head <span class="hv4-hl">verdicts</span>.</h2>
+            </div>
+            <a class="hv4-btn hv4-btn--white" href="/compare/">View all →</a>
+          </div>
+          <div class="hv4-guides hv4-guides--compare">
+            {comparisons.map((c) => (
+              <a class="hv4-guide" href={`/compare/${slugOf(c.id)}/`}>
+                <p class="hv4-guide-meta">
+                  <span class="hv4-guide-cat">Comparison</span>
+                  <span class="hv4-guide-date">{fmtDate(c.data.date)}</span>
+                </p>
+                <h3>{c.data.tool_a} vs {c.data.tool_b}</h3>
+                <p class="hv4-guide-desc">{c.data.verdict}</p>
+                <span class="hv4-guide-go">Read verdict →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- ================= FAQ ================= -->
+    <section class="hv4-faq">
+      <div class="wrap hv4-faq-grid">
+        <div>
+          <p class="hv4-eyebrow">Answers before you import</p>
+          <h2 class="hv4-h2">Questions, <span class="hv4-hl">answered</span>.</h2>
+          <div class="hv4-support">
+            <h3>Need a custom workflow?</h3>
+            <p>Tell us what you're automating — we read every message.</p>
+            <a class="hv4-btn hv4-btn--black hv4-btn--sm" href="mailto:hello@cortexflow.tech">hello@cortexflow.tech ↗</a>
+          </div>
+        </div>
+        <div class="hv4-acc">
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="true" aria-controls="hv4Faq1" id="hv4FaqBtn1">
+                Is it really free?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq1" role="region" aria-labelledby="hv4FaqBtn1">
+              <p>Yes. Every template JSON and every guide on CortexFlow is free — no card, no trial clock. The site runs on ads, and a free account only exists so downloads stay tidy.</p>
+            </div>
+          </div>
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="false" aria-controls="hv4Faq2" id="hv4FaqBtn2">
+                Does it work on n8n Cloud and self-hosted?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq2" role="region" aria-labelledby="hv4FaqBtn2" hidden>
+              <p>Both. Templates use standard n8n nodes only — in either version go to Workflows → Import from file, pick the JSON, and the full workflow lands on your canvas. Each guide names the node versions it was built with.</p>
+            </div>
+          </div>
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="false" aria-controls="hv4Faq3" id="hv4FaqBtn3">
+                Are credentials included in the JSON?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq3" role="region" aria-labelledby="hv4FaqBtn3" hidden>
+              <p>Never. Credential selects ship empty and editable values sit in clearly marked config nodes with PASTE_YOUR_* placeholders. Your keys go into your own n8n credentials and never leave your instance.</p>
+            </div>
+          </div>
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="false" aria-controls="hv4Faq4" id="hv4FaqBtn4">
+                Can I use these for client work?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq4" role="region" aria-labelledby="hv4FaqBtn4" hidden>
+              <p>Yes — the template license in our <a href="/terms/">Terms</a> allows commercial and client use. Build on them, ship them in client projects, and keep the credit where it helps. Just don't resell the raw template library as your own product.</p>
+            </div>
+          </div>
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="false" aria-controls="hv4Faq5" id="hv4FaqBtn5">
+                How often are new templates added?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq5" role="region" aria-labelledby="hv4FaqBtn5" hidden>
+              <p>Daily. One new template lands every day alongside fresh error-fix and trend guides — five new posts a day in total, each picked from real forum, GitHub, and search demand.</p>
+            </div>
+          </div>
+          <div class="hv4-acc-item">
+            <h3>
+              <button class="hv4-acc-btn" type="button" aria-expanded="false" aria-controls="hv4Faq6" id="hv4FaqBtn6">
+                What if a template breaks on my n8n version?
+                <span class="hv4-acc-ic" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="hv4-acc-panel" id="hv4Faq6" role="region" aria-labelledby="hv4FaqBtn6" hidden>
+              <p>Check the guide's version notes first — templates name the node versions they target. Our error-fix guides track n8n changes and CVEs as they ship, so most breakages already have a written fix. Still stuck? Write to <a href="mailto:hello@cortexflow.tech">hello@cortexflow.tech</a>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINAL CTA / HEALTH CHECK ================= -->
+    <section class="hv4-sec">
+      <div class="wrap">
+        <div class="hv4-cta" id="health-check">
+          <p class="hv4-eyebrow">Free self-check · 30 seconds</p>
+          <h2 class="hv4-h2">Check your workflow <span class="hv4-hl">health</span> free.</h2>
+          <p class="hv4-cta-sub">
+            Four honest questions about the workflow you're about to run. Answer them,
+            get a score out of 100, and fix what matters before it touches production.
+          </p>
+
+          <div class="hv4-health">
+            <div class="hv4-health-name">
+              <label for="hv4HealthName">Workflow name</label>
+              <input id="hv4HealthName" type="text" placeholder="your-workflow-name" autocomplete="off" spellcheck="false" />
+            </div>
+
+            <div class="hv4-q" data-q="keys">
+              <p>1. Are all API keys in n8n credentials, not typed into nodes?</p>
+              <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Answer question 1">
+                <button type="button" data-answer="yes" aria-pressed="false">Yes</button>
+                <button type="button" data-answer="no" aria-pressed="false">No</button>
+              </div>
+            </div>
+            <div class="hv4-q" data-q="errors">
+              <p>2. Does the workflow have an error path or error workflow?</p>
+              <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Answer question 2">
+                <button type="button" data-answer="yes" aria-pressed="false">Yes</button>
+                <button type="button" data-answer="no" aria-pressed="false">No</button>
+              </div>
+            </div>
+            <div class="hv4-q" data-q="approval">
+              <p>3. Do sends, deletes, and payments wait for human approval?</p>
+              <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Answer question 3">
+                <button type="button" data-answer="yes" aria-pressed="false">Yes</button>
+                <button type="button" data-answer="no" aria-pressed="false">No</button>
+              </div>
+            </div>
+            <div class="hv4-q" data-q="logging">
+              <p>4. Is every run logged somewhere you actually check?</p>
+              <div class="hv4-seg hv4-seg--sm" role="group" aria-label="Answer question 4">
+                <button type="button" data-answer="yes" aria-pressed="false">Yes</button>
+                <button type="button" data-answer="no" aria-pressed="false">No</button>
+              </div>
+            </div>
+
+            <p class="hv4-health-hint" id="hv4HealthHint" hidden>Answer all four questions first — the unanswered ones are highlighted.</p>
+            <button class="hv4-btn hv4-btn--black" type="button" id="hv4HealthRun">See my score →</button>
+
+            <div class="hv4-health-result" id="hv4HealthResult" aria-live="polite" hidden>
+              <p class="hv4-score"><span id="hv4ScoreNum">0</span><small>/100</small></p>
+              <p class="hv4-verdict" id="hv4Verdict"></p>
+              <ul class="hv4-tips" id="hv4Tips"></ul>
+            </div>
+            <p class="hv4-disclaimer">Self-check only — this doesn't connect to or scan your n8n instance. Your answers never leave this page.</p>
+          </div>
+
+          <div class="hv4-cta-btns">
+            <a class="hv4-btn hv4-btn--black" href="/templates/">Browse free templates →</a>
+            <a class="hv4-btn hv4-btn--white" href="/blog/">Read the guides</a>
+          </div>
+          <p class="hv4-pills hv4-pills--cta">
+            <span>n8n</span><span>OpenAI</span><span>Google Sheets</span><span>Telegram</span><span>Slack</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---- segmented toggle helper ---- */
+      const wireSeg = (btns, onPick) => {
+        btns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            onPick(btn);
+          });
+        });
+      };
+
+      /* ---- hero hosting toggle ---- */
+      const hostBtns = [...document.querySelectorAll("[data-host]")];
+      const hostPanels = [...document.querySelectorAll("[data-host-panel]")];
+      if (hostBtns.length && hostPanels.length) {
+        wireSeg(hostBtns, (btn) => {
+          hostPanels.forEach((p) => {
+            p.hidden = p.getAttribute("data-host-panel") !== btn.getAttribute("data-host");
+          });
+        });
+      }
+
+      /* ---- step 1 goal tabs ---- */
+      const goalBtns = [...document.querySelectorAll("[data-goal-tab]")];
+      const goalPanels = [...document.querySelectorAll("[data-goal-panel]")];
+      if (goalBtns.length && goalPanels.length) {
+        wireSeg(goalBtns, (btn) => {
+          goalPanels.forEach((p) => {
+            p.hidden = p.getAttribute("data-goal-panel") !== btn.getAttribute("data-goal-tab");
+          });
+        });
+      }
+
+      /* ---- catalog filter ---- */
+      const filterBtns = [...document.querySelectorAll("[data-filter]")];
+      const cards = [...document.querySelectorAll("#hv4Catalog .hv4-tpl[data-goal]")];
+      const note = document.getElementById("hv4CatalogNote");
+      if (filterBtns.length && cards.length) {
+        wireSeg(filterBtns, (btn) => {
+          const f = btn.getAttribute("data-filter");
+          let shown = 0;
+          cards.forEach((card) => {
+            const show = f === "all" || card.getAttribute("data-goal") === f;
+            card.hidden = !show;
+            if (show) shown += 1;
+          });
+          if (note) note.textContent = "Showing " + shown + " of " + cards.length + " featured";
+        });
+      }
+
+      /* ---- time-saved calculator ---- */
+      const calc = {
+        hours: document.getElementById("hv4CalcHours"),
+        rate: document.getElementById("hv4CalcRate"),
+        pct: document.getElementById("hv4CalcPct"),
+        hoursOut: document.getElementById("hv4CalcHoursOut"),
+        rateOut: document.getElementById("hv4CalcRateOut"),
+        pctOut: document.getElementById("hv4CalcPctOut"),
+        saved: document.getElementById("hv4CalcSaved"),
+        money: document.getElementById("hv4CalcMoney"),
+        days: document.getElementById("hv4CalcDays"),
+      };
+      const runCalc = () => {
+        if (!calc.hours || !calc.rate || !calc.pct) return;
+        const h = Number(calc.hours.value);
+        const r = Number(calc.rate.value);
+        const p = Number(calc.pct.value);
+        const exact = h * 52 * (p / 100);
+        if (calc.hoursOut) calc.hoursOut.textContent = h + " h";
+        if (calc.rateOut) calc.rateOut.textContent = "$" + r;
+        if (calc.pctOut) calc.pctOut.textContent = p + "%";
+        if (calc.saved) calc.saved.textContent = String(Math.floor(exact));
+        if (calc.money) calc.money.textContent = Math.round(exact * r).toLocaleString("en-US");
+        if (calc.days) calc.days.textContent = String(Math.round(exact / 8));
+      };
+      [calc.hours, calc.rate, calc.pct].forEach((el) => {
+        if (el) el.addEventListener("input", runCalc);
+      });
+      runCalc();
+
+      /* ---- FAQ accordion (multi-open) ---- */
+      document.querySelectorAll(".hv4-acc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const open = btn.getAttribute("aria-expanded") === "true";
+          btn.setAttribute("aria-expanded", String(!open));
+          const panel = document.getElementById(btn.getAttribute("aria-controls"));
+          if (panel) panel.hidden = open;
+          const item = btn.closest(".hv4-acc-item");
+          if (item) item.classList.toggle("hv4-acc-item--open", !open);
+        });
+      });
+      const firstItem = document.querySelector(".hv4-acc-item");
+      if (firstItem) firstItem.classList.add("hv4-acc-item--open");
+
+      /* ---- health check ---- */
+      const tips = {
+        keys: "Move every key into n8n credentials (Credentials → Add) and reference it from the node — never paste secrets into Set or HTTP nodes.",
+        errors: "Add an Error Trigger workflow that alerts you on failure, and give risky nodes an error output path so runs never die silently.",
+        approval: "Put a human approval step before sends, deletes, and payments. The AI Agent Safety Guard template shows the pattern with budget caps and a kill switch.",
+        logging: "Log each run to Google Sheets or Telegram with a status column (NEW → PROCESSING → DONE) so silent failures surface the same day.",
+      };
+      const verdicts = {
+        100: "Locked down. Ship it.",
+        75: "Solid — one gap to close.",
+        50: "Halfway there — close the gaps below.",
+        25: "Risky — fix the basics first.",
+        0: "Start with the fixes below before this touches production.",
+      };
+      const questions = [...document.querySelectorAll(".hv4-q")];
+      const answers = {};
+      questions.forEach((q) => {
+        const key = q.getAttribute("data-q");
+        const btns = [...q.querySelectorAll("[data-answer]")];
+        wireSeg(btns, (btn) => {
+          answers[key] = btn.getAttribute("data-answer");
+          q.classList.remove("hv4-q--missing");
+          const hint = document.getElementById("hv4HealthHint");
+          if (hint) hint.hidden = true;
+        });
+      });
+      const runBtn = document.getElementById("hv4HealthRun");
+      if (runBtn) {
+        runBtn.addEventListener("click", () => {
+          const missing = questions.filter((q) => !answers[q.getAttribute("data-q")]);
+          const hint = document.getElementById("hv4HealthHint");
+          const result = document.getElementById("hv4HealthResult");
+          if (missing.length) {
+            missing.forEach((q) => q.classList.add("hv4-q--missing"));
+            if (hint) hint.hidden = false;
+            if (result) result.hidden = true;
+            missing[0].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+            return;
+          }
+          const yesCount = Object.values(answers).filter((a) => a === "yes").length;
+          const score = yesCount * 25;
+          const scoreEl = document.getElementById("hv4ScoreNum");
+          const verdictEl = document.getElementById("hv4Verdict");
+          const tipsEl = document.getElementById("hv4Tips");
+          const nameEl = document.getElementById("hv4HealthName");
+          const wfName = nameEl && nameEl.value.trim() ? nameEl.value.trim() : "Your workflow";
+          if (scoreEl) scoreEl.textContent = String(score);
+          if (verdictEl) verdictEl.textContent = wfName + ": " + verdicts[score];
+          if (tipsEl) {
+            tipsEl.innerHTML = "";
+            questions.forEach((q) => {
+              const key = q.getAttribute("data-q");
+              if (answers[key] !== "no") return;
+              const li = document.createElement("li");
+              li.textContent = tips[key];
+              if (key === "approval") {
+                li.appendChild(document.createTextNode(" "));
+                const a = document.createElement("a");
+                a.href = "/templates/ai-agent-safety-guard/";
+                a.textContent = "See the Safety Guard template →";
+                li.appendChild(a);
+              }
+              tipsEl.appendChild(li);
+            });
+            if (!tipsEl.children.length) {
+              const li = document.createElement("li");
+              li.textContent = "No gaps found. Keep the approval gate on and review the log weekly.";
+              tipsEl.appendChild(li);
+            }
+          }
+          if (result) result.hidden = false;
+        });
+      }
+
+      /* ---- hero entry: pre-fill + scroll to health panel ---- */
+      const entry = document.getElementById("hv4HealthEntry");
+      if (entry) {
+        entry.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const heroName = document.getElementById("hv4HeroName");
+          const healthName = document.getElementById("hv4HealthName");
+          if (heroName && healthName) healthName.value = heroName.value;
+          const target = document.getElementById("health-check");
+          if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          if (healthName) window.setTimeout(() => healthName.focus({ preventScroll: true }), reduceMotion ? 0 : 450);
+        });
+      }
+    })();
+  </script>
 </BaseLayout>

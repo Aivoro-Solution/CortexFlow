@@ -1,6 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../components/BaseLayout.astro";
 import { SITE } from "../../config";
+
+const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).length;
 ---
 <BaseLayout
   title="Automation ROI Calculator — Free Tool"
@@ -30,7 +33,7 @@ import { SITE } from "../../config";
 
     <aside class="cta-box">
       <p class="cta-title">Start saving this week</p>
-      <p>26 free n8n templates — most take under 30 minutes to set up.</p>
+      <p>{tplCount} free n8n templates — most take under 30 minutes to set up.</p>
       <a class="btn" href="/templates/">Browse free templates</a>
     </aside>
   </main>

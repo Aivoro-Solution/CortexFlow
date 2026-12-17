@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 
 const { c } = Astro.props;
 const { Content } = await render(c);
+const tplCount = (await getCollection("templates", ({ data }) => !data.draft)).length;
 const slug = c.id.replace(/\.md$/, "");
 const url = `/compare/${slug}/`;
 const updated = c.data.updated ?? c.data.date;
@@ -60,7 +61,7 @@ const articleJson = {
     <aside class="cta-box">
       <p class="cta-title">Skip the debate — start automating free</p>
       <p>
-        26 production-ready n8n workflow templates. Download the JSON, import
+        {tplCount} production-ready n8n workflow templates. Download the JSON, import
         it into n8n, add your credentials — done.
       </p>
       <a class="btn" href="/templates/">Browse free templates</a>

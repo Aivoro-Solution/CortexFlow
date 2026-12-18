@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Animated schematic: a long chat thread strip slides toward a shallow database drawer, stops because it is too long, the drawer deepens, and the strip slides fully in.">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.6" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect x="24" y="24" width="752" height="402" fill="none" stroke="#111111" stroke-width="3"/>
+
+  <!-- rail -->
+  <rect x="80" y="300" width="540" height="10" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <g stroke="#111111" stroke-width="2">
+    <path d="M120 300v10M170 300v10M220 300v10M270 300v10M320 300v10M370 300v10M420 300v10M470 300v10M520 300v10M570 300v10"/>
+  </g>
+
+  <!-- spool stand -->
+  <path d="M120 232v68M88 300h64" stroke="#111111" stroke-width="3.5" fill="none"/>
+  <!-- spool drum, slowly turning -->
+  <g>
+    <circle cx="120" cy="180" r="52" fill="#FFFDF5" stroke="#111111" stroke-width="3.5"/>
+    <circle cx="120" cy="180" r="40" fill="none" stroke="#111111" stroke-width="2"/>
+    <circle cx="120" cy="180" r="28" fill="none" stroke="#111111" stroke-width="2"/>
+    <circle cx="120" cy="180" r="7" fill="#111111"/>
+    <circle cx="120" cy="140" r="4" fill="#111111"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 120 180" to="360 120 180" dur="40s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- gauge frame above the rail -->
+  <g stroke="#111111" stroke-width="3.5" fill="#FFFDF5">
+    <rect x="372" y="120" width="16" height="180"/>
+    <rect x="372" y="104" width="130" height="18"/>
+  </g>
+  <circle cx="437" cy="150" r="16" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <path d="M437 150l8-8" stroke="#111111" stroke-width="2.5"/>
+
+  <!-- ledger cabinet with four drawers; the threadId drawer deepens -->
+  <g stroke="#111111" stroke-width="3.5" fill="#FFFDF5">
+    <rect x="560" y="140" width="164" height="160"/>
+    <rect x="574" y="156" width="136" height="24"/>
+    <rect x="574" y="190" width="136" height="24"/>
+    <rect x="574" y="224" width="136" height="24"/>
+  </g>
+  <!-- threadId drawer: shallow back wall, then the orange extension deepens it -->
+  <rect x="574" y="258" width="136" height="30" fill="#FFFDF5" stroke="#111111" stroke-width="3.5"/>
+  <g>
+    <rect x="624" y="258" width="10" height="30" fill="#FF4D00" stroke="#111111" stroke-width="3.5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 76 0; 76 0; 0 0" keyTimes="0; 0.4; 0.58; 0.92; 1" dur="14s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- long thread strip: slides in, stops at the shallow back wall, then fits -->
+  <g>
+    <rect x="150" y="265" width="300" height="16" fill="#FFFDF5" stroke="#111111" stroke-width="3.5"/>
+    <g fill="#111111">
+      <circle cx="180" cy="273" r="3"/><circle cx="214" cy="273" r="3"/><circle cx="248" cy="273" r="3"/>
+      <circle cx="282" cy="273" r="3"/><circle cx="316" cy="273" r="3"/><circle cx="350" cy="273" r="3"/>
+      <circle cx="384" cy="273" r="3"/><circle cx="418" cy="273" r="3"/>
+    </g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 174 0; 174 0; 250 0; 250 0; 0 0" keyTimes="0; 0.28; 0.52; 0.72; 0.92; 1" dur="14s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- slow pulse -->
+  <circle cx="642" cy="122" r="5" fill="#FF4D00">
+    <animate attributeName="opacity" values="0.25; 1; 0.25" dur="6s" repeatCount="indefinite"/>
+  </circle>
+</svg>

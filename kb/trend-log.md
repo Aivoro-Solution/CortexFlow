@@ -1,3 +1,22 @@
+## 2026-12-18 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:28 UTC, top 25): only AI/tech entry **"anthropic cofounder 2027 predictions" #6, 20K+, +1,000%, started 15h ago, Active**; rest sports/entertainment. One unusual-traffic reCAPTCHA cleared.
+- **Explore single-seed Classic, US 7d** ("AI agent" x2 renders, "n8n" x2, "MCP server" x3, "chatbot", "AI automation" x2, "AI workflow" x2) + "n8n" US 30d + "AI agent" Worldwide 7d: renders labeled, never merged; MCP Oops twice then loaded Render C; several noise panels.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** Render A skydive/gitlab/openai skydive/**astra 6.3**/ai coding agent malware/riley walz/linux 7.5 all Breakout, anthropic unhobbling +3,250%, new gemini +750%. Render B same minus astra/riley, grokbot +200%. Worldwide: openai skydive/skydive/gitlab/freefall/agent 00k9 Breakout, linux +3,300%, meta muse india +650%.
+- **"n8n" US 7d:** noise Breakouts (samsung/google ai studio/cake/ffmpeg) + n8n discount code +1,250%, black friday +650%, n8n online +300%. **US 30d:** n8n automations/hermes agent/n8n academy/nod/docker desktop/elevenlabs Breakout.
+- **"MCP server" US 7d Render C:** astra 6.3 Breakout + noise, t3 code +350%, codex +60%. **"chatbot":** "is chatbot skydive free" +2,200%, consumer noise. **"AI automation"/"AI workflow":** noise only.
+
+### PICKED — PUBLISHED 2026-12-18 (morning run)
+- **"anthropic cofounder 2027 predictions" (#6 Trending Now US, 20K+, +1,000%, past 24h)** → `anthropic-jack-clark-2027-ten-times-agent-teams-n8n-pattern.md` — "Anthropic's Jack Clark Says 2027 Will Feel 10x Faster — Build Your n8n Agent Team Around Verification". No prior Jack Clark/Conjectures article. Verified USA TODAY Dec 17 + Dealroom Dec 16 (Sky News Dec 15 interview: 10x felt pace, science/robotics after coding, RSI possible 2027 not allowed, ~100 staff to safety) + Sulat Dec 16 full read of Anthropic Institute scaling-agents report Dec 15 (~43,000 agents Oct vs ~5,300 staff, 72% teams 10+, median ~10, lambda 0.38–0.91, 61,435 permission loop, ~1/3 tokens checking; Sonnet-judged labels, no causal claim) + Nature + Reuters Dec 17 (Claude Conjectures: thousands agents/2 months, several hundred leads, up to $100M, $120k+$100k credits, 4 preliminary, none confirmed). Catches central — 10x has no denominator, personal forecast, internal numbers self-graded, METR no clean law, conjectures unproven; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (verification-press, 66 solids, line-ends 0/296, readout "DEC 15, 2026 · ~43,000 AGENTS · ~8 PER EMPLOYEE · LAMBDA 0.38-0.91 · ~1/3 TOKENS CHECKING"). Template link `/templates/ai-agent-safety-guard/` Step 4.
+
+### Skipped
+- skydive/gitlab/linux/ai coding malware/gemini/meta muse — published Dec 15/12/12/16/16/17, no fresher dated development. anthropic unhobbling +3,250% — Dec 14.
+- "astra 6.3" Breakout (Render A only, volatile) — GPT-6.3 Astra Dec 11 real (24h persistent mode, Critical cyber) but a week old; strong evening candidate if still rising. "google ai studio" Breakout — Dec 17 Managed Agents/sandbox preview real but signal sits in noisy n8n co-search list; runner-up.
+- "n8n academy"/"hermes agent"/"docker desktop"/"elevenlabs" Breakouts (30d) — no dated Dec 17-18 event verified stronger than pick (Academy exam still coming soon). Commerce: n8n discount/black friday. Noise: cake/maldives/laptop/samsung/pizza.
+
 ## 2026-12-17 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animation: an old round plug approaches a gate, is turned back, and a newer angular plug passes through on a bridge">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- ground rail -->
+  <line x1="60" y1="330" x2="740" y2="330" stroke="#111111" stroke-width="3"/>
+  <g stroke="#111111" stroke-width="2">
+    <line x1="110" y1="330" x2="110" y2="344"/><line x1="190" y1="330" x2="190" y2="344"/>
+    <line x1="270" y1="330" x2="270" y2="344"/><line x1="350" y1="330" x2="350" y2="344"/>
+    <line x1="430" y1="330" x2="430" y2="344"/><line x1="510" y1="330" x2="510" y2="344"/>
+    <line x1="590" y1="330" x2="590" y2="344"/><line x1="670" y1="330" x2="670" y2="344"/>
+  </g>
+  <!-- gate in the middle -->
+  <g stroke="#111111" stroke-width="3" fill="none">
+    <rect x="370" y="120" width="60" height="210" fill="#FFFDF5"/>
+    <rect x="360" y="100" width="80" height="24" fill="#FFFDF5"/>
+  </g>
+  <!-- gate reader eye, slow blink -->
+  <circle cx="400" cy="160" r="9" fill="none" stroke="#111111" stroke-width="3">
+    <animate attributeName="r" values="9;5;9" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <!-- gate door: opens slowly, stays open, closes -->
+  <g>
+    <rect x="382" y="210" width="36" height="120" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-46 0;-46 0;0 0" keyTimes="0;0.3;0.45;0.8;1" dur="24s" repeatCount="indefinite"/>
+  </g>
+  <!-- old round plug: approaches, is turned back -->
+  <g>
+    <circle cx="0" cy="0" r="26" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <circle cx="0" cy="0" r="10" fill="none" stroke="#111111" stroke-width="3"/>
+    <line x1="-26" y1="0" x2="-60" y2="0" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="150 280;300 280;300 280;150 280;150 280" keyTimes="0;0.25;0.4;0.65;1" dur="24s" repeatCount="indefinite"/>
+  </g>
+  <!-- rejection mark appears when the old plug is turned back -->
+  <g stroke="#111111" stroke-width="4" opacity="0">
+    <line x1="318" y1="196" x2="342" y2="220"/>
+    <line x1="342" y1="196" x2="318" y2="220"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.3;0.45;0.55;1" dur="24s" repeatCount="indefinite"/>
+  </g>
+  <!-- new angular plug (orange accent): passes through the open gate -->
+  <g>
+    <rect x="-24" y="-24" width="48" height="48" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <rect x="-10" y="-10" width="20" height="20" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <line x1="-24" y1="0" x2="-58" y2="0" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="150 280;150 280;400 280;640 280;640 280" keyTimes="0;0.45;0.62;0.85;1" dur="24s" repeatCount="indefinite"/>
+  </g>
+  <!-- slow rotating gear top right -->
+  <g transform="translate(680 110)">
+    <g fill="none" stroke="#111111" stroke-width="3">
+      <circle r="30"/>
+      <circle r="12"/>
+      <line x1="0" y1="-38" x2="0" y2="-30"/><line x1="0" y1="30" x2="0" y2="38"/>
+      <line x1="-38" y1="0" x2="-30" y2="0"/><line x1="30" y1="0" x2="38" y2="0"/>
+      <line x1="-27" y1="-27" x2="-21" y2="-21"/><line x1="21" y1="21" x2="27" y2="27"/>
+      <line x1="27" y1="-27" x2="21" y2="-21"/><line x1="-21" y1="21" x2="-27" y2="27"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="40s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <!-- slow rising signal dots on the far side -->
+  <g fill="#111111">
+    <circle cx="640" cy="240" r="4"><animate attributeName="cy" values="240;200;240" dur="9s" repeatCount="indefinite"/></circle>
+    <circle cx="670" cy="250" r="4"><animate attributeName="cy" values="250;205;250" dur="11s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="240" r="4"><animate attributeName="cy" values="240;195;240" dur="10s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>

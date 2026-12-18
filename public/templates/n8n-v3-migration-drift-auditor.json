@@ -1,0 +1,759 @@
+{
+  "name": "n8n v3 Migration Drift Auditor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔍 N8N V3 MIGRATION DRIFT AUDITOR\n**What it does:** Every day it fetches every workflow on your n8n instance via the API → checks each node against editable v3 drift rules (removed typeVersions, silent behavior changes, trigger credential gaps, polling-volume risks) → logs findings to Google Sheets → an AI agent writes a per-finding fix plan → sends a Telegram summary.\n\n**Why:** n8n 3.0 is the default, but the built-in Migration Report only exists on 2.x — it cannot catch drift on a live v3 instance. This auditor can.\n\n**You'll need:**\n- n8n API key (your instance → Settings → n8n API) stored as a Header Auth credential (header name `X-N8N-API-KEY`)\n- Google Sheets OAuth2 credential + a sheet with a `Findings` tab\n- OpenAI API key (platform.openai.com)\n- Telegram bot token + your chat ID (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` → `FIX_PLANNED` → `DONE` (you mark DONE after applying a fix)",
+        "height": 240,
+        "width": 3800,
+        "color": 5
+      },
+      "id": "16696e57-05b9-4306-bb0e-9c989d4df7b4",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Triggers, config & fetch workflows\nDaily schedule (or manual run) → `Config: Instance & Audit Settings` (base URL, sheet, chat ID) → `Config: v3 Drift Rules` (the editable rule set) → `Fetch All Workflows (n8n API)` pulls every workflow via `GET /api/v1/workflows` with your Header Auth API-key credential.",
+        "height": 560,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "b21aa07c-84e4-4749-a782-03258eaa0df4",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Audit drift & trigger gaps\n`Audit: TypeVersion Drift & Trigger Gaps` compares every node's type + typeVersion against the drift rules and emits one item per finding (`BLOCKER` / `WARNING` / `INFO`) plus a summary item. `Prepare Sheet Rows` turns findings into sheet rows (or one clean-scan row when there are none).",
+        "height": 560,
+        "width": 500,
+        "color": 4
+      },
+      "id": "e7f89c1c-5ce3-4aa6-a386-4bc583285ade",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Log findings to Google Sheets\n`Log Findings to Sheet` appends rows to the `Findings` tab with status `NEW`. `Restore Summary for Routing` rebuilds the scan totals so the next step can decide whether AI planning is needed.",
+        "height": 560,
+        "width": 460,
+        "color": 4
+      },
+      "id": "2074e4f4-4700-4e04-9d49-42d8fd34b871",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — AI fix planner\nIf any `BLOCKER` or `WARNING` exists, `AI Fix Planner` (gpt-4o-mini + Structured Output Parser) writes concrete per-node fix steps. `Explode Fix Plan Per Finding` matches the plan back to finding IDs, and `Update Sheet with AI Fix Plan` fills `ai_fix_plan` and flips rows to `FIX_PLANNED`.",
+        "height": 560,
+        "width": 920,
+        "color": 4
+      },
+      "id": "92cc492a-f89a-4948-b051-0bc130a5d7d3",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Telegram summary\nBoth paths merge into one message: counts by severity, top blockers, AI summary and quick wins — or a clean-scan notice when nothing actionable was found. After you apply a fix, set that row's status to `DONE` in the sheet.",
+        "height": 560,
+        "width": 640,
+        "color": 4
+      },
+      "id": "566a53e8-dc5e-475f-9c44-d1b4753de145",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "83fc50be-70f8-4984-bc3a-01a53b3675dd",
+      "name": "Daily Audit Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fec53607-d189-48f3-a0fc-a1014d285348",
+      "name": "Run Audit Now (Manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f356e6e5-d3a9-4612-a620-8c912d81d4d0",
+              "name": "n8nBaseUrl",
+              "type": "string",
+              "value": "https://your-n8n.example.com"
+            },
+            {
+              "id": "651cd528-55d3-4c96-bd67-25824761f127",
+              "name": "findingsSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "c2b9b498-a7ff-4ca7-879d-0412a2dae80e",
+              "name": "findingsSheetName",
+              "type": "string",
+              "value": "Findings"
+            },
+            {
+              "id": "8aa790a0-4a94-4ac9-836c-46cc724a1799",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "a882a9ba-e1b8-460e-b661-803f6e3c0c1a",
+              "name": "maxWorkflowsToScan",
+              "type": "string",
+              "value": "100"
+            },
+            {
+              "id": "17c7bf67-2c62-42ef-8f17-927b764b7b17",
+              "name": "includeInactiveWorkflows",
+              "type": "string",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1c191ba1-6392-49f8-a88a-3f7110e7ba7d",
+      "name": "Config: Instance & Audit Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a538df3-22f9-4e12-887c-88e517584505",
+              "name": "driftRulesJson",
+              "type": "string",
+              "value": "{\n  \"_howToAdd\": \"Add your own rules here. removedVersions: node type -> {removedBelow, severity, replacement}. behaviorDrift: node type -> {typeVersion (optional; omit to match any version), severity, finding, fix}. pollingTriggers: node types flagged for volume review. pollingDefaultVersions: known v3 default typeVersion per polling trigger (null = always flag for a manual volume check).\",\n  \"removedVersions\": {\n    \"@n8n/n8n-nodes-langchain.agent\": {\n      \"removedBelow\": 2,\n      \"severity\": \"BLOCKER\",\n      \"replacement\": \"AI Agent v3.1 \\u2014 rebuild the node on the current version; v1 agent modes were removed in n8n 3.0 and old versions block workflow imports.\"\n    }\n  },\n  \"behaviorDrift\": {\n    \"n8n-nodes-base.gmailTrigger\": {\n      \"typeVersion\": 1.2,\n      \"severity\": \"WARNING\",\n      \"finding\": \"Gmail Trigger 1.2 runs with 1.4 behavior on v3: polls 10 messages by default and excludes drafts \\u2014 email volume drops silently.\",\n      \"fix\": \"Open the Gmail Trigger, set Max Results and the draft/message filters explicitly to the values you want, then re-save so the workflow stores the v3 behavior you chose.\"\n    },\n    \"n8n-nodes-base.slackTrigger\": {\n      \"severity\": \"WARNING\",\n      \"finding\": \"Slack Trigger on v3 requires a Slack signing-secret credential or it receives nothing \\u2014 silently.\",\n      \"fix\": \"Create (or edit) the Slack API credential so the Signing Secret field is filled in, select it on the Slack Trigger, and send a test event to confirm delivery.\"\n    }\n  },\n  \"pollingTriggers\": [\n    \"n8n-nodes-base.gmailTrigger\",\n    \"n8n-nodes-base.emailReadImap\",\n    \"n8n-nodes-base.rssFeedReadTrigger\",\n    \"n8n-nodes-base.googleSheetsTrigger\",\n    \"n8n-nodes-base.googleDriveTrigger\"\n  ],\n  \"pollingDefaultVersions\": {\n    \"n8n-nodes-base.gmailTrigger\": 1.4,\n    \"n8n-nodes-base.emailReadImap\": null,\n    \"n8n-nodes-base.rssFeedReadTrigger\": null,\n    \"n8n-nodes-base.googleSheetsTrigger\": null,\n    \"n8n-nodes-base.googleDriveTrigger\": null\n  },\n  \"credentialExemptTriggers\": [\n    \"n8n-nodes-base.scheduleTrigger\",\n    \"n8n-nodes-base.manualTrigger\",\n    \"n8n-nodes-base.webhook\",\n    \"n8n-nodes-base.cron\",\n    \"n8n-nodes-base.rssFeedReadTrigger\"\n  ]\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a6bc860-e07c-474b-903c-19ae55fbb389",
+      "name": "Config: v3 Drift Rules",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config: Instance & Audit Settings').first().json.n8nBaseUrl }}/api/v1/workflows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "={{ $('Config: Instance & Audit Settings').first().json.maxWorkflowsToScan }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "n8n API Key (Header Auth)"
+        }
+      },
+      "id": "702eac59-845a-43b6-8dea-5c980cf0d25f",
+      "name": "Fetch All Workflows (n8n API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Audit every workflow node against the v3 drift rules.\n// Emits one item per finding (itemType: 'finding') plus one summary item (itemType: 'summary').\nconst cfg = $('Config: Instance & Audit Settings').first().json;\nconst maxScan = parseInt(cfg.maxWorkflowsToScan || '100', 10) || 100;\nconst includeInactive = String(cfg.includeInactiveWorkflows || 'true').toLowerCase() !== 'false';\n\nlet rules = {};\ntry {\n  rules = JSON.parse($('Config: v3 Drift Rules').first().json.driftRulesJson || '{}');\n} catch (e) {\n  rules = {};\n}\nconst removedVersions = rules.removedVersions || {};\nconst behaviorDrift = rules.behaviorDrift || {};\nconst pollingTriggers = Array.isArray(rules.pollingTriggers) ? rules.pollingTriggers : [];\nconst pollingDefaults = rules.pollingDefaultVersions || {};\nconst credentialExempt = Array.isArray(rules.credentialExemptTriggers) ? rules.credentialExemptTriggers : [];\n\n// n8n API list shape: { data: [workflow, ...] } — handle defensively.\nlet workflows = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  if (Array.isArray(j.data)) workflows.push(...j.data);\n  else if (Array.isArray(j)) workflows.push(...j);\n  else if (j && (j.nodes || j.name)) workflows.push(j);\n}\nworkflows = workflows.filter(w => w && typeof w === 'object').slice(0, maxScan);\nif (!includeInactive) workflows = workflows.filter(w => w.active === true);\n\nconst scannedAt = new Date().toISOString();\nconst stamp = scannedAt.slice(0, 10).replace(/-/g, '');\nconst findings = [];\nlet counter = 0;\nlet nodesChecked = 0;\n\nfunction addFinding(wf, node, severity, finding, fix) {\n  counter += 1;\n  findings.push({ json: {\n    itemType: 'finding',\n    findingId: `V3-${stamp}-${String(counter).padStart(3, '0')}`,\n    scannedAt,\n    workflowId: String(wf.id ?? ''),\n    workflowName: wf.name || '(unnamed workflow)',\n    nodeName: node.name || '(unnamed node)',\n    nodeType: node.type || '',\n    typeVersion: (node.typeVersion === undefined || node.typeVersion === null) ? '' : node.typeVersion,\n    severity,\n    finding,\n    recommendedFix: fix,\n    status: 'NEW',\n  }});\n}\n\nfunction hasUsableCredential(node) {\n  const creds = node.credentials;\n  if (!creds || typeof creds !== 'object') return false;\n  return Object.values(creds).some(c => c && typeof c === 'object' && String(c.id || '').trim() !== '');\n}\n\nfor (const wf of workflows) {\n  const wfNodes = Array.isArray(wf.nodes) ? wf.nodes : [];\n  for (const node of wfNodes) {\n    if (!node || typeof node !== 'object' || !node.type) continue;\n    nodesChecked += 1;\n    const type = node.type;\n    const tv = (node.typeVersion === undefined || node.typeVersion === null) ? null : Number(node.typeVersion);\n    let behaviorHit = false;\n\n    // 1) Removed typeVersions (import blockers on v3)\n    const removed = removedVersions[type];\n    if (removed && tv !== null && !Number.isNaN(tv) && tv < Number(removed.removedBelow)) {\n      addFinding(wf, node, removed.severity || 'BLOCKER',\n        `${type} typeVersion ${tv} was removed in n8n 3.0 (versions below ${removed.removedBelow} no longer exist).`,\n        removed.replacement || 'Rebuild this node on the current version.');\n    }\n\n    // 2) Silent behavior drift\n    const drift = behaviorDrift[type];\n    if (drift) {\n      const versionMatches = (drift.typeVersion === undefined || drift.typeVersion === null)\n        || (tv !== null && Math.abs(tv - Number(drift.typeVersion)) < 0.001);\n      if (versionMatches) {\n        behaviorHit = true;\n        addFinding(wf, node, drift.severity || 'WARNING',\n          drift.finding || `${type} behaves differently on n8n 3.0.`,\n          drift.fix || 'Review this node on v3 and re-save with explicit settings.');\n      }\n    }\n\n    // 3) Polling-trigger volume risk\n    if (pollingTriggers.includes(type)) {\n      const knownDefault = pollingDefaults[type];\n      if (knownDefault !== undefined && knownDefault !== null) {\n        if (!behaviorHit && (tv === null || Math.abs(tv - Number(knownDefault)) >= 0.001)) {\n          addFinding(wf, node, 'INFO',\n            `VOLUME_RISK: polling trigger at typeVersion ${tv === null ? '(unset)' : tv}; v3 default is ${knownDefault}. Poll batch size/defaults may differ from 2.x.`,\n            'Open the trigger and confirm poll interval and batch size still match the volume you expect on v3.');\n        }\n      } else if (!behaviorHit) {\n        addFinding(wf, node, 'INFO',\n          'VOLUME_RISK: polling trigger — confirm poll interval and batch size on v3; defaults may differ from 2.x.',\n          'Review the trigger poll settings on v3 and set interval/batch size explicitly if volume matters.');\n      }\n    }\n\n    // 4) Trigger credential gaps\n    const looksLikeTrigger = type.endsWith('Trigger');\n    if (looksLikeTrigger && !credentialExempt.includes(type) && !hasUsableCredential(node)) {\n      addFinding(wf, node, 'WARNING',\n        'Trigger has no credential selected — on v3 it may receive nothing silently.',\n        'Select (or create) the credential this trigger needs, then send a test event to confirm it fires.');\n    }\n  }\n}\n\nconst blockerCount = findings.filter(f => f.json.severity === 'BLOCKER').length;\nconst warningCount = findings.filter(f => f.json.severity === 'WARNING').length;\nconst infoCount = findings.filter(f => f.json.severity === 'INFO').length;\n\nconst summary = { json: {\n  itemType: 'summary',\n  scannedAt,\n  totalWorkflowsScanned: workflows.length,\n  totalNodesChecked: nodesChecked,\n  totalFindings: findings.length,\n  blockerCount,\n  warningCount,\n  infoCount,\n  hasActionable: (blockerCount + warningCount) > 0,\n}};\n\nreturn [...findings, summary];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6e395968-bdd5-42c7-a9f0-f96a40da24ee",
+      "name": "Audit: TypeVersion Drift & Trigger Gaps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convert audit findings into sheet rows. A clean scan still logs one row.\nconst items = $input.all().map(i => i.json);\nconst findings = items.filter(i => i.itemType === 'finding');\nconst summary = items.find(i => i.itemType === 'summary') || {};\nconst scannedAt = summary.scannedAt || new Date().toISOString();\n\nif (findings.length) {\n  return findings.map(f => ({ json: {\n    finding_id: f.findingId,\n    scanned_at: f.scannedAt,\n    workflow_id: f.workflowId,\n    workflow_name: f.workflowName,\n    node_name: f.nodeName,\n    node_type: f.nodeType,\n    type_version: f.typeVersion,\n    severity: f.severity,\n    finding: f.finding,\n    recommended_fix: f.recommendedFix,\n    ai_fix_plan: '',\n    status: 'NEW',\n  }}));\n}\n\nreturn [{ json: {\n  finding_id: `V3-${scannedAt.slice(0, 10).replace(/-/g, '')}-CLEAN`,\n  scanned_at: scannedAt,\n  workflow_id: '',\n  workflow_name: '(all workflows)',\n  node_name: '',\n  node_type: '',\n  type_version: '',\n  severity: 'INFO',\n  finding: `Clean scan — ${summary.totalWorkflowsScanned || 0} workflows checked, no drift findings.`,\n  recommended_fix: 'No action needed.',\n  ai_fix_plan: '',\n  status: 'DONE',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6ba57274-646a-49f9-b308-0b44adc8aee9",
+      "name": "Prepare Sheet Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config: Instance & Audit Settings').first().json.findingsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config: Instance & Audit Settings').first().json.findingsSheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "finding_id": "={{ $json.finding_id }}",
+            "scanned_at": "={{ $json.scanned_at }}",
+            "workflow_id": "={{ $json.workflow_id }}",
+            "workflow_name": "={{ $json.workflow_name }}",
+            "node_name": "={{ $json.node_name }}",
+            "node_type": "={{ $json.node_type }}",
+            "type_version": "={{ $json.type_version }}",
+            "severity": "={{ $json.severity }}",
+            "finding": "={{ $json.finding }}",
+            "recommended_fix": "={{ $json.recommended_fix }}",
+            "ai_fix_plan": "={{ $json.ai_fix_plan }}",
+            "status": "={{ $json.status }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "83642db3-e40d-470b-be0a-1c7e78170a49",
+      "name": "Log Findings to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rebuild one routing item from the audit output: totals + findings JSON for the AI.\nconst auditItems = $('Audit: TypeVersion Drift & Trigger Gaps').all().map(i => i.json);\nconst summary = auditItems.find(i => i.itemType === 'summary') || {};\nconst findings = auditItems.filter(i => i.itemType === 'finding');\nconst actionable = findings.filter(f => f.severity === 'BLOCKER' || f.severity === 'WARNING');\nconst cfg = $('Config: Instance & Audit Settings').first().json;\n\nconst compact = actionable.map(f => ({\n  finding_id: f.findingId,\n  workflow_name: f.workflowName,\n  node_name: f.nodeName,\n  node_type: f.nodeType,\n  type_version: f.typeVersion,\n  severity: f.severity,\n  finding: f.finding,\n  recommended_fix: f.recommendedFix,\n}));\n\nconst topBlockers = findings\n  .filter(f => f.severity === 'BLOCKER')\n  .slice(0, 5)\n  .map(f => `${f.workflowName} / ${f.nodeName} (${f.nodeType} v${f.typeVersion})`);\n\nreturn [{ json: {\n  itemType: 'summary',\n  scannedAt: summary.scannedAt || new Date().toISOString(),\n  totalWorkflowsScanned: summary.totalWorkflowsScanned || 0,\n  totalNodesChecked: summary.totalNodesChecked || 0,\n  totalFindings: summary.totalFindings || findings.length,\n  blockerCount: summary.blockerCount || 0,\n  warningCount: summary.warningCount || 0,\n  infoCount: summary.infoCount || 0,\n  hasActionable: actionable.length > 0,\n  findingsJson: JSON.stringify(compact, null, 2),\n  topBlockers,\n  findingsSheetId: cfg.findingsSheetId || '',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "1407c5bc-3144-4107-9285-afbf9594d3bc",
+      "name": "Restore Summary for Routing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-actionable",
+              "leftValue": "={{ $json.blockerCount + $json.warningCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "larger",
+                "name": "filter.operator.number.larger"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "31e7b872-1413-48ed-a9b3-dbe3ca9ad95f",
+      "name": "Any BLOCKER or WARNING findings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an n8n 3.0 migration expert. You receive audit findings about node typeVersion drift, silent behavior changes, trigger credential gaps, and polling-volume risks on an n8n instance that now runs v3.\n\nRules:\n- Use ONLY the findings provided in the user message. Never invent findings, workflows, or nodes.\n- Never invent node versions beyond what appears in the findings (type_version and recommended_fix fields).\n- For every BLOCKER and WARNING finding, give concrete, ordered fix steps a user can follow in the n8n editor (open the workflow, open the node, change X, re-save, test).\n- Rate effort honestly: quick = a settings change, medium = rebuild or re-credential one node, deep = redesign part of the workflow.\n- quick_wins: fixes that take under five minutes.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Scan summary: {{ $json.totalWorkflowsScanned }} workflows scanned, {{ $json.totalNodesChecked }} nodes checked. Findings: {{ $json.blockerCount }} BLOCKER, {{ $json.warningCount }} WARNING, {{ $json.infoCount }} INFO.\n\nActionable findings (JSON):\n{{ $json.findingsJson }}\n\nWrite a fix plan covering every finding above."
+      },
+      "id": "394d4bd6-3efb-4120-b85d-35d54a0003e1",
+      "name": "AI Fix Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "08ec3b2c-9443-4fdf-837f-d5f4bdd277de",
+      "name": "OpenAI Chat Model — Fix Planner",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"overall_risk\": \"LOW / MEDIUM / HIGH / CRITICAL — one-line justification\",\n  \"fix_plan\": [\n    {\n      \"workflow_name\": \"workflow name exactly as in the findings\",\n      \"node_name\": \"node name exactly as in the findings\",\n      \"severity\": \"BLOCKER or WARNING\",\n      \"fix_steps\": [\"step 1\", \"step 2\"],\n      \"effort\": \"quick|medium|deep\"\n    }\n  ],\n  \"quick_wins\": [\"one-line fixes that take under five minutes\"],\n  \"summary\": \"2-3 sentence plain-language summary of the migration risk\"\n}"
+      },
+      "id": "d599c1a5-865b-4806-9211-00933b77622e",
+      "name": "Structured Output Parser — Fix Plan",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Match the AI fix plan back to finding IDs — one output item per actionable finding.\n// Findings the AI skipped still get their rule-based recommended fix, so no row is left without a plan.\nconst ai = ($input.first().json || {}).output || {};\nconst plan = Array.isArray(ai.fix_plan) ? ai.fix_plan : [];\n\nconst auditItems = $('Audit: TypeVersion Drift & Trigger Gaps').all().map(i => i.json);\nconst actionable = auditItems.filter(i => i.itemType === 'finding' && (i.severity === 'BLOCKER' || i.severity === 'WARNING'));\n\n// Queue plan entries by workflow|node so duplicate node names still match one-to-one.\nconst queues = new Map();\nfor (const entry of plan) {\n  const key = `${entry.workflow_name || ''}|${entry.node_name || ''}`;\n  if (!queues.has(key)) queues.set(key, []);\n  queues.get(key).push(entry);\n}\n\nreturn actionable.map(f => {\n  const key = `${f.workflowName}|${f.nodeName}`;\n  const entry = (queues.get(key) || []).shift();\n  let planText;\n  if (entry && Array.isArray(entry.fix_steps) && entry.fix_steps.length) {\n    planText = entry.fix_steps.map((s, i) => `${i + 1}. ${s}`).join('\\n');\n    if (entry.effort) planText += `\\nEffort: ${entry.effort}`;\n  } else {\n    planText = f.recommendedFix || 'Review this node against the v3 drift rules.';\n  }\n  return { json: {\n    finding_id: f.findingId,\n    workflow_name: f.workflowName,\n    node_name: f.nodeName,\n    severity: f.severity,\n    ai_fix_plan: planText,\n    status: 'FIX_PLANNED',\n    overall_risk: ai.overall_risk || '',\n    ai_summary: ai.summary || '',\n    quick_wins: Array.isArray(ai.quick_wins) ? ai.quick_wins : [],\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "a88cbaae-0a36-4887-a7e8-9258ebf7a1e0",
+      "name": "Explode Fix Plan Per Finding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config: Instance & Audit Settings').first().json.findingsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config: Instance & Audit Settings').first().json.findingsSheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "finding_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "finding_id": "={{ $json.finding_id }}",
+            "ai_fix_plan": "={{ $json.ai_fix_plan }}",
+            "status": "FIX_PLANNED"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "61b01035-b9ea-4bca-9a9e-79811d28bf76",
+      "name": "Update Sheet with AI Fix Plan",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the Telegram audit summary (actionable path).\nconst summary = $('Restore Summary for Routing').first().json;\nconst items = $input.all().map(i => i.json);\nconst first = items[0] || {};\nconst date = (summary.scannedAt || new Date().toISOString()).slice(0, 10);\n\nconst lines = [\n  `\\u{1F50D} *n8n v3 Drift Audit \\u2014 ${date}*`,\n  ``,\n  `\\u{1F4CB} ${summary.totalWorkflowsScanned} workflows scanned, ${summary.totalNodesChecked} nodes checked`,\n  `\\u{1F6D1} BLOCKER: ${summary.blockerCount}  \\u26A0\\uFE0F WARNING: ${summary.warningCount}  \\u2139\\uFE0F INFO: ${summary.infoCount}`,\n];\nif (first.overall_risk) lines.push(`\\u{1F4CA} Overall risk: ${first.overall_risk}`);\nif (Array.isArray(summary.topBlockers) && summary.topBlockers.length) {\n  lines.push(``, `*Top blockers:*`);\n  for (const b of summary.topBlockers) lines.push(`\\u2022 ${b}`);\n}\nif (first.ai_summary) lines.push(``, first.ai_summary);\nif (Array.isArray(first.quick_wins) && first.quick_wins.length) {\n  lines.push(``, `*Quick wins:*`);\n  for (const q of first.quick_wins.slice(0, 5)) lines.push(`\\u2022 ${q}`);\n}\nlines.push(``, `\\u{1F4C4} Fix plans are in the Findings sheet (status FIX_PLANNED). Mark rows DONE as you apply each fix.`);\nif (summary.findingsSheetId && !String(summary.findingsSheetId).startsWith('PASTE_')) {\n  lines.push(`Sheet: https://docs.google.com/spreadsheets/d/${summary.findingsSheetId}`);\n}\n\nreturn [{ json: { telegramText: lines.join('\\n').slice(0, 4000) } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7362e1eb-4487-4473-8ca8-992487b8777f",
+      "name": "Build Telegram Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the Telegram clean-scan notice (no BLOCKER/WARNING path).\nconst summary = $input.first().json;\nconst date = (summary.scannedAt || new Date().toISOString()).slice(0, 10);\nconst lines = [\n  `\\u2705 *n8n v3 Drift Audit \\u2014 ${date}*`,\n  ``,\n  `Clean scan: ${summary.totalWorkflowsScanned} workflows scanned, ${summary.totalNodesChecked} nodes checked.`,\n  `No BLOCKER or WARNING drift found (${summary.infoCount} INFO note(s) logged for volume review).`,\n  ``,\n  `\\u{1F4C4} The clean-scan row is in the Findings sheet. The auditor runs again tomorrow.`,\n];\nreturn [{ json: { telegramText: lines.join('\\n').slice(0, 4000) } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "18b20d26-8fce-4c82-9aa1-67a87443d10f",
+      "name": "Build Clean-Scan Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "02a7cbd9-59da-4241-a7b4-31a36cab50d6",
+      "name": "Merge — Combine Summary Paths",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3120,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config: Instance & Audit Settings').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramText }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "51fbf36d-2665-46ca-b842-f91eda3375ab",
+      "name": "Send Audit Summary to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Audit Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config: Instance & Audit Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Audit Now (Manual)": {
+      "main": [
+        [
+          {
+            "node": "Config: Instance & Audit Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: Instance & Audit Settings": {
+      "main": [
+        [
+          {
+            "node": "Config: v3 Drift Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: v3 Drift Rules": {
+      "main": [
+        [
+          {
+            "node": "Fetch All Workflows (n8n API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch All Workflows (n8n API)": {
+      "main": [
+        [
+          {
+            "node": "Audit: TypeVersion Drift & Trigger Gaps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit: TypeVersion Drift & Trigger Gaps": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sheet Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sheet Rows": {
+      "main": [
+        [
+          {
+            "node": "Log Findings to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Findings to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Restore Summary for Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Summary for Routing": {
+      "main": [
+        [
+          {
+            "node": "Any BLOCKER or WARNING findings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any BLOCKER or WARNING findings?": {
+      "main": [
+        [
+          {
+            "node": "AI Fix Planner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Clean-Scan Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Fix Planner": {
+      "main": [
+        [
+          {
+            "node": "Explode Fix Plan Per Finding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explode Fix Plan Per Finding": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet with AI Fix Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet with AI Fix Plan": {
+      "main": [
+        [
+          {
+            "node": "Build Telegram Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Telegram Summary": {
+      "main": [
+        [
+          {
+            "node": "Merge — Combine Summary Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Clean-Scan Message": {
+      "main": [
+        [
+          {
+            "node": "Merge — Combine Summary Paths",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — Combine Summary Paths": {
+      "main": [
+        [
+          {
+            "node": "Send Audit Summary to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Fix Planner": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Fix Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Fix Plan": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Fix Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

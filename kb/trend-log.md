@@ -1,3 +1,22 @@
+## 2026-12-18 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:27 UTC, top 25 of 433): only AI entry **"anthropic cofounder 2027 predictions" #3, 50K+, +1,000%, started 23h ago, Active** — this morning's pick, excluded for distinctness; rest sports/entertainment.
+- **Explore single-seed Classic, US 7d** ("AI agent" x2 renders, "n8n" x2, "MCP server" x4, "chatbot" x4, "AI automation", "AI workflow", "workflow automation" Rising disabled) + "n8n" US 30d (reCAPTCHA cleared) + "AI agent" Worldwide 7d + optional "ChatGPT"/"Claude"/"Gemini" US 7d: renders labeled, never merged; several Oops panels recovered by reload.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** skydive/gitlab/ai coding agent malware/linux 7.5 all Breakout, anthropic unhobbling +3,750% (Render A) / +3,500% (Render B), new gemini +600%, grokbot +200%. Worldwide: gitlab/skydive/agent 00k9 Breakout, linux +3,450%, meta muse india +800%.
+- **"ChatGPT" US 7d:** skydive cluster Breakout x3, **"chatgpt 6.3 astra" Breakout, "chatgpt 6.3" +3,650%, "chatgpt 6.3 astra release date" +3,500%, "chatgpt 6.3 astra ai" +3,050%, "astra ai" +1,100%, "astra 6.3 chatgpt" +800%**. **"Claude" US 7d:** dario training/claude corps/claude conjectures/**astra 6.3** Breakout, microsoft 365 +5,000%, widgets +2,300%, voice tools +2,250%.
+- **"n8n" US 7d Render B:** samsung galaxy/google ai studio/hugging face/ffmpeg/ngrok Breakout, n8n online +400%. **"Gemini" US 7d:** google ai studio x4 all Breakout. **"n8n" US 30d:** hermes agent/elevenlabs Breakout. **"MCP server" US 7d Render D:** t3 code +400%, finance MCP cluster +90–150%. **"chatbot"/"AI automation"/"AI workflow":** consumer/noise only.
+
+### PICKED — PUBLISHED 2026-12-18 (evening run)
+- **"astra 6.3" / "chatgpt 6.3 astra" (Breakout #4 for "Claude" US 7d; Breakout #4 + +3,650% cluster for "ChatGPT" US 7d; morning runner-up still rising)** → `gpt-63-astra-persistent-mode-n8n-deadline-budget-gate-pattern.md` — "GPT-6.3 Astra Can Work 24 Hours on One Request — Put a Deadline, a Budget and a Gate Around It in n8n". Distinct from morning Jack Clark pick; no prior Astra article. Verified Shipworthy + AI Acumen + Tech Insider read directly (all from OpenAI primary pages: Dec 11, 2026 release, gpt-6.3-astra, $8/$0.40/$40, 272k long-context cliff $16/$0.80/$60, 1.05M context, Persistent beta 24h deadline/clock tool/background, Codex off-by-default infinity button, math 67.3%→78.5% at 44.1 min→13.1h, KernelGen 60.8%→76.5%, Respecting Warnings regression 17.4%→29.3%, 3x usage, Copilot GA). Catches central — vendor benchmarks, Fable higher on 2 of 4 rows, no budget knob, Codex cap undocumented, beta; pattern-verified not live-tested. Template link `/templates/ai-agent-safety-guard/` beside budget-guard step.
+
+### Skipped
+- "anthropic cofounder 2027 predictions" — published this morning; never twice in a day. skydive/gitlab/malware/linux/unhobbling/gemini/meta muse/ngrok — published Dec 15/12/16/12/14/16/17/14, no fresher dated development.
+- "google ai studio" Breakout — Dec 17 Managed Agents sandbox preview is real and fresh; runner-up, Astra cluster stronger (multi-seed Breakout + quantified +3,000% variants + morning-flagged continuity). Flag for next run if still rising.
+- "anthropic claude microsoft 365 update" +5,000% / widgets / voice — Dec 14–16 Claude batch real, but morning already published Anthropic; Astra cleaner distinct. "hermes agent"/finance MCP — covered/weak. Noise: samsung/sushi/cake/pizza/laptop.
+
 ## 2026-12-18 — MORNING run (~08:50 IST / 03:20 UTC)
 
 ### Checked

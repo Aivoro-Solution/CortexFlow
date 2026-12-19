@@ -96,7 +96,7 @@ Do not test the oracle itself against a production instance you do not own, and 
 
 ## Prevent it next time
 
-- **Pin versions, patch on advisory days.** n8n publishes security updates roughly every two weeks; the December 10 batch fixed eight advisories at once. Floating tags plus a monthly upgrade habit is how instances sit exposed between batches.
+- **Pin versions, patch on advisory days.** n8n publishes security updates roughly every two weeks; the December 10 batch fixed eight advisories at once. Floating tags plus a monthly upgrade habit is how instances sit exposed between batches. The same batch's sandbox escape is covered in [Fix n8n CVE-2026-149414: Expression Sandbox Escape Patch (2.49.2 / 3.4.0)](/blog/fix-n8n-cve-2026-149414-sandbox-escape-patch/).
 - **Keep the editor off the open internet** where you can. The callback must be reachable for OAuth to work; the editor and API do not have to share that exposure.
 - **Rate-limit unauthenticated endpoints by default** at the proxy, not after an advisory names one.
 - **Treat ciphertexts as sensitive.** Values encrypted with the instance key should not travel in logs, screenshots or support tickets.
@@ -108,4 +108,4 @@ Do not test the oracle itself against a production instance you do not own, and 
 3. **The attacker needs an instance-key ciphertext first** — keep encrypted values out of logs and tickets, and rate-limit the callback to starve the oracle.
 4. **Workarounds only buy time** — trusted users, network controls and proxy rate limits do not fully remediate; the upgrade does.
 
-Next: check the other December 10 advisories against the same version number — if this patch moved you to 2.50.9 or 3.5.6, the prototype pollution and credential XSS flaws are closed by the same upgrade.
+Next: check the other December 10 advisories against the same version number — if this patch moved you to 2.50.9 or 3.5.6, the prototype pollution and credential XSS flaws are closed by the same upgrade; the audit steps for those two flaws are in [Fix n8n Prototype Pollution and Credential XSS: Patch to 2.50.9 / 3.5.6](/blog/fix-n8n-prototype-pollution-credential-xss-patch-dec-10/).

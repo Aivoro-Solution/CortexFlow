@@ -124,6 +124,6 @@ Keep n8n current when a provider ships a new API generation — this failure cam
 3. **The HTTP workaround needs three things:** `POST /namespaces/<NAMESPACE>/documents/search`, the `X-Pinecone-API-Version: 2026-07` header, and `include_fields` naming your text field.
 4. **A classic index dodges the bug entirely.** Create it with `X-Pinecone-Api-Version: 2026-04` pinned, match the dimension to your embeddings model, and re-ingest.
 
-Next step: check your n8n version today. If it is below 2.47.6 / 2.48.3 and you use Pinecone retrieval, schedule the upgrade — then run the Step 4 question against a document-schema index to confirm retrieval returns content.
+Next step: check your n8n version today. If it is below 2.47.6 / 2.48.3 and you use Pinecone retrieval, schedule the upgrade — then run the Step 4 question against a document-schema index to confirm retrieval returns content. Once retrieval is healthy again, the [RAG Chatbot — Google Drive + Gemini + Pinecone](/templates/rag-chatbot-drive-gemini-pinecone/) template shows the full loop: Drive files auto-ingest into Pinecone and Gemini answers with citations.
 
 *Sources: [n8n community thread — Pinecone Vector Store node fails on indexes with the new document schema](https://community.n8n.io/t/pinecone-vector-store-node-fails-on-indexes-with-the-new-document-schema/323826); [PR #43650 — search document-schema indexes through the documents API](https://github.com/n8n-io/n8n/pull/43650).*

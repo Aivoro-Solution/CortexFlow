@@ -68,7 +68,7 @@ n8n nodes have a **Retry on fail** setting in the node's Settings tab: enable it
 
 The AI Agent node takes one chat model, so the fallback lives one level up: put the agent call in a sub-workflow, and catch its failure with an [Error Trigger](https://docs.n8n.io/) workflow — n8n's built-in node that starts a workflow when another workflow errors. The error workflow can then invoke the same sub-workflow with a different model attached (OpenAI's GPT or Google's Gemini, via their chat model nodes), or route the request to a simpler, non-agent path: a templated reply, a summary instead of a full draft, a ticket instead of an answer.
 
-Two honest limits. First, the fallback model will answer differently — prompts tuned for Claude do not transfer verbatim, so test the fallback path with real inputs before you need it. Second, a fallback is a cost decision: you are paying for a second provider's capacity to sit idle. For a workflow that answers customers, that is cheap insurance. For a nightly summariser, a queue (step 4) is cheaper than a second model.
+Two honest limits. First, the fallback model will answer differently — prompts tuned for Claude do not transfer verbatim, so test the fallback path with real inputs before you need it. Second, a fallback is a cost decision: you are paying for a second provider's capacity to sit idle. For a workflow that answers customers, that is cheap insurance. For a nightly summariser, a queue (step 4) is cheaper than a second model. Price that idle capacity against your run volume with our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) — for low-volume workflows the queue wins on arithmetic, not instinct.
 
 ### 4. Queue the request, then replay it idempotently
 

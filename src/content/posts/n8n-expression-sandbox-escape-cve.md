@@ -130,7 +130,7 @@ Do these only as a bridge to the upgrade, not instead of it.
 2. **CVE-2026-44790 (CVSS 9.4):** an argument-injection flaw disclosed the same day — thinner public detail, higher severity; patch in the same window.
 3. **Fix versions: 1.123.76, 2.37.7, 2.38.2** — match your release line; back up data + `N8N_ENCRYPTION_KEY` first.
 4. **Multi-user instances are the high-risk case** — anyone with workflow-edit rights is an expression author.
-5. **The pattern repeats:** agent and automation control planes concentrate credentials and tool access, so classic bug classes (sandbox escapes, argument injection) keep landing there. My earlier pieces on the n8n October security update and the GitLab AI Gateway flaw are the same story from different angles.
+5. **The pattern repeats:** agent and automation control planes concentrate credentials and tool access, so classic bug classes (sandbox escapes, argument injection) keep landing there. My earlier pieces on the n8n October security update and the GitLab AI Gateway flaw are the same story from different angles. The December batch brought another expression sandbox escape — see [Fix n8n CVE-2026-149414: Expression Sandbox Escape Patch (2.49.2 / 3.4.0)](/blog/fix-n8n-cve-2026-149414-sandbox-escape-patch/).
 
 Next: check which of your n8n members hold workflow-edit rights right now, and whether any of them shouldn't. The patch closes the hole; the permission audit closes the habit.
 

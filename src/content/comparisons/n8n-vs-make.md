@@ -1,6 +1,6 @@
 ---
 title: "n8n vs Make in 2026: Honest Comparison (Pricing, AI Agents, Verdict)"
-description: "n8n vs Make compared on Dec 2026 pricing (executions vs credits), visual building, AI agents, and self-hosting. Real billing math plus a clear verdict by use case."
+description: "n8n vs Make on Dec 2026 pricing (executions vs credits), AI agents, and self-hosting — real billing math plus a clear verdict by use case."
 date: 2026-10-04
 updated: 2026-12-19
 tool_a: "n8n"

@@ -84,3 +84,36 @@ Steps:
 - **More action types** — the guard is action-agnostic: `send_email`, `send_slack_message`, `create_charge`, `create_booking`, `open_ticket` all work the same way, because the idempotency key and the AI review only look at the client, type, recipient, and payload. Add new types by teaching your *target endpoint* to handle them — the guard itself needs no changes.
 - **Alerting beyond Telegram** — the two Telegram nodes are the only notification step. Swap `Telegram — Guard Blocked Alert` for a Slack or PagerDuty node if a blocked payment or a tripped kill switch should wake someone up.
 - **Companion template** — if the action is specifically an invoice payment, pair this guard with our [Invoice Auto-Pay Guardian](/templates/invoice-auto-pay-guardian/), which adds a 3-way invoice/PO/receiving match and per-payment caps on top of the same idempotency idea.
+
+## What it blocks: worked examples
+
+| Scenario | What the guard does | Ledger status |
+|---|---|---|
+| A workflow retries and re-sends the same invoice email | Same idempotency key seen twice → second send never executes | `BLOCKED_DUPLICATE` |
+| An agent loop starts firing actions at 3 AM | Hourly cap reached → everything after the cap is refused until the window passes | `BLOCKED_RATE` |
+| A client's agent burns tokens faster than planned | Estimated cost would cross the monthly budget → action refused before spend | `BLOCKED_BUDGET` |
+| You spot misbehavior and flip the kill switch | Every call blocked instantly, reason logged, Telegram alerted | `BLOCKED_KILLSWITCH` |
+| An agent tries to email 500 recipients at once | AI risk review scores it high-risk → blocked even though mechanical checks passed | `BLOCKED_AGENT` |
+| Target API returns an error after executing | Response not confirmed → marked failed, never silently "done" | `FAILED` |
+
+## FAQ
+
+### Does the guard slow my workflows down?
+
+Barely. The four mechanical checks are a Sheets read plus a Code node — typically well under a second. The AI risk review adds one small gpt-4o-mini call (usually 1–3 seconds). For actions where even that is too slow, lower `risk_block_threshold` reliance by pre-approving known-safe action types in the agent's system message, or run the guard asynchronously for non-critical actions.
+
+### What if two identical actions are legitimately needed twice?
+
+Idempotency keys are built from client + action type + recipient + payload. Two genuinely separate actions (different invoice, different message body) produce different keys and both execute. If you truly need the *same* payload sent twice — a deliberate resend — include a distinguishing field in the payload (for example a `resend_of` reference or a timestamp) so the key differs.
+
+### Can the guard protect actions that don't go through an API?
+
+The guard executes through one HTTP POST to your `target_endpoint_url`. Anything reachable by webhook works: another n8n workflow, your own API, or a service webhook. For actions inside n8n itself (send an email node, create a ticket node), point the target endpoint at a small "executor" workflow's webhook that performs the action and returns a JSON confirmation.
+
+### What happens if the guard itself is down?
+
+Callers get no response (or a timeout) and should treat that as "not allowed" — fail closed. Design your calling workflows so a guard timeout means *do nothing and alert*, never "proceed anyway". The ledger also gives you a full audit trail of every decision once the guard is back.
+
+### How is this different from a human approval step?
+
+Approval steps ask a person; this guard enforces machine-checkable rules (duplicates, budgets, rate caps, kill switch) plus an AI risk review, instantly and at 3 AM. They compose well: run the guard first, and only escalate to a human when the guard blocks or the risk score is borderline. Our [Fail-Closed Human Approval Guard](/templates/approval-timeout-fail-closed-guard/) covers the human side — timeouts, late approvals, and stale snapshots.

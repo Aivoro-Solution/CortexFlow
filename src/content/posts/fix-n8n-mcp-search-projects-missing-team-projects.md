@@ -90,21 +90,21 @@ In a fresh MCP session, ask for something that requires the missing project, usi
 List the workflows in the Sales Prospecting project.
 ```
 
-You should see the agent either use your mapped ID directly or call `search_workflows` with the `projectId` — and return the real workflow list. If the agent still calls `search_projects`, gets nothing, and reports the project missing, your instruction file is not being loaded by that client; check where that client reads its project instructions and move the map there.
+You should see the agent either use your mapped ID directly or call `search_workflows` with the `projectId` — and return the real workflow list. If the agent still calls `search_projects`, gets nothing, and reports the project missing, your instruction file is not being loaded by that client; check where that client reads its project instructions and move the map there. Once the agent can reach the project, verify its edits actually landed before trusting them: [setNodeParameter silently ignoring nested-path edits](/blog/fix-n8n-mcp-set-node-parameter-nested-path/) reports success while the workflow keeps running the old value, so a read-back plus a test execution is the real confirmation after any MCP edit.
 
 ## What will not help
 
 Save yourself the loops the reporter already closed:
 
 - **Re-adding yourself as a member** — `withoutInstanceAdmins` drops owners/admins from the add request by design, so no relation row is ever written. The UI may show you as a member; the ledger stays empty.
-- **Re-authenticating the MCP client or toggling MCP off/on** — the result set is computed from the database on every call; session state changes nothing.
+- **Re-authenticating the MCP client or toggling MCP off/on** — the result set is computed from the database on every call; session state changes nothing. (If the connection itself is failing with a blank `Streamable HTTP error` instead of returning empty results, that is a different bug — [the MCP Client error that hides the HTTP status](/blog/fix-n8n-mcp-client-error-hides-http-status/) — and re-authenticating may well be the fix there.)
 - **Upgrading** — as of December 17, 2026 there is no fixed release; issue #47923 is open under Linear GHC-9974. Upgrading is still good hygiene, just not this fix.
 
 ## Prevent it next time
 
 - **Keep the name → ID map as your source of truth** for shared team projects until the upstream fix ships, and add each new team project to it at creation time — the ID is in the URL the moment the project exists.
 - **Watch [issue #47923](https://github.com/n8n-io/n8n/issues/47923)** (GHC-9974). The proper fix is on n8n's side: discovery should treat owners/admins as implicit members, the same way access checks already do. When a release names GHC-9974, upgrade, then re-test with a bare `search_projects({ type: "team" })` and retire the map entries that discovery now returns.
-- **If you administer MCP access for a team**, tell owner/admin users up front that their project list is creator-filtered. Otherwise every admin's first agent session starts with a phantom "project not found" investigation.
+- **If you administer MCP access for a team**, tell owner/admin users up front that their project list is creator-filtered. Otherwise every admin's first agent session starts with a phantom "project not found" investigation. Keep [the MCP + n8n troubleshooting checklist](/blog/mcp-n8n-troubleshooting/) next to the ID map, so the next "project not found" report gets sorted into discovery, access, or connection trouble in one pass.
 
 ## Key Takeaways
 

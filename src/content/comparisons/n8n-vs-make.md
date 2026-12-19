@@ -1,5 +1,5 @@
 ---
-title: "n8n vs Make in 2026: Honest Comparison (Pricing, AI Agents, Verdict)"
+title: "n8n vs Make (2026): Pricing, AI Agents, Verdict"
 description: "n8n vs Make on Dec 2026 pricing (executions vs credits), AI agents, and self-hosting — real billing math plus a clear verdict by use case."
 date: 2026-10-04
 updated: 2026-12-19
@@ -62,7 +62,7 @@ If "AI agent" to you means a smart assistant wired into your tools, Make is fast
 
 ## Self-hosting and data control
 
-n8n self-hosts; Make doesn't. Same story as the Zapier comparison: if data residency, compliance, or keeping customer data off third-party clouds matters, n8n is the answer. Docker is the standard self-hosting path — our [npm-to-Docker migration guide](/blog/n8n-npm-to-docker-migration/) covers moving an existing install without losing credentials or history.
+n8n self-hosts; Make doesn't. Same story as [the Zapier comparison](/compare/n8n-vs-zapier/): if data residency, compliance, or keeping customer data off third-party clouds matters, n8n is the answer. Docker is the standard self-hosting path — our [npm-to-Docker migration guide](/blog/n8n-npm-to-docker-migration/) covers moving an existing install without losing credentials or history.
 
 ## Reliability and error handling
 

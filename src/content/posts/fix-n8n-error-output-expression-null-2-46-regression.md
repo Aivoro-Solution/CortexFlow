@@ -70,6 +70,8 @@ Publish the workflow and call the **production** webhook URL (not the test URL).
 - All three return the error — your null comes from somewhere else (check whether the node actually errored, and whether the expression references the right node name).
 - All three return `null` — the error output branch is not running at all. Check the failing node's **On Error** setting is actually "Continue (using error output)" and that the workflow is published, not just saved.
 
+If instead the execution view is empty and no node ran at all, check for [“Regular Expression Execution Timed Out” aborting before the first node](/blog/fix-n8n-regular-expression-execution-timed-out-before-first-node/) — that preflight failure leaves empty run data rather than a null expression result.
+
 > **Warning:** Do not test this with the editor's "Execute workflow" button or the test webhook URL. Those paths do not reproduce the bug — only a published workflow called on its production webhook URL fails.
 
 ## Step 2 - Workaround A: switch to the legacy expression engine
@@ -97,7 +99,7 @@ Here is what each part does:
 - `N8N_EXPRESSION_ENGINE=legacy` tells n8n to evaluate expressions with the pre-2.46 engine, which does not serialize `runData` across an isolate boundary, so the `Error` object never has to be cloned.
 - The restart is required — n8n reads this variable at startup, and changing it in a running container does nothing.
 
-**What does not work:** the reporter also tested `N8N_EXPRESSION_ENGINE_ALLOW_WEBHOOK_ISOLATE_SKIP=false`, `N8N_EXPRESSION_ENGINE_LAZY_ACQUIRE=false`, and `N8N_EXPRESSION_ENGINE_NATIVE_EVALUATION=false` on 2.47.5. None of them changed the result. Do not spend time on those toggles.
+**What does not work:** the reporter also tested `N8N_EXPRESSION_ENGINE_ALLOW_WEBHOOK_ISOLATE_SKIP=false`, `N8N_EXPRESSION_ENGINE_LAZY_ACQUIRE=false`, and `N8N_EXPRESSION_ENGINE_NATIVE_EVALUATION=false` on 2.47.5. None of them changed the result. Do not spend time on those toggles. That `LAZY_ACQUIRE` toggle does fix a different VM-engine symptom — [webhook latency spikes from VM expression-isolate cold starts](/blog/fix-n8n-webhook-vm-isolate-latency/) — but it does not change error-output cloning.
 
 **The trade-off, stated plainly:** n8n marks the legacy engine as soon to be deprecated. This workaround buys you working error handling today, but it is not a permanent home. Treat it as a bridge until the fix lands in a 2.4x release, and re-test the default engine after every upgrade. If you cannot accept a deprecated engine even temporarily, use Workaround B instead.
 

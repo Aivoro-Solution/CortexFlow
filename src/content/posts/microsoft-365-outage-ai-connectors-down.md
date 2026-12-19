@@ -78,7 +78,7 @@ When a tool call fails, park the job in a queue instead of discarding it — n8n
 
 ### 4. Keep a fallback channel that doesn't sign in through Microsoft 365
 
-The outage took sign-in down with the apps. A fallback that authenticates via Microsoft 365 is not a fallback. Your alert channel, your status page check, and your manual override should all work when Microsoft is dark. For the fallback workflow itself, host it somewhere else entirely — a self-hosted n8n instance, or a second platform such as [Make](https://www.make.com/en/register?pc=cortexflow) — so one provider's outage does not stop both the primary and the backup.
+The outage took sign-in down with the apps. A fallback that authenticates via Microsoft 365 is not a fallback. Your alert channel, your status page check, and your manual override should all work when Microsoft is dark. For the fallback workflow itself, host it somewhere else entirely — a self-hosted n8n instance, or a second platform such as [Make](https://www.make.com/en/register?pc=cortexflow) — so one provider's outage does not stop both the primary and the backup. If Make is your candidate fallback, our [n8n vs Make comparison](/compare/n8n-vs-make/) lays out where the two differ before you commit.
 
 ### 5. Drain the queue with a human in the loop
 

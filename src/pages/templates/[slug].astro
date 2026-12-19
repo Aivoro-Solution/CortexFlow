@@ -312,6 +312,16 @@ const jsonLd = {
   datePublished: t.data.date.toISOString(),
   mainEntityOfPage: new URL(url, SITE.url).toString(),
 };
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).toString() },
+    { "@type": "ListItem", position: 2, name: "Templates", item: new URL("/templates/", SITE.url).toString() },
+    { "@type": "ListItem", position: 3, name: t.data.title, item: new URL(url, SITE.url).toString() },
+  ],
+};
 ---
 
 <BaseLayout
@@ -323,6 +333,7 @@ const jsonLd = {
   modifiedTime={(t.data.updated ?? t.data.date).toISOString()}
 >
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 
   <div class="prose-wrap">
     <section class="section prose">

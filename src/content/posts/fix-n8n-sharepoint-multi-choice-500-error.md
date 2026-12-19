@@ -52,7 +52,7 @@ Before rebuilding anything, run the one-minute test so you are not chasing a dif
 
 1. In the same list, create an item through the SharePoint node using only single-choice and text columns — leave the multi-choice column out. It should succeed.
 2. Add the multi-choice column back with any value. If the node now fails with the HTTP 500 above, you have this bug.
-3. If step 1 also fails, check the app registration first: a 403 means permissions, a 401 means the credential itself. This article's fix will not help those.
+3. If step 1 also fails, check the app registration first: a 403 means permissions, a 401 means the credential itself. This article's fix will not help those. (A 403 that only appears an hour after connecting points at the credential's token refresh instead — see [Microsoft OAuth2 token refresh failing with 403 TokenExpired](/blog/fix-n8n-microsoft-oauth2-403-token-refresh/). And if the column list itself will not load on a brand-new node, that is the separate [resource mapper showing no fields on the first node](/blog/fix-n8n-resource-mapper-no-fields-first-node/) timing bug, not a SharePoint problem.)
 
 If the column is single-choice, you do not have this bug at all — the node handles those correctly. And if your list has no multi-choice column, none of this applies.
 

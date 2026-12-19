@@ -104,6 +104,8 @@ Then reinstall the affected node from Settings → Community Nodes. Removing `pa
 
 **Verify it worked:** after the restart, the node should load without the error, and a fresh install of the same package should complete. Always restart n8n after modifying anything in `/home/node/.n8n/nodes` — the directory is only read at startup.
 
+One boundary to keep in mind: if the node that fails to load is a **built-in** one, your community packages are not the cause. The [FTP node "Class could not be found" failure on 1.123.105/106](/blog/fix-n8n-ftp-node-class-could-not-be-found/), for example, is an n8n packaging bug where the module throws at load — clearing community files will not touch it; only a version move fixes it.
+
 ## Fix 3 — Uninstall the community node that breaks your AI nodes (the invisible conflict)
 
 This is the nastiest variant, because the error message points at the wrong node. You install a community node — in one documented case, the Photon iMessage node (`n8nnodesimessage@1.0.1`) — and suddenly your OpenAI Chat Model and AI Agent nodes fail with:

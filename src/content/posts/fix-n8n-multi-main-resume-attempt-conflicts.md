@@ -51,7 +51,7 @@ Check three things before changing anything:
 2. **The budget.** Check `N8N_EXECUTIONS_MAX_RESUME_ATTEMPTS` on every main. A value of `1` confirms Gap 2 exposure; mismatched values across mains make both gaps harder to reason about.
 3. **The chain shape.** The child shows `success`, the parent shows `waiting` or `crashed`, the child contains a Wait node, and its Save Successful Production Executions is "Don't Save".
 
-> **Note:** If you run a single main, this is not your bug — the cross-process conflict cannot happen. A single-main parent stuck on `waiting` after a successful child is the race in [the earlier article](/blog/fix-n8n-parent-execution-stuck-waiting-sub-workflow/), with different fixes.
+> **Note:** If you run a single main, this is not your bug — the cross-process conflict cannot happen. A single-main parent stuck on `waiting` after a successful child is the race in [the earlier article](/blog/fix-n8n-parent-execution-stuck-waiting-sub-workflow/), with different fixes. And a waiting state in the editor after a successful test submission — the [Form Trigger editor stuck on “Waiting for you to submit the form”](/blog/fix-n8n-form-trigger-editor-stuck-waiting-submit/) — is a missing push notification, not a parked execution at all.
 
 ## Step 2 - Never run multi-main with a resume budget of 1
 
@@ -100,7 +100,7 @@ Because the race needs the child to finish inside the sweep's inspection window,
 ## Prevent it next time
 
 - **Audit the budget wherever mains are defined:** `N8N_EXECUTIONS_MAX_RESUME_ATTEMPTS=1` and multi-main should never coexist. Treat a `1` in any main's env as a configuration bug.
-- **Alert on the log lines, not the status:** a parent stuck on `waiting` looks like a parent legitimately waiting. Alert on `Parent execution not claimable` and on executions marked `crashed` with the resume-limit warning.
+- **Alert on the log lines, not the status:** a parent stuck on `waiting` looks like a parent legitimately waiting. Alert on `Parent execution not claimable` and on executions marked `crashed` with the resume-limit warning. Scaling execution handling has a sibling silent failure worth alerting on too: [cancelling a queued execution breaking your concurrency limit](/blog/fix-n8n-cancelling-queued-execution-breaks-concurrency-limit/), where the next queued run starts while every slot is still full.
 - **Keep critical chains on the resume-URL pattern** until the GHC-9836 fix ships in a release you run — it removes the race instead of narrowing it.
 - **Upgrade mains together:** mixed versions across mains make claim behaviour differ per process, which is the last thing a cross-process race needs.
 

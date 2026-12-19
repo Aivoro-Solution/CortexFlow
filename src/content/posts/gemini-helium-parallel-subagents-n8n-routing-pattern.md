@@ -44,7 +44,7 @@ Google's headline is precise enough to test: at its default thinking setting, He
 | GraphWalks, 256k–1M tokens | 86.8% | 58.5% |
 | Agent Arena Index median time / cost per task | 43% less time, 17% lower cost; $1.25 median | $2.42 median (larger rivals) |
 
-Read that table the way you would read any vendor table. The Artificial Analysis and Zapier figures come from outside harnesses, which is stronger than a purely internal claim. The coding cost and speed figures are Google's internal live tests, with no published sample size, and "estimated" is doing real work in the cost line. The GraphWalks jump (86.8% vs 58.5%) is the most builder-relevant number in the set: long-context retrieval over 256k–1M tokens is where document-heavy automations quietly fail, and a near-30-point gain there matters more than another point of general intelligence.
+Read that table the way you would read any vendor table. The Artificial Analysis and Zapier figures come from outside harnesses, which is stronger than a purely internal claim. (If Zapier is on your shortlist as the automation layer itself, our [n8n vs Zapier comparison](/compare/n8n-vs-zapier/) prices the two side by side.) The coding cost and speed figures are Google's internal live tests, with no published sample size, and "estimated" is doing real work in the cost line. The GraphWalks jump (86.8% vs 58.5%) is the most builder-relevant number in the set: long-context retrieval over 256k–1M tokens is where document-heavy automations quietly fail, and a near-30-point gain there matters more than another point of general intelligence.
 
 ## Discipline is the real pitch
 

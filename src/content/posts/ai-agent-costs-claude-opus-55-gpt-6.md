@@ -50,7 +50,7 @@ Three n8n-specific cost controls that matter more than model choice: set **Max i
 
 ## Limits and what I did not test
 
-I did not run a benchmark — the per-run numbers are a transparent model, not measurements, and your token profile will differ. A 2-step classifier and a 20-step researcher differ by 10x in cost on the *same* model, which swamps the between-model differences. Subscription plans (ChatGPT, Claude Pro/Max) are metered separately from API billing and are not in this table. And the obvious one: this market reprices constantly — GPT-6.1 Sol itself is a week old as I write this. Re-check the provider pricing pages before you sign off on a budget.
+I did not run a benchmark — the per-run numbers are a transparent model, not measurements, and your token profile will differ. A 2-step classifier and a 20-step researcher differ by 10x in cost on the *same* model, which swamps the between-model differences. Subscription plans (ChatGPT, Claude Pro/Max) are metered separately from API billing and are not in this table. And the obvious one: this market reprices constantly — GPT-6.1 Sol itself is a week old as I write this. Re-check the provider pricing pages before you sign off on a budget. To model your own token profile instead of borrowing this article's, use our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) and plug in your steps-per-run and token counts.
 
 ## Key Takeaways
 

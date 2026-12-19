@@ -42,7 +42,7 @@ Two things this error is **not**:
 
 Reconnecting on an unfixed version just re-stores the same error body. The error body exists because the token exchange genuinely failed, so fix that cause first. For Zoho, the checks from the December 14 thread, in order:
 
-1. **Data center match.** The Access Token URL must match your Zoho account's data center. Zoho returns `invalid_client` on a domain mismatch — and on a wrong client ID or secret, which looks identical from n8n's side.
+1. **Data center match.** The Access Token URL must match your Zoho account's data center. Zoho returns `invalid_client` on a domain mismatch — and on a wrong client ID or secret, which looks identical from n8n's side. Canada accounts hit a sharper version of this mismatch, covered in [Fix n8n Zoho OAuth2 for Canada Accounts Where CN Points to China](/blog/fix-n8n-zoho-oauth2-canada-region/).
 2. **Client type and callback.** The Zoho client must be a **Server-based Applications** client, with the exact callback URL n8n shows in the credential (on Cloud, `https://oauth.n8n.cloud/oauth2/callback`).
 3. **Scope string, exactly.** No stray spaces. The reported scope `ZohoCRM.modules.accounts.READ` is well-formed; a typo here fails the exchange the same silent way.
 
@@ -50,7 +50,7 @@ Reconnecting on an unfixed version just re-stores the same error body. The error
 
 ## Step 2 - Prefer the predefined credential over Generic OAuth2
 
-If a predefined credential type exists for your provider, use it. In the HTTP Request node, set **Authentication → Predefined Credential Type → Zoho OAuth2 API** instead of Generic OAuth2. You pick the token URL by region (AU, CA, CN, EU, IN, US), which removes the data-center mismatch by construction. The trade-off is scope: the predefined credential's scope is fixed and broader — `ZohoCRM.modules.ALL,ZohoCRM.settings.all,ZohoCRM.users.all` — where a Generic credential lets you ask for one narrow scope. For a production credential that must stay least-privilege, keep Generic and get Step 1 exactly right; for getting unblocked, predefined wins.
+If a predefined credential type exists for your provider, use it. In the HTTP Request node, set **Authentication → Predefined Credential Type → Zoho OAuth2 API** instead of Generic OAuth2. You pick the token URL by region (AU, CN, EU, IN, US), which removes the data-center mismatch by construction — with one exception: Canada accounts have no matching option in the built-in credential (CN points at China), so they need the Generic OAuth2 workaround in [Fix n8n Zoho OAuth2 for Canada Accounts](/blog/fix-n8n-zoho-oauth2-canada-region/). The trade-off is scope: the predefined credential's scope is fixed and broader — `ZohoCRM.modules.ALL,ZohoCRM.settings.all,ZohoCRM.users.all` — where a Generic credential lets you ask for one narrow scope. For a production credential that must stay least-privilege, keep Generic and get Step 1 exactly right; for getting unblocked, predefined wins. Generic credentials also bridge the opposite gap, where a predefined credential cannot send what the provider now requires — as in [Fix n8n Calendly OAuth2 Connect Failing Because Calendly Now Requires PKCE](/blog/fix-n8n-calendly-oauth2-pkce-connect-fails/).
 
 ## Step 3 - Clear the poisoned credential and reconnect
 
@@ -58,7 +58,7 @@ Once the cause is fixed, the stored error body still sits in the old credential.
 
 ## Step 4 - Upgrade so "connected" means connected
 
-PR #47447 makes the OAuth2 client reject an HTTP 200 token response that contains an OAuth2 error **and no top-level access token**. The callback then renders the error page instead of marking the credential connected — you see `invalid_client` at connect time, where it belongs. The check lives in the token request layer, so it also covers token refresh and client-credentials flows, not just the first connect. It deliberately does not require a top-level token unconditionally, so providers that return valid tokens in nested fields (Slack is the named example), or a valid token alongside an informational error description, keep working.
+PR #47447 makes the OAuth2 client reject an HTTP 200 token response that contains an OAuth2 error **and no top-level access token**. The callback then renders the error page instead of marking the credential connected — you see `invalid_client` at connect time, where it belongs. The check lives in the token request layer, so it also covers token refresh and client-credentials flows, not just the first connect. A refresh that is never attempted because the provider answers 403 instead of 401 is a separate token-layer failure, covered in [Fix n8n Microsoft OAuth2 Token Refresh Failing on Power BI 403 TokenExpired](/blog/fix-n8n-microsoft-oauth2-403-token-refresh/). It deliberately does not require a top-level token unconditionally, so providers that return valid tokens in nested fields (Slack is the named example), or a valid token alongside an informational error description, keep working.
 
 Release status as of December 15, 2026:
 

@@ -66,7 +66,7 @@ The classic failure is a form, a Shopify webhook, or a third-party app that was 
 
 ## Fix 3 — Republish every sub-workflow and the error workflow too
 
-A parent workflow that calls a sub-workflow does not call "the latest code" — it calls the specific published version stored in the database on that instance. If the sub-workflow was edited but never re-published, the parent keeps executing the old stored definition, even while running the sub-workflow directly in the editor works fine (because that runs the draft).
+A parent workflow that calls a sub-workflow does not call "the latest code" — it calls the specific published version stored in the database on that instance. If the sub-workflow was edited but never re-published, the parent keeps executing the old stored definition, even while running the sub-workflow directly in the editor works fine (because that runs the draft). That parent–child call graph is also what n8n's dependency index records, so if the instance itself will not finish starting after an upgrade, check for [“Building Workflow Dependency Index” stuck forever after an upgrade](/blog/fix-n8n-dependency-index-rebuild-loops-forever/) before debugging versions.
 
 The same rule applies to error workflows. In n8n 1.x, an error workflow did not need to be published. Since 2.x split workflows into drafts and published versions, n8n runs the published version of the error workflow. If it was never published, failing workflows cannot start it, the server log shows `... is not active and cannot be executed`, and you get no alert at all. Newer releases catch this earlier: when you assign the error workflow, the save is rejected with `The selected error workflow has no published version.`
 
@@ -78,7 +78,7 @@ The same rule applies to error workflows. In n8n 1.x, an error workflow did not 
 
 ## Fix 4 — Prove which version is actually live (and force it with the CLI)
 
-When you have published and production still runs old logic, stop guessing and export what n8n actually has stored as the published version. If that export is the old flow, the published pointer never moved.
+When you have published and production still runs old logic, stop guessing and export what n8n actually has stored as the published version. If that export is the old flow, the published pointer never moved. One specific Postgres cause of exactly that is [publishing silently failing when a trigger node ID exceeds 36 characters](/blog/fix-n8n-publish-silently-fails-long-trigger-node-id/) — the editor reports success while the publish insert is rejected on column width.
 
 **Step 1 — Check Version History in the editor.** It shows which version is currently published and lets you roll back or re-publish a specific version. If the published version is not the one you expect, re-publish from here.
 

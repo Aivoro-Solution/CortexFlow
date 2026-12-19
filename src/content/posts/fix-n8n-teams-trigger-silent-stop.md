@@ -56,7 +56,7 @@ GET https://graph.microsoft.com/v1.0/subscriptions
 You should see a JSON array of your active subscriptions. Look for the entry whose `notificationUrl` points at your n8n Teams webhook (something like `https://<your-n8n-host>/webhook/<id>/microsoft-teams-trigger`).
 
 - **If your Teams entry is missing entirely or its `expirationDateTime` is in the past:** the diagnosis is confirmed — Microsoft dropped the subscription. Skip to Step 2.
-- **If it's present with a future `expirationDateTime`:** your problem is something else — check that the workflow is published (n8n 2.x keeps drafts unpublished until you click Publish), that the app registration has tenant admin consent, and that the Teams channel the trigger watches still exists.
+- **If it's present with a future `expirationDateTime`:** your problem is something else — check that the workflow is published (n8n 2.x keeps drafts unpublished until you click Publish), that the app registration has tenant admin consent, and that the Teams channel the trigger watches still exists. And if this is an agent channel where the webhook returns HTTP 200 but the agent never replies, check the PostgreSQL log for [a Teams agent not replying because its threadId exceeds VARCHAR(255)](/blog/fix-n8n-teams-agent-threadid-varchar-255/) — a database rejection, not a subscription expiry.
 
 > **Note:** this GET call lists *subscriptions you created* — you must be signed in as the same account that owns the n8n Microsoft credential, or the list will look empty even when subscriptions exist.
 

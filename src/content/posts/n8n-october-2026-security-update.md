@@ -123,7 +123,7 @@ n8n's update doesn't say any credential was exfiltrated — these are patch advi
 
 ### Where do the full advisory details live?
 
-On the [n8n GitHub Security Advisories page](https://github.com/n8n-io/n8n/security/advisories) and the [community announcement thread](https://community.n8n.io/t/security-update-01-october-2026/318054). You can also opt into these bi-weekly updates by email from n8n's site.
+On the [n8n GitHub Security Advisories page](https://github.com/n8n-io/n8n/security/advisories) and the [community announcement thread](https://community.n8n.io/t/security-update-01-october-2026/318054). You can also opt into these bi-weekly updates by email from n8n's site. If you would rather not watch that page by hand, our [n8n Security Advisory Triage template](/templates/n8n-security-advisory-triage/) checks new advisories daily, works out whether your version is affected, and sends a Telegram alert for the high and critical ones.
 
 ### What version exactly do I need?
 

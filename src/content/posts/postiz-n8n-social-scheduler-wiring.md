@@ -74,7 +74,7 @@ Create the Postiz credential when the node asks for it: paste the API key from S
 
 ## Step 3 - Build the draft → approve → publish workflow
 
-The workflow is five nodes. A Schedule Trigger fires at posting time (or a Webhook / Form Trigger hands it a topic). An AI Agent node writes the post — one caption per network, respecting each network's limits. Then the Postiz node schedules it as a **draft**, not a publish. A Wait node holds the execution until you approve. A second Postiz call flips the draft to published.
+The workflow is five nodes. A Schedule Trigger fires at posting time (or a Webhook / Form Trigger hands it a topic). An AI Agent node writes the post — one caption per network, respecting each network's limits. If the posts should start from your own blog, our [Social Media Auto-Poster template](/templates/social-media-auto-poster/) generates those per-network drafts and holds them for the same approval. Then the Postiz node schedules it as a **draft**, not a publish. A Wait node holds the execution until you approve — and that Wait node is where workflows quietly break, when a late approval publishes a stale draft or nobody answers at all; our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) hardens exactly that step. A second Postiz call flips the draft to published.
 
 ```json
 {

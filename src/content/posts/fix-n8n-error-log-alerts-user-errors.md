@@ -91,7 +91,7 @@ In your log pipeline or alert rule (Loki, Elasticsearch, Datadog, or whatever re
 
 **Polling triggers.** Read the API error in the message — the reporter's example was a Gmail API `400 FAILED_PRECONDITION` — and fix that cause on the provider side (credential or account state). Then make the alert rule deduplicate by workflow ID plus message: Salesforce and OneDrive rethrow after logging, so one failure produces two reports, and your rule should count it once.
 
-**Code node and 4xx errors.** These are workflow bugs and expected API outcomes, not instance incidents. Fix the Code node, and handle expected 4xx responses inside the workflow (the HTTP Request node's error output, or an error workflow) so they are recorded as workflow events instead of instance errors.
+**Code node and 4xx errors.** These are workflow bugs and expected API outcomes, not instance incidents. Fix the Code node, and handle expected 4xx responses inside the workflow (the HTTP Request node's error output, or an error workflow) so they are recorded as workflow events instead of instance errors. If your error workflow's 401 branch never fires, check the type of the status code first — see [Fix n8n Error Workflow Dropping 401s: httpCode Arrives as a String](/blog/fix-n8n-error-workflow-httpcode-string-401/). And confirm the 401 is real before paging on it: a WooCommerce credential test can report 401 for valid keys, as covered in [Fix n8n WooCommerce Credential Test Failing with 401 When Your Keys Actually Work](/blog/fix-n8n-woocommerce-credential-test-401/).
 
 ### Step 4 - If you build n8n from source, patch the levels
 
@@ -109,7 +109,7 @@ Repeat Step 1's reproduction and check the classification, not just the log:
 
 - **Page on operator-actionable signals only.** Treat raw `level: "error"` as a storage filter, never as a paging rule, until the upstream level fix ships in a release you run.
 - **Delete external subscriptions with the workflow.** When you delete or deactivate a webhook workflow, remove its Slack, Stripe, or provider-side subscription in the same change — 13,000 requests a month is what forgetting looks like.
-- **Give workflow failures their own channel.** Error workflows notify you about broken workflows; instance logs notify you about a broken instance. Mixing the two is what produced the 3 AM pages. This split is one item on the broader [self-hosted silent-failures checklist](https://cortexflow.tech/blog/n8n-self-hosted-silent-failures-checklist/).
+- **Give workflow failures their own channel.** Error workflows notify you about broken workflows; instance logs notify you about a broken instance. Mixing the two is what produced the 3 AM pages. This split is one item on the broader [self-hosted silent-failures checklist](https://cortexflow.tech/blog/n8n-self-hosted-silent-failures-checklist/). For the instance side of that split, our [Uptime Monitor Incident Escalation template](/templates/uptime-monitor-incident-escalation/) routes genuine outages separately from workflow noise.
 - **Track the upstream fix.** Watch issues #43567 and #43956; when a release ships the level fix, you can retire the message-pattern rules and go back to alerting on level alone.
 
 ## Key Takeaways

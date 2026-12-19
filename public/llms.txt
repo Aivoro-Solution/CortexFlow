@@ -1,0 +1,28 @@
+# CortexFlow
+
+> CortexFlow (https://cortexflow.tech) publishes free, import-ready n8n workflow templates and practical guides on AI agents, automation, and chatbots. Content is written for builders: real error fixes with verified steps, honest tool comparisons with current pricing math, and templates built from documented user demand. Articles are updated when facts change; pricing and version claims carry dates.
+
+## Key sections
+
+- [n8n workflow templates](https://cortexflow.tech/templates/): free downloadable n8n workflow JSON with setup guides — AI agents, approval flows, lead handling, cost guards.
+- [Guides and fixes](https://cortexflow.tech/blog/): n8n error fixes (exact error messages, root causes, verified steps), AI agent patterns, and automation explainers.
+- [Comparisons](https://cortexflow.tech/compare/): n8n vs Zapier, Make, Activepieces, Pipedream — December 2026 pricing, AI-agent support, migration paths.
+- [Free tools](https://cortexflow.tech/tools/): AI agent cost estimator and n8n automation cost calculator with current platform pricing.
+
+## Most useful pages
+
+- [AI Agent Cost Estimator](https://cortexflow.tech/tools/ai-agent-cost-estimator/): per-run agent cost by model, with worked examples.
+- [n8n vs Zapier](https://cortexflow.tech/compare/n8n-vs-zapier/): executions vs tasks billing math at real volumes.
+- [n8n vs Make](https://cortexflow.tech/compare/n8n-vs-make/): executions vs credits, visual builder comparison.
+- [n8n v3 breaking changes](https://cortexflow.tech/blog/n8n-3-breaking-changes/): what changed and how to migrate.
+
+## Feeds and indexes
+
+- Sitemap: https://cortexflow.tech/sitemap-index.xml
+- RSS: https://cortexflow.tech/rss.xml
+
+## About
+
+- Site: https://cortexflow.tech/about/
+- Contact: hello@cortexflow.tech
+- Also published on dev.to (https://dev.to/cortexflow_tech) and Substack (https://cortexflow.substack.com) with canonical links back to cortexflow.tech.

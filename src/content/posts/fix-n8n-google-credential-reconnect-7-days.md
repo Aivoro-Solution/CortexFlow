@@ -69,7 +69,7 @@ If you run Gmail automation — for example the [Gmail AI auto-labeling triage t
 If both credentials use your own Google account and you would rather not complete the branding requirements, Google's Personal mode avoids the expiry without publishing. It needs a new project, because an existing External app cannot switch to Personal:
 
 1. Open console.cloud.google.com/auth/overview/personal signed in with the Google account you use in n8n.
-2. Choose **Web application** and paste the **OAuth Redirect URL** from your n8n credential into **Authorized redirect URIs**.
+2. Choose **Web application** and paste the **OAuth Redirect URL** from your n8n credential into **Authorized redirect URIs** — it must match exactly, or Google blocks the flow as covered in [Fix n8n Google OAuth2 Redirect URI Mismatch Error](/blog/fix-n8n-google-oauth2-redirect-uri-mismatch/).
 3. Enable the Gmail, Google Sheets, and Google Drive APIs in the new project.
 4. Put the new Client ID and Client Secret into your existing n8n credentials and reconnect each one.
 
@@ -87,7 +87,7 @@ Run each affected workflow once after reconnecting — it should pass immediatel
 
 - **Treat Testing as development-only.** Any Google Cloud project whose credentials feed a production workflow should be In production, Internal, or Personal from day one.
 - **Remember the other expiry.** A production refresh token that goes six months without use is also revoked by Google. A quarterly workflow can cross that line; run it at least twice a year or expect one reconnect.
-- **Watch for the pattern, not the message.** The reconnect error text lists four causes. The 7-day rhythm is what identifies this one; a failure right after a password change or a permissions edit points elsewhere.
+- **Watch for the pattern, not the message.** The reconnect error text lists four causes. The 7-day rhythm is what identifies this one; a failure right after a password change or a permissions edit points elsewhere. If an execution instead blocks before anything runs with a credential-access error after an upgrade, see [Fix n8n "does not have access to the credential" After Upgrading: Wrong-Typed Selector Values Are Now Checked](/blog/fix-n8n-credential-access-check-wrong-type-selector/).
 
 ## Key Takeaways
 

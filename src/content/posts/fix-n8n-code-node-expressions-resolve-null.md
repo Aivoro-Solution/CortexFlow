@@ -118,7 +118,7 @@ One passing Set node is not enough — the damage this bug does is silent, so ve
 
 ## Step 5 - Prevent it next time
 
-This bug's real lesson is not about one environment variable. It is that an upgrade can change the *meaning* of a working expression without changing its *appearance*, and the execution status will not save you. Three habits close that gap:
+This bug's real lesson is not about one environment variable. It is that an upgrade can change the *meaning* of a working expression without changing its *appearance*, and the execution status will not save you. An upgrade is not the only trigger, either: [renaming a node silently rewrites references to similarly-named nodes](/blog/fix-n8n-rename-node-rewrites-similar-references/), so `$node.Code1` can become `$node.Transform1` — a node that does not exist — with the same silent-empty-data result. Three habits close that gap:
 
 - **Pin your image tag and test upgrades on a copy first.** Never run `:latest` in production. When a new 1.123.x (or any) tag lands, spin up a staging copy with the same workflows, run the Step 1 test, and only then promote the tag. The reporter caught this in production; a staging run would have caught it in five minutes.
 - **Add a canary workflow that runs after every upgrade.** A three-node workflow — Manual Trigger → Code node returning `{ "value": "from_code" }` → Set node with `$('Code').first().json.value` — plus an IF node that fails loudly if the value is `null`. Run it once after every deploy. If it ever goes red, you know within a minute instead of discovering "Untitled" folders the next morning.

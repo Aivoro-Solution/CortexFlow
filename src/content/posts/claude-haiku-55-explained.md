@@ -11,7 +11,7 @@ image: "/og/claude-haiku-55-explained.webp"
 
 Anthropic shipped Claude Haiku 5.5 on October 7, 2026 — the third model in its Claude 5.5 family in about a month — and the headline number is the price: **$0.10 per million input tokens**, roughly 75% cheaper to run than Haiku 4.5.
 
-That matters because Haiku is the model that does the unglamorous bulk work in agent systems: classification, tool-call routing, summarization, extraction, voice-agent turns. If you've priced an n8n AI agent lately and felt the LLM bill, this is the release that moves the math.
+That matters because Haiku is the model that does the unglamorous bulk work in agent systems: classification, tool-call routing, summarization, extraction, voice-agent turns. If you've priced an n8n AI agent lately and felt the LLM bill, this is the release that moves the math. Run your own agent's numbers through our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) to see what the new rates do to your per-run cost.
 
 Here's what launched, what the numbers actually say, and how to put it to work this week.
 

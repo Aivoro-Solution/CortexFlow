@@ -51,7 +51,7 @@ for i in $(seq 1 20); do
 done
 ```
 
-Replace `http://127.0.0.1:5678/webhook/<your-path>` with your own production webhook URL. You're looking for the signature pattern: requests alternating between fast and ~150–250 ms slower. If your timings are uniformly slow instead, you have a different problem (check Step 3's neighbors, or our [OOM crash fix](https://cortexflow.tech/blog/fix-n8n-oom-crash-docker-compose/)).
+Replace `http://127.0.0.1:5678/webhook/<your-path>` with your own production webhook URL. You're looking for the signature pattern: requests alternating between fast and ~150–250 ms slower. If your timings are uniformly slow instead, you have a different problem (check Step 3's neighbors, or our [OOM crash fix](https://cortexflow.tech/blog/fix-n8n-oom-crash-docker-compose/)). And if executions abort with empty run data before any node runs, see [“Regular Expression Execution Timed Out” aborting before the first node](/blog/fix-n8n-regular-expression-execution-timed-out-before-first-node/) — a preflight failure, not isolate latency.
 
 > **Note:** run this against the **production** webhook URL (the `/webhook/` path on an active workflow), not the `/webhook-test/` URL — test URLs behave differently and won't show this pattern.
 
@@ -71,7 +71,7 @@ services:
 Here's what each key does:
 
 - `N8N_EXPRESSION_ENGINE_LAZY_ACQUIRE=true` — executions acquire an expression isolate **only when they actually evaluate an expression**, instead of eagerly on every execution start. Your Webhook → Respond workflows with no expressions never pay the isolate cost at all. (It defaults to `false`, i.e. eager, which is the behavior that produced the spikes.)
-- `N8N_EXPRESSION_ENGINE_POOL_SIZE=2` — raises the pre-initialized isolate pool from the default of 1. With lazy acquisition, `2` was enough for the reporter's minimal workload; if you run expressions at higher concurrency, size it to roughly match `N8N_CONCURRENCY_PRODUCTION_LIMIT` so a burst of parallel executions doesn't exhaust the pool.
+- `N8N_EXPRESSION_ENGINE_POOL_SIZE=2` — raises the pre-initialized isolate pool from the default of 1. With lazy acquisition, `2` was enough for the reporter's minimal workload; if you run expressions at higher concurrency, size it to roughly match `N8N_CONCURRENCY_PRODUCTION_LIMIT` so a burst of parallel executions doesn't exhaust the pool. Size with headroom, too: that limit itself can overshoot, as in [cancelling a queued execution breaking your concurrency limit](/blog/fix-n8n-cancelling-queued-execution-breaks-concurrency-limit/).
 
 > **Warning:** don't confuse this pool with the *task runner* (the external JS/Python runners controlled by `N8N_RUNNERS_*`). Those run Code nodes in separate processes — this pool is for the expression engine inside the main process. Changing task-runner settings will not fix this latency.
 
@@ -116,7 +116,7 @@ This was reproduced on self-hosted Docker with the default VM engine (`N8N_EXPRE
 
 ### Will lazy acquisition break expressions in my workflows?
 
-The reporter ran real application workflows with dynamic-expression evaluation under Stage smoke tests after enabling it — all passed. Lazy acquisition defers isolate creation until an expression actually needs evaluation; it doesn't skip evaluation.
+The reporter ran real application workflows with dynamic-expression evaluation under Stage smoke tests after enabling it — all passed. Lazy acquisition defers isolate creation until an expression actually needs evaluation; it doesn't skip evaluation. A separate VM-engine failure to watch for after upgrades is [error-output expressions returning null in production webhook executions](/blog/fix-n8n-error-output-expression-null-2-46-regression/), where the isolate boundary breaks error cloning rather than adding latency.
 
 ### Should I just make the pool huge, like 32?
 

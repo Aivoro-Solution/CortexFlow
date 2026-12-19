@@ -20,9 +20,9 @@ const updated = c.data.updated ?? c.data.date;
 const fmt = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 // Other comparisons for the "keep comparing" box
-const others = (await getCollection("comparisons", ({ data }) => !data.draft))
-  .filter((x) => x.id !== c.id)
-  .slice(0, 3);
+const others = (await getCollection("comparisons", ({ data }) => !data.draft)).filter(
+  (x) => x.id !== c.id,
+);
 
 const articleJson = {
   "@context": "https://schema.org",

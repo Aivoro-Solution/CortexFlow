@@ -120,9 +120,9 @@ If `isSecureContext` is `true` and chat still does nothing, you have a different
 
 ## Prevent it next time
 
-Never treat `http://<ip>:5678` as your editor address. It is fine for a first boot, but it silently withholds secure-context APIs, and agent chat is only the first feature to break loudly — others fail quietly or not at all. Make the HTTPS domain, the six environment variables above, and `N8N_PROXY_HOPS` part of your standard self-hosting template, and bookmark the domain so nobody drifts back to the IP address.
+Never treat `http://<ip>:5678` as your editor address. It is fine for a first boot, but it silently withholds secure-context APIs, and agent chat is only the first feature to break loudly — others fail quietly or not at all. Make the HTTPS domain, the six environment variables above, and `N8N_PROXY_HOPS` part of your standard self-hosting template, and bookmark the domain so nobody drifts back to the IP address. Expect one fresh-domain side effect along the way: a brand-new subdomain's `/signin` page can be [flagged as phishing by Google Safe Browsing](/blog/fix-n8n-selfhosted-phishing-flag/) within hours — a documented false positive you clear with a Search Console review, not a rebuild.
 
-When a button does nothing and the server logs stay silent, read the browser console before touching the workflow. A client-side TypeError like this one means the request never left the browser — and the fix lives in the origin, not the agent.
+When a button does nothing and the server logs stay silent, read the browser console before touching the workflow. A client-side TypeError like this one means the request never left the browser — and the fix lives in the origin, not the agent. For the wider family of quiet self-hosted failures, work through [the self-hosted n8n silent-failures checklist](/blog/n8n-self-hosted-silent-failures-checklist/) before rebuilding anything.
 
 ## Key Takeaways
 

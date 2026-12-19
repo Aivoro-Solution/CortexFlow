@@ -3,8 +3,8 @@ import BaseLayout from "../../components/BaseLayout.astro";
 import { SITE } from "../../config";
 ---
 <BaseLayout
-  title="AI Agent Cost Estimator — Free Tool"
-  description="Estimate what your AI agents cost to run. Enter token usage and runs per month — get the real monthly LLM bill before you ship."
+  title="AI Agent Cost Estimator — How Much Does an AI Agent Cost?"
+  description="How much does an AI agent cost to run? Estimate the real monthly LLM bill from token usage and runs per month — with worked examples by model."
   canonicalPath={`${SITE.url}/tools/ai-agent-cost-estimator/`}
 >
   <main class="wrap tool-page">
@@ -37,12 +37,77 @@ import { SITE } from "../../config";
       <p class="fine">Model prices are typical 2026 list prices — edit mentally if yours differ; providers change them. Excludes n8n/platform execution costs (see the <a href="/tools/n8n-cost-calculator/">cost calculator</a>).</p>
     </div>
 
+    <section class="tool-content">
+      <h2>How much does an AI agent cost?</h2>
+      <p>For a typical support or research agent — about 4,000 input tokens and 800 output tokens per run — the LLM bill lands between <strong>$22 and $240 per 10,000 runs</strong>, depending on the model. The platform running the agent (n8n, Make, Zapier) is a separate, usually smaller cost. Here is the same workload priced four ways, using this tool's listed 2026 model prices:</p>
+      <table class="cost-table">
+        <thead><tr><th>Model</th><th>Cost / run</th><th>1,000 runs/mo</th><th>10,000 runs/mo</th><th>100,000 runs/mo</th></tr></thead>
+        <tbody>
+          <tr><td>GPT-5 mini ($0.30 / $1.20 per 1M)</td><td>$0.0022</td><td>$2.16</td><td>$21.60</td><td>$216</td></tr>
+          <tr><td>GPT-5 ($1.25 / $10 per 1M)</td><td>$0.013</td><td>$13</td><td>$130</td><td>$1,300</td></tr>
+          <tr><td>Gemini 2.5 Pro ($1.25 / $10 per 1M)</td><td>$0.013</td><td>$13</td><td>$130</td><td>$1,300</td></tr>
+          <tr><td>Claude Sonnet ($3 / $15 per 1M)</td><td>$0.024</td><td>$24</td><td>$240</td><td>$2,400</td></tr>
+        </tbody>
+      </table>
+      <p>Two lessons hide in that table. First, <strong>model choice is a 10x lever</strong>: the same agent costs $22 or $240 a month at 10,000 runs purely by which model answers. Second, <strong>volume is linear but tokens-per-run is not</strong> — an agent that loops through five tool calls with growing context can burn 5–10x the tokens of the tidy estimate above. Price your real token counts, not the demo's.</p>
+
+      <h2>What drives the cost</h2>
+      <ul>
+        <li><strong>Tokens per run</strong> — input context (system prompt, retrieved documents, conversation history) plus output. Tool-calling agents re-send context on every loop iteration, so a 5-step agent run often costs 3–6x a single chat completion.</li>
+        <li><strong>Runs per month</strong> — the multiplier everything else feeds. Polling agents and retry storms inflate it silently.</li>
+        <li><strong>Model tier</strong> — frontier models cost 5–15x mini models per token. Most agent steps (classification, routing, extraction) don't need frontier reasoning.</li>
+        <li><strong>Retries and loops</strong> — a stuck agent retrying overnight is the classic surprise bill. Stop conditions and budget caps are cost features, not just safety features.</li>
+      </ul>
+
+      <h2>How to cut the bill</h2>
+      <ul>
+        <li><strong>Route by difficulty</strong> — send classification and extraction to a mini model, reserve the frontier model for the steps that need judgment. This alone typically cuts 60–80%.</li>
+        <li><strong>Cap output tokens</strong> — structured outputs (JSON with fixed fields) stop rambling responses from billing you for paragraphs nobody reads.</li>
+        <li><strong>Trim context</strong> — summarize history instead of resending it; retrieve 3 documents, not 30.</li>
+        <li><strong>Put a budget guard in front of actions</strong> — our free <a href="/templates/ai-agent-safety-guard/">AI Agent Safety Guard template</a> enforces monthly budget caps, rate limits, and a kill switch before any agent action executes.</li>
+        <li><strong>Price the platform side too</strong> — LLM tokens are only half the bill. The <a href="/tools/n8n-cost-calculator/">n8n cost calculator</a> compares n8n, Zapier, and Make execution costs at your volume, and our <a href="/blog/ai-agent-costs-claude-opus-55-gpt-6/">AI agent cost breakdown</a> shows how flagship model pricing changes the math.</li>
+      </ul>
+
+      <h2>FAQ</h2>
+      <h3>How much does an AI agent cost per month?</h3>
+      <p>It depends on runs and tokens, but a useful anchor: a typical agent run (4,000 input + 800 output tokens) costs about $0.002 on a mini model and $0.013–$0.024 on frontier models. At 10,000 runs a month that is roughly $22 (mini) to $240 (frontier) in LLM costs, plus your automation platform's execution fees.</p>
+      <h3>What is the biggest cost driver for AI agents?</h3>
+      <p>Tokens per run, multiplied by runs. Tool-calling loops re-send context each iteration, so real agent runs often use 3–6x the tokens of a single chat reply. Model choice is the second driver — frontier models cost 5–15x more per token than mini models.</p>
+      <h3>How do I estimate my agent's token usage?</h3>
+      <p>Run the agent 20–50 times on realistic inputs and read the usage numbers from your provider dashboard (or n8n execution logs). Use the average input/output tokens per run — including tool-loop iterations — in the estimator above, not the token count of one chat message.</p>
+      <h3>Does self-hosting n8n make agents free?</h3>
+      <p>Self-hosted n8n removes platform execution fees, but LLM API costs remain — the model provider still bills per token. Self-hosting typically saves the platform half of the bill, which matters most at high run volumes.</p>
+      <h3>How can I stop an agent from running up a huge bill?</h3>
+      <p>Set three limits before launch: a max output-token cap per call, a max loop-iteration count per run, and a monthly budget guard that blocks actions when spend crosses your ceiling. Our free AI Agent Safety Guard template implements the budget cap, rate limit, and kill switch in n8n.</p>
+    </section>
+
     <aside class="cta-box">
       <p class="cta-title">Ship agents cheaper</p>
       <p>Free n8n agent templates with cost-guard patterns built in.</p>
       <a class="btn" href="/templates/">Browse free templates</a>
     </aside>
   </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).toString() },
+      { "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools/", SITE.url).toString() },
+      { "@type": "ListItem", position: 3, name: "AI Agent Cost Estimator", item: new URL("/tools/ai-agent-cost-estimator/", SITE.url).toString() },
+    ],
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      { "@type": "Question", name: "How much does an AI agent cost per month?", acceptedAnswer: { "@type": "Answer", text: "A typical agent run (4,000 input + 800 output tokens) costs about $0.002 on a mini model and $0.013-$0.024 on frontier models. At 10,000 runs a month that is roughly $22 (mini) to $240 (frontier) in LLM costs, plus your automation platform's execution fees." } },
+      { "@type": "Question", name: "What is the biggest cost driver for AI agents?", acceptedAnswer: { "@type": "Answer", text: "Tokens per run, multiplied by runs. Tool-calling loops re-send context each iteration, so real agent runs often use 3-6x the tokens of a single chat reply. Model choice is the second driver - frontier models cost 5-15x more per token than mini models." } },
+      { "@type": "Question", name: "How do I estimate my agent's token usage?", acceptedAnswer: { "@type": "Answer", text: "Run the agent 20-50 times on realistic inputs and read the usage numbers from your provider dashboard or n8n execution logs. Use the average input/output tokens per run, including tool-loop iterations, not the token count of one chat message." } },
+      { "@type": "Question", name: "Does self-hosting n8n make agents free?", acceptedAnswer: { "@type": "Answer", text: "Self-hosted n8n removes platform execution fees, but LLM API costs remain - the model provider still bills per token. Self-hosting typically saves the platform half of the bill, which matters most at high run volumes." } },
+      { "@type": "Question", name: "How can I stop an agent from running up a huge bill?", acceptedAnswer: { "@type": "Answer", text: "Set three limits before launch: a max output-token cap per call, a max loop-iteration count per run, and a monthly budget guard that blocks actions when spend crosses your ceiling. The free AI Agent Safety Guard template implements the budget cap, rate limit, and kill switch in n8n." } },
+    ],
+  })} />
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -78,6 +143,13 @@ import { SITE } from "../../config";
     .btn { background: #FF4D00; color: #fff; border: 3px solid #111; box-shadow: 4px 4px 0 #111; padding: 0.7rem 1.4rem; font-weight: 800; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; grid-column: 1 / -1; justify-self: start; }
     .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #111; }
     .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+    .tool-content { margin-bottom: 2.5rem; line-height: 1.65; }
+    .tool-content h2 { font-family: "Archivo Black", sans-serif; text-transform: uppercase; font-size: 1.4rem; margin: 2rem 0 0.75rem; }
+    .tool-content h3 { font-size: 1.05rem; margin: 1.25rem 0 0.4rem; }
+    .tool-content p, .tool-content li { margin-bottom: 0.6rem; }
+    .cost-table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }
+    .cost-table th, .cost-table td { border: 2px solid #111; padding: 0.5rem 0.6rem; text-align: left; }
+    .cost-table th { background: #FFF3B0; }
     .rcard { border: 3px solid #111; padding: 1rem; background: #FFFDF5; }
     .rcard.winner { background: #FFD02F; }
     .rcard h3 { margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; }

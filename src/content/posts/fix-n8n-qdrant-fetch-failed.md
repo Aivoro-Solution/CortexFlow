@@ -182,7 +182,7 @@ No — this is specific to the Qdrant Vector Store node's bundled client. Pineco
 
 ## Conclusion
 
-`fetch failed` on the Qdrant Vector Store node is not a network error and not Qdrant 1.19's fault — it is n8n ≤ 2.38's outdated bundled client (`@qdrant/js-client-rest` 1.16.2, undici 6) being rejected by Node 26's global fetch (undici 8). The durable fix is upgrading n8n to 2.39.x or newer; the fastest workaround is the official `n8n-nodes-qdrant` community node. Pin your image tags so the next upgrade window doesn't ambush you the same way.
+`fetch failed` on the Qdrant Vector Store node is not a network error and not Qdrant 1.19's fault — it is n8n ≤ 2.38's outdated bundled client (`@qdrant/js-client-rest` 1.16.2, undici 6) being rejected by Node 26's global fetch (undici 8). The durable fix is upgrading n8n to 2.39.x or newer; the fastest workaround is the official `n8n-nodes-qdrant` community node. Pin your image tags so the next upgrade window doesn't ambush you the same way. Once the node loads again, Qdrant is the vector store behind our [RAG Chatbot over Company Documents](/templates/rag-chatbot-company-documents/) template, which pairs it with OpenAI embeddings and a doc-ingestion flow.
 
 If you hit a different flavor of this error — especially behind a reverse proxy with a subpath — the [subpath thread (#38890)](https://github.com/n8n-io/n8n/issues/38890) is the one to watch. For more n8n fixes in this series, see [all error-fix guides](/categories/automation/).
 

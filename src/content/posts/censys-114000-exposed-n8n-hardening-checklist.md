@@ -146,7 +146,7 @@ Run this final pass and set a calendar reminder:
 3. n8n version matches the current release line — confirmed.
 4. Search your domain on Censys again in 48 hours — your instance should show the updated version, or nothing at all if you went VPN-only.
 
-Then make it recurring: subscribe to [n8n's security advisories](https://docs.n8n.io/hosting/security/) and re-run this checklist quarterly. The Censys trend line is one direction — exposure grew 63% in nine months — so "set and forget" is how instances end up in next year's report.
+Then make it recurring: subscribe to [n8n's security advisories](https://docs.n8n.io/hosting/security/) and re-run this checklist quarterly. To catch the advisories between quarterly runs, our [n8n Security Advisory Triage template](/templates/n8n-security-advisory-triage/) checks them daily, flags whether your version is affected, and alerts you on Telegram for high and critical CVEs. The Censys trend line is one direction — exposure grew 63% in nine months — so "set and forget" is how instances end up in next year's report.
 
 ## FAQ
 

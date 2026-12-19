@@ -69,13 +69,13 @@ docker compose up -d
 
 > **Note:** test the upgrade on a copy of your instance first if the workflow is production-critical. The fix itself needs no workflow changes, but any upgrade can surface unrelated changes.
 
-If you cannot upgrade yet, apply the bridge: replace the Basic LLM Chain with an AI Agent node, keep the same chat model and Structured Output Parser, and re-test. The original reporter confirmed the agent node handles the same structured-output setup on the affected version. Plan to swap back — or stay upgraded — once you are past 2.30.0, because the agent node runs a tool-calling loop your chain never asked for.
+If you cannot upgrade yet, apply the bridge: replace the Basic LLM Chain with an AI Agent node, keep the same chat model and Structured Output Parser, and re-test. The original reporter confirmed the agent node handles the same structured-output setup on the affected version. Plan to swap back — or stay upgraded — once you are past 2.30.0, because the agent node runs a tool-calling loop your chain never asked for — and if that loop halts when a tool errors, that behaviour has its own fix in [AI Agent stopping when a tool fails or returns empty](/blog/fix-n8n-ai-agent-tool-fail-stop/).
 
 ## Step 3 - Verify the fix worked
 
 Re-run the exact input that failed before the upgrade. The Structured Output Parser node must now execute — before the fix it was skipped entirely — and the chain output must carry the parsed fields your schema defines, with downstream nodes receiving the values. Run one more input with different field values to confirm the parser is validating, not just passing text through.
 
-If the run now fails with "Model output doesn't fit required format" instead, the version bug is gone and you are looking at a genuine model-output problem: read the raw response and check for a sentence before the JSON, markdown code fences, a null or wrong-typed field, or a missing required field. That error is fixed in the prompt and schema, not the version. For the related tool-call validation failure, see [our guide to the AI Agent trigger-fields error](/blog/fix-n8n-ai-agent-trigger-fields-leak-into-tool-calls/).
+If the run now fails with "Model output doesn't fit required format" instead, the version bug is gone and you are looking at a genuine model-output problem: read the raw response and check for a sentence before the JSON, markdown code fences, a null or wrong-typed field, or a missing required field. That error is fixed in the prompt and schema, not the version. For the related tool-call validation failure, see [our guide to the AI Agent trigger-fields error](/blog/fix-n8n-ai-agent-trigger-fields-leak-into-tool-calls/). And if the AI Agent node you bridged to starts failing on turn 3 or forgetting between runs, see [AI Agent memory errors: "role tool" 400s, replayed tool calls, and amnesia](/blog/fix-n8n-ai-agent-memory-errors/) — those failures live in the memory replay, not the parser.
 
 ## Prevent it next time
 

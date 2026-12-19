@@ -87,7 +87,7 @@ You can also manage agents from an MCP client such as Claude Desktop or Claude C
 
 ## What it costs and what you need
 
-On n8n Cloud, Agents are available to everyone on the latest stable version, on all plans — but they are in **Preview**, and availability on Enterprise adds "additional governance features on the way," per the docs.
+On n8n Cloud, Agents are available to everyone on the latest stable version, on all plans — but they are in **Preview**, and availability on Enterprise adds "additional governance features on the way," per the docs. Which plan your execution volume needs is a separate question: our [automation cost calculator](/tools/n8n-cost-calculator/) prices n8n Cloud tiers against Zapier and Make for the same monthly runs.
 
 Self-hosted users need n8n **2.32.3 or later** and must enable the `agents` module:
 

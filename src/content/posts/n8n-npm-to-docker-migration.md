@@ -2,6 +2,7 @@
 title: "Migrate n8n from npm to Docker Before 3.0"
 description: "n8n 3.0 kills npm installs. Migrate your self-hosted n8n to Docker Compose without losing credentials, workflows, or execution history — step by step."
 date: 2026-10-01
+updated: 2026-12-19
 category: automation
 tags: ["n8n", "Docker", "self-hosting", "migration", "tutorial"]
 image: "/og/n8n-npm-to-docker-migration.webp"
@@ -9,7 +10,7 @@ draft: false
 featured: false
 ---
 
-If you installed n8n with `npm install -g n8n` a year ago and it has been humming along since, here is the bad news in one line: **n8n 3.0 removes npm/npx installs entirely.** After October 2026, Docker is the only supported self-hosting method. The good news: the migration is mostly mechanical — and if you do it before 3.0 lands, the jump to 3.x afterward is a one-tag change. By the end of this guide you will have your exact n8n instance (workflows, credentials, execution history, settings) running in Docker Compose, with a verified rollback path if anything goes sideways.
+If you installed n8n with `npm install -g n8n` a year ago and it has been humming along since, here is the bad news in one line: **n8n 3.0 removed npm/npx installs entirely.** v3 became the default on December 1, 2026, and Docker is now the only supported self-hosting method. The good news: the migration is mostly mechanical — move to Docker on your current version first, and the jump to 3.x afterward is a one-tag change. By the end of this guide you will have your exact n8n instance (workflows, credentials, execution history, settings) running in Docker Compose, with a verified rollback path if anything goes sideways. Pair this with the [n8n 3.0 breaking-changes checklist](/blog/n8n-3-breaking-changes/) for everything else 3.0 changes, and run the free [n8n v3 Migration Drift Auditor template](/templates/n8n-v3-migration-drift-auditor/) afterward to catch removed node versions and silent trigger changes.
 
 **Who this is for:** you run n8n via `npm`/`npx` on a server or local machine and it stores data in `~/.n8n`. If you are already on Docker, skip this — but pin your version tag now (see Step 5).
 
@@ -26,7 +27,7 @@ Both are avoidable. The whole plan: back up first, copy nothing by hand if possi
 
 **Prerequisites**
 
-- Your npm-installed n8n, running (check your version: `n8n --version`). As of this writing the latest stable 2.x is 2.41.4 — migrate on the 2.x line first, upgrade to 3.0 after.
+- Your npm-installed n8n, running (check your version: `n8n --version`). Migrate to Docker on the same version first, then upgrade to the current 3.x stable (3.6.x as of December 2026) once the Docker instance is verified.
 - Docker Engine + Compose plugin on the host (Compose is included with Docker since v20.10).
 - Shell access to the machine n8n runs on, and a few hundred MB of free disk for a backup copy.
 - Your n8n editor URL/port handy (default: `http://localhost:5678`).

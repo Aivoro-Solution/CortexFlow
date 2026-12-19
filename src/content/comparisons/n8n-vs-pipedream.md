@@ -1,5 +1,5 @@
 ---
-title: "n8n vs Pipedream in 2026: Honest Comparison (Pricing, Shutdown, Verdict)"
+title: "n8n vs Pipedream (2026): Pricing, Shutdown, Verdict"
 description: "n8n vs Pipedream in Dec 2026: Pipedream Workflows shuts down March 2027. Pricing, Connect vs automation, migration path, and a clear verdict."
 date: 2026-12-19
 tool_a: "n8n"
@@ -68,7 +68,7 @@ If the March 31, 2027 shutdown affects you, the practical path:
 ## Verdict by use case
 
 - **Automating your own business → n8n.** Pipedream Workflows is closed to new users and ends March 2027.
-- **Current Pipedream Workflows user → migrate to n8n** (or another maintained builder) well before March 31, 2027; export first.
+- **Current Pipedream Workflows user → migrate to n8n** (or [Activepieces](/compare/n8n-vs-activepieces/), the other maintained open-source builder) well before March 31, 2027; export first.
 - **Embedding integrations into your SaaS product → Pipedream Connect.** Managed auth for 3,000+ APIs is its home turf.
 - **Building AI agents → n8n** for the agent runtime; optionally call Pipedream Connect tools from it.
 - **Solo developer who loved Pipedream's code-first feel → n8n** Code nodes + self-hosting is the closest maintained equivalent.

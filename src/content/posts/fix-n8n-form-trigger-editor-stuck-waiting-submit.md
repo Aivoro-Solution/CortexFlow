@@ -26,7 +26,7 @@ The failure has a very specific shape, and that shape is the diagnostic clue:
 5. The editor never updates. It stays on "Waiting for you to submit the form".
 6. Refreshing the editor page clears the waiting state.
 
-Nothing is lost — the workflow ran, the data is in the execution. What is broken is the *notification*: the editor never hears that the test submission happened. That is the same failure class as the [Postgres Trigger that silently stops listening](/blog/fix-n8n-postgres-trigger-stops-listening/) and the [workflow that silently stops triggering](/blog/fix-n8n-workflow-silently-stopped-triggering/): the system works, the signal doesn't, and the UI leaves you guessing.
+Nothing is lost — the workflow ran, the data is in the execution. What is broken is the *notification*: the editor never hears that the test submission happened. That is the same failure class as the [Postgres Trigger that silently stops listening](/blog/fix-n8n-postgres-trigger-stops-listening/) and the [workflow that silently stops triggering](/blog/fix-n8n-workflow-silently-stopped-triggering/): the system works, the signal doesn't, and the UI leaves you guessing. Do not confuse this editor waiting state with an execution itself stuck waiting — [multi-main parent executions stuck “waiting” or marked “crashed” by resume-attempt conflicts](/blog/fix-n8n-multi-main-resume-attempt-conflicts/) never resume at all, while here the execution already succeeded.
 
 ## The root cause: the editor waits for a push message that never arrives
 

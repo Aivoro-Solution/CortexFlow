@@ -106,7 +106,7 @@ docker compose logs -f n8n   # confirm it boots clean
 Even with a perfect redirect URI, two consent-screen settings block the flow:
 
 1. **Authorized domains.** Google Cloud Console → **APIs & Services → OAuth consent screen** → scroll to **Authorized domains**. Add your domain's root (e.g. `example.com`). Google requires the callback URI's base domain to be listed here, especially with auto-generated PaaS subdomains.
-2. **Testing vs. Production.** If the consent screen's publishing status is **Testing**, OAuth works for test users — but refresh tokens are revoked after 7 days, so your Google credentials will "expire" every week and need re-authentication. For a personal instance: go to the **Audience** tab and click **Publish App**. You don't need Google verification for personal use — you'll just see the "Google hasn't verified this app" warning during auth; click **Advanced → Go to (app name) (unsafe)** to proceed.
+2. **Testing vs. Production.** If the consent screen's publishing status is **Testing**, OAuth works for test users — but refresh tokens are revoked after 7 days, so your Google credentials will "expire" every week and need re-authentication; that weekly reconnect cycle has its own fix in [Fix n8n Google Credential "Needs to Be Reconnected" Every 7 Days](/blog/fix-n8n-google-credential-reconnect-7-days/). For a personal instance: go to the **Audience** tab and click **Publish App**. You don't need Google verification for personal use — you'll just see the "Google hasn't verified this app" warning during auth; click **Advanced → Go to (app name) (unsafe)** to proceed.
 
 ## Fix 4 — n8n Cloud users: use the built-in Google credentials
 
@@ -123,7 +123,7 @@ On n8n Cloud, a custom Google OAuth client is fighting platform behavior: n8n Cl
 
 - **Decide the canonical public URL once** (`https://n8n.example.com`) and put `N8N_HOST`, `N8N_PROTOCOL`, `WEBHOOK_URL`, and `N8N_EDITOR_BASE_URL` in your compose file from day one. Never run a production install with defaults.
 - **One URI, one client.** Register exactly one redirect URI on one "Web application" OAuth client per n8n instance. Delete stale clients and duplicate URIs (including the trailing-slash twin) so future-you can't edit the wrong one.
-- **After any domain or proxy change:** restart n8n, check the OAuth Redirect URL shown in a fresh credential window, and re-register it in Google Cloud. Assume the URL is stale until you look.
+- **After any domain or proxy change:** restart n8n, check the OAuth Redirect URL shown in a fresh credential window, and re-register it in Google Cloud. Assume the URL is stale until you look. A domain move can also break Instance AI page fetches, but that is an approval-prompt bug rather than a callback registration problem — see [Fix n8n Instance AI "Redirect Is Not Allowed" on Cross-Domain Redirects](/blog/fix-n8n-instance-ai-redirect-not-allowed/).
 
 ## FAQ
 

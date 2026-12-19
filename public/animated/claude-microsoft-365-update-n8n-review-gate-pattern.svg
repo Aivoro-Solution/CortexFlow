@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animated schematic of document cards moving through a review gate">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.6" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <rect x="70" y="300" width="660" height="26" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <circle cx="150" cy="313" r="7" fill="none" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="300" cy="313" r="7" fill="none" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="450" cy="313" r="7" fill="none" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="600" cy="313" r="7" fill="none" stroke="#111111" stroke-width="2.5"/>
+  <!-- review gate -->
+  <rect x="385" y="120" width="16" height="180" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="485" y="120" width="16" height="180" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="385" y="110" width="116" height="18" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="425" y="128" width="36" height="30" fill="#FFFDF5" stroke="#111111" stroke-width="3">
+    <animate attributeName="y" values="128;168;128" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="432" y="158" width="22" height="14" fill="#111111">
+    <animate attributeName="y" values="158;198;158" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <!-- gate arm -->
+  <rect x="438" y="250" width="10" height="52" fill="#FF4D00" stroke="#111111" stroke-width="2.5">
+    <animateTransform attributeName="transform" type="rotate" values="0 443 302; -70 443 302; 0 443 302" dur="12s" repeatCount="indefinite"/>
+  </rect>
+  <!-- incoming document cards -->
+  <g>
+    <rect x="100" y="240" width="86" height="58" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <path d="M112 258h62M112 272h44M112 286h54" stroke="#111111" stroke-width="2.5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 90 0; 0 0" dur="10s" repeatCount="indefinite"/>
+  </g>
+  <!-- card waiting at the gate (accent) -->
+  <g>
+    <rect x="340" y="240" width="86" height="58" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <path d="M352 258h62M352 272h44M352 286h54" stroke="#111111" stroke-width="2.5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <!-- approved card past the gate -->
+  <g>
+    <rect x="560" y="240" width="86" height="58" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <path d="M572 258h62M572 272h44M572 286h54" stroke="#111111" stroke-width="2.5"/>
+    <circle cx="632" cy="252" r="11" fill="#FFFDF5" stroke="#111111" stroke-width="2.5"/>
+    <path d="M626 252l4 4 7-8" fill="none" stroke="#111111" stroke-width="2.5"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 70 0; 0 0" dur="10s" repeatCount="indefinite"/>
+  </g>
+  <!-- slide stack -->
+  <g>
+    <rect x="120" y="120" width="110" height="70" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="134" y="134" width="40" height="26" fill="#111111"/>
+    <path d="M186 160v-18M198 160v-28M210 160v-12" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 8; 0 0" dur="9s" repeatCount="indefinite"/>
+  </g>
+  <!-- envelope -->
+  <g>
+    <rect x="590" y="120" width="104" height="66" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <path d="M590 124l52 36 52-36" fill="none" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="9s" repeatCount="indefinite"/>
+  </g>
+  <!-- slow dial -->
+  <g>
+    <circle cx="443" cy="88" r="17" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <path d="M443 88V76" stroke="#FF4D00" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 443 88; 360 443 88" dur="36s" repeatCount="indefinite"/>
+  </g>
+  <rect x="70" y="380" width="660" height="3" fill="#111111"/>
+</svg>

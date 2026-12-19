@@ -58,7 +58,7 @@ This integration was announced October 6, 2026 — I've had the press release fo
 - **Per-node checkpoints cost latency.** Recording state after every node adds a round trip to the state store per node. For millisecond-scale workflows this is pure overhead; durable execution is for runs where minutes-to-days of work justify per-node checkpoint cost.
 - **Version freshness.** Announced October 6 — treat the quickstart ([docs.diagrid.io/getting-started/quickstarts/workflow/?language=n8n](https://docs.diagrid.io/getting-started/quickstarts/workflow/?language=n8n)) as the moving source of truth for setup steps, supported n8n versions, and pricing (Diagrid Catalyst tiers). I haven't verified the quickstart hands-on yet.
 
-Don't adopt this because a press release said "zero code changes." Adopt it when you can point at a specific workflow where a mid-run crash already cost you money — a duplicated charge, a double-sent campaign, a dead agent loop — and the cost of that crash exceeds the cost of operating Dapr.
+Don't adopt this because a press release said "zero code changes." Adopt it when you can point at a specific workflow where a mid-run crash already cost you money — a duplicated charge, a double-sent campaign, a dead agent loop — and the cost of that crash exceeds the cost of operating Dapr. Put numbers on that crash cost — duplicate charges, rework hours, downtime — in our [automation ROI calculator](/tools/automation-roi-calculator/) before you adopt a runtime to prevent it.
 
 ## FAQ
 

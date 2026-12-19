@@ -134,6 +134,6 @@ It shuts down on October 23 with the base model. You must retrain on a supported
 3. **Swap to OpenAI's listed substitutes** (mostly `gpt-5.6-sol`, `terra` for the cheap tier, `luna` for nano) and test output quality before trusting them.
 4. **Fine-tunes must be rebuilt** — there is no migration path, only retraining. This is your longest lead time; start it today.
 
-Next: keep the audit grep in a runbook and re-run it quarterly — the next wave (December, the `gpt-5` August snapshots) is already scheduled. For the bigger picture on keeping self-hosted n8n healthy, read our [n8n October 2026 Security Update](/blog/n8n-october-2026-security-update/).
+Next: keep the audit grep in a runbook and re-run it quarterly — the next wave (December, the `gpt-5` August snapshots) is already scheduled. Or automate the re-scan: our [OpenAI Model Shutdown Auditor template](/templates/openai-model-shutdown-auditor/) checks every workflow on your instance weekly for retiring OpenAI model IDs — add each new wave to its table and the audit runs itself. For the bigger picture on keeping self-hosted n8n healthy, read our [n8n October 2026 Security Update](/blog/n8n-october-2026-security-update/).
 
 *Images: Pexels*

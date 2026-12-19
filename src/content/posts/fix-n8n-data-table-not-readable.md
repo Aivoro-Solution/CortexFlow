@@ -82,7 +82,7 @@ For write operations, insert a labeled test row through the fixed node, open the
 
 Make **From List** your default way to reference data tables. The dropdown only offers tables the workflow can reach, so it cannot produce a cross-project reference in the first place. Reserve pasted IDs for cases where you have just read the ID off the table's own `/projects/<project>/datatables/<id>` URL — and even then, glance at the project segment.
 
-Two habits close the remaining gaps. After duplicating or moving a workflow between projects, re-pick every Data Table node before the first production run. After deleting and recreating a table, update every node that referenced it, because the recreated table has a new ID even when the name and columns are identical.
+Two habits close the remaining gaps. After duplicating or moving a workflow between projects, re-pick every Data Table node before the first production run. After deleting and recreating a table, update every node that referenced it, because the recreated table has a new ID even when the name and columns are identical. While you are auditing table references, check date columns too: a [Data Table import storing dates in the last workflow's timezone](/blog/fix-n8n-data-table-import-timezone-last-workflow/) fails silently where this error fails loudly, so a table can be perfectly readable and still hold shifted instants.
 
 ## Key Takeaways
 

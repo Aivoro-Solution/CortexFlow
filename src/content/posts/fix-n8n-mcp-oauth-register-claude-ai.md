@@ -2,6 +2,7 @@
 title: "Fix n8n MCP OAuth 'Couldn't Register With n8n's Sign-in Service' Error (Claude.ai)"
 description: "Claude.ai can't register with your self-hosted n8n's MCP server? n8n advertises localhost OAuth URLs behind your tunnel — 5 env vars fix it."
 date: 2026-11-09
+updated: 2026-12-19
 category: automation
 tags: ["n8n", "mcp", "oauth", "claude", "error-fix"]
 draft: false
@@ -60,7 +61,7 @@ This is the fix the n8n team gave in the forum thread, and it is the only fix mo
 N8N_HOST=<your-subdomain>.ngrok-free.app
 N8N_PROTOCOL=https
 N8N_EDITOR_BASE_URL=https://<your-subdomain>.ngrok-free.app/
-N8N_WEBHOOK_URL=https://<your-subdomain>.ngrok-free.app/
+WEBHOOK_URL=https://<your-subdomain>.ngrok-free.app/
 N8N_PROXY_HOPS=1
 ```
 
@@ -158,6 +159,17 @@ If step 1 passes but step 2 still shows no registration POST, Claude is likely s
 - **Use a reserved/static domain for the tunnel.** Ephemeral tunnel addresses are the number-one reason this error resurfaces after a "fixed" setup.
 - **Add the discovery check to your deployment checklist.** After any n8n move, restart, or tunnel change, run the `curl` from the diagnosis section. If `resource` says `localhost`, stop — nothing downstream will work until it says your public URL.
 - **Keep n8n current.** This report was verified on 2.30.7 (July 2026). Instance-level MCP was still a Preview feature then; later versions may change the Settings path or add a dedicated base-URL field, but the underlying rule — n8n advertises whatever base URL you give it — does not change.
+
+## December 2026 update: signed in, then "Inbound authentication denied"
+
+A newer variant appeared on n8n 3.5.6 (reported on the n8n forum on December 14, 2026): the consent screen completes, then Claude says "You signed in to n8n, but it then refused Claude's request," and n8n logs `Inbound authentication denied`. This is the same root cause wearing a different mask — the token's audience/issuer does not match the URL n8n believes it runs on:
+
+1. **Compare `issuer` and `resource` character-for-character.** Fetch `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server` on your public URL and check both values against the exact MCP URL you pasted into Claude. A trailing slash or a leftover `localhost` breaks it.
+2. **Check the tunnel hostname didn't rotate.** Free quick tunnels (ngrok free domains, `*.trycloudflare.com`) change hostname on restart. A connector created against the old hostname fails forever until you disconnect it in n8n (Connected Clients), remove the connector in Claude, and re-add it with the new URL. A named Cloudflare Tunnel on a fixed subdomain ends this cycle.
+3. **Confirm all five variables still match the current hostname** — `WEBHOOK_URL` alone is not enough if `N8N_EDITOR_BASE_URL` or `N8N_HOST` still defaults to localhost inside the container.
+4. **Read the real rejection reason.** Set `N8N_LOG_LEVEL=debug`, restart, and trigger one request from Claude — the log names the exact `aud`/`iss` mismatch instead of the generic denial. Also make sure your proxy isn't stripping the MCP headers (`MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`).
+
+The five-variable fix above remains the core repair on 3.5.x — current forum answers from the n8n team still prescribe exactly it.
 
 ## What this error is not
 

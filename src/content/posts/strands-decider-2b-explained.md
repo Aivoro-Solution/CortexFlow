@@ -71,7 +71,7 @@ You should get back structured JSON — per-question answers with calibrated con
 
 The practical pattern for n8n builders: keep the LLM off the hot path and let Decider do triage, with a confidence threshold as the safety valve.
 
-1. Add an **HTTP Request** node pointing at `<decider-url>/decide`, POSTing your typed questions built from the incoming item's data (webhook body, chat message).
+1. Add an **HTTP Request** node pointing at `<decider-url>/decide`, POSTing your typed questions built from the incoming item's data (webhook body, chat message). Our [cURL to n8n converter](/tools/curl-to-n8n-converter/) turns the Step 3 curl into that node's JSON if you would rather not rebuild the headers and body by hand.
 2. Follow it with an **IF** node: if the returned confidence is **above your threshold** (say 0.7), follow the model's routing decision automatically.
 3. If confidence is **below** the threshold, route to the fallback: a chat-model call, a human-approval step, or a default queue.
 

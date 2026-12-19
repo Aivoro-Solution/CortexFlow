@@ -100,7 +100,7 @@ The pattern below assumes the [MCP Client Tool](/blog/how-to-connect-mcp-server-
 1. **Check status before you call.** Start the workflow with an HTTP Request to the Rovo status page (or the unauthenticated probe) and branch: incident active means queue the work and notify a human, not retry blindly.
 2. **Serialize calls.** Run Atlassian calls one after another, or a few at a time. Parallel subagents each open their own burst, and bursts are what trigger 429.
 3. **Retry once, after a pause.** On 502/503, wait, retry once, then stop and log. On 403 with empty scopes, do not retry at all — route to a human to clear authentication.
-4. **Gate every write.** Reads can flow automatically; creating or updating Jira work items and Confluence pages waits behind a human approval step, because the server acts with real user permissions.
+4. **Gate every write.** Reads can flow automatically; creating or updating Jira work items and Confluence pages waits behind a human approval step, because the server acts with real user permissions. If Jira triage is the job you're wiring this server for, our [AI Jira Ticket Autopilot](/templates/ai-jira-ticket-autopilot/) template shows the scoped version: AI triages tickets hourly, auto-resolves only the safe ones, and escalates the rest with a Telegram digest.
 5. **Log the receipt.** Record the tool called, the site (cloudId), the result count, and the error verbatim. When Atlassian asks for the UTC time, endpoint, tool, and `Atl-Request-Id` header, your log already has them.
 
 Pin the `cloudId` and limit result sizes in the agent's instructions. Every rediscovery call — listing sites, listing projects — spends Rovo credits and burst budget to learn something your workflow already knows.

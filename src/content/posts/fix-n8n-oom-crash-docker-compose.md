@@ -39,7 +39,7 @@ docker inspect n8n --format 'Exit code: {{.State.ExitCode}}'
 docker compose logs --tail 50 n8n | grep -i -E "heap out of memory|Killed|exit"
 ```
 
-You should see `OOMKilled: true` and/or exit code 137, possibly with `JavaScript heap out of memory` in the tail of the logs. If OOMKilled is `false` and the exit code is something else (1, for example), you have a different failure — an app crash, a bad env var, a failed migration — and the fixes below won't help.
+You should see `OOMKilled: true` and/or exit code 137, possibly with `JavaScript heap out of memory` in the tail of the logs. If OOMKilled is `false` and the exit code is something else (1, for example), you have a different failure — an app crash, a bad env var, a failed migration — and the fixes below won't help. One lookalike is worth naming: if the container never exits but CPU stays pinned above 130% and `/healthz` times out after days of MCP use, suspect [n8n's MCP server pinning CPU at 130% while /healthz times out](/blog/fix-n8n-mcp-server-cpu-pinned-healthz-timeout/) — there the pinned resource in `docker stats` is CPU, not memory.
 
 **Watch the memory live.** Run a heavy workflow and watch the container's memory in real time:
 
@@ -117,7 +117,7 @@ The heap crash comes from too much data in one run. Two changes address it direc
 
 **Process in batches.** Instead of pulling 10,000 rows through the whole workflow at once, use the Loop Over Items node with a batch size of 100–200, or split the workflow into a parent that fetches batches and a sub-workflow that processes each one. Each batch's items are released from memory when the batch finishes, so the heap never holds the full dataset.
 
-**Keep binary data out of the heap.** Files, PDFs, images, and audio held as binary data sit in memory too. Offload them to disk (or S3):
+**Keep binary data out of the heap.** Files, PDFs, images, and audio held as binary data sit in memory too. (One PDF failure is not memory at all: if Extract from File errors with ['DOMMatrix is not defined' in n8n's PDF extraction on Docker](/blog/fix-n8n-docker-pdf-extraction-canvas/) after an image update, that is a missing canvas binding — fix the image before touching heap limits.) Offload them to disk (or S3):
 
 ```yaml
 services:

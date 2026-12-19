@@ -107,7 +107,7 @@ curl -s "https://api.pinecone.io/indexes" \
   }'
 ```
 
-Replace `YOUR_API_KEY` with your Pinecone API key. The `dimension` must match your embedding model: `1024` matches OpenAI `text-embedding-3-small` with its Dimensions option set to 1024; leave that option unset and the model outputs 1536, so use `1536` instead. Then ingest with the normal Pinecone Vector Store node in **Insert Documents** mode (with the same embeddings model attached), and point the agent's retrieval node at the new index. The n8n team suggested a variant for larger corpora: keep the document-schema index as the write target and mirror vectors into a second classic index with the same dimension and metric, so retrieval wiring stays unchanged at the cost of storing vectors twice.
+Replace `YOUR_API_KEY` with your Pinecone API key. The `dimension` must match your embedding model: `1024` matches OpenAI `text-embedding-3-small` with its Dimensions option set to 1024; leave that option unset and the model outputs 1536, so use `1536` instead. Then ingest with the normal Pinecone Vector Store node in **Insert Documents** mode (with the same embeddings model attached), and point the agent's retrieval node at the new index. One caution on that re-ingest: if Clear Namespace is on and the corpus exceeds one embedding batch, a separate bug can leave [only the last batch stored after a clear-on insert](/blog/fix-n8n-vector-store-clear-keeps-only-last-batch/) — verify the record count in Step 4 rather than trusting the node's inserted count. The n8n team suggested a variant for larger corpora: keep the document-schema index as the write target and mirror vectors into a second classic index with the same dimension and metric, so retrieval wiring stays unchanged at the cost of storing vectors twice.
 
 ## Step 4 - Verify the fix worked
 
@@ -115,7 +115,7 @@ Ask the agent a question that only your stored documents can answer. After the u
 
 ## Prevent it next time
 
-Keep n8n current when a provider ships a new API generation — this failure came from Pinecone's `2026-07` documents API arriving before the node spoke it. When you create a new Pinecone index, note whether it uses a document schema and which API version created it; that one fact predicts which read endpoints are legal. And if retrieval breaks after creating a fresh index while old indexes still work, read the error text before touching credentials: Pinecone's rejection message names the correct endpoint and header, which points straight at an API-generation mismatch.
+Keep n8n current when a provider ships a new API generation — this failure came from Pinecone's `2026-07` documents API arriving before the node spoke it. When you create a new Pinecone index, note whether it uses a document schema and which API version created it; that one fact predicts which read endpoints are legal. And if retrieval breaks after creating a fresh index while old indexes still work, read the error text before touching credentials: Pinecone's rejection message names the correct endpoint and header, which points straight at an API-generation mismatch. Retrieval can also fail silently instead of loudly — the [Weaviate Vector Store ignoring a max vector distance of 0](/blog/fix-n8n-weaviate-max-vector-distance-zero/) returns distant chunks with no error at all, which is worth a boundary-value check after any upgrade.
 
 ## Key Takeaways
 

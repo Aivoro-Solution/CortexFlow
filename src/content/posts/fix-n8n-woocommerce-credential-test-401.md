@@ -85,11 +85,11 @@ You are done when all three of these hold at the same time:
 2. A WooCommerce node using the credential returns products with **Include Credentials in Query** off.
 3. The credential is saved with query credentials off, even though its built-in test still shows 401.
 
-If the first two pass and the third is set, your workflows are authenticating correctly and your keys are not in any URL. The red test is a known cosmetic bug, not a sign of a broken store connection.
+If the first two pass and the third is set, your workflows are authenticating correctly and your keys are not in any URL. The red test is a known cosmetic bug, not a sign of a broken store connection. If that cosmetic 401 is also paging you through instance logs, the alerting side is covered in [Fix n8n Error-Level Log Alerts Firing for User Mistakes and 4xx Responses](/blog/fix-n8n-error-log-alerts-user-errors/).
 
 ## Prevent it next time
 
-The general lesson is bigger than WooCommerce: **a credential test is a separate code path from the node that uses the credential**, and the two can disagree in either direction. When a test fails but the node works — or the reverse — believe the node, verify with an independent request like the curl check above, and never accept a workaround that moves secrets into URLs just to turn a status green. Secrets in query strings end up in logs, browser history, and error reports; a misleading red badge costs you nothing by comparison.
+The general lesson is bigger than WooCommerce: **a credential test is a separate code path from the node that uses the credential**, and the two can disagree in either direction. The pre-execution credential checker has its own version of this split, covered in [Fix n8n "does not have access to the credential" After Upgrading: Wrong-Typed Selector Values Are Now Checked](/blog/fix-n8n-credential-access-check-wrong-type-selector/). When a test fails but the node works — or the reverse — believe the node, verify with an independent request like the curl check above, and never accept a workaround that moves secrets into URLs just to turn a status green. And when a real 401 does occur in production, make sure your error workflow actually catches it — `httpCode` can arrive as a string, as covered in [Fix n8n Error Workflow Dropping 401s: httpCode Arrives as a String](/blog/fix-n8n-error-workflow-httpcode-string-401/). Secrets in query strings end up in logs, browser history, and error reports; a misleading red badge costs you nothing by comparison.
 
 ## FAQ
 

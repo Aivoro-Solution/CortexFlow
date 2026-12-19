@@ -49,7 +49,7 @@ The base generic credential, `oAuth2Api`, does define the field:
 
 That `doNotInherit: true` is the whole bug. The Microsoft OAuth2 API credential (`microsoftOAuth2Api`) is built by extending `oAuth2Api`, so it inherits most fields — but not this one, and it never re-declares it. I verified this in the source: `MicrosoftOAuth2Api.credentials.ts` contains no `tokenExpiredStatusCode` at all. The credential therefore has no value for the field, the user cannot set one (it is not exposed in the credential form), and the refresh logic falls back to 401. Power BI answers 403, the status never matches, and no refresh is ever attempted.
 
-The precedent that proves the diagnosis is already in the codebase: `DatabricksOAuth2Api` re-declares the field as a hidden property with default 403, with a code comment explaining that without it the value is always undefined and token refresh is hardcoded to 401 — Databricks returns 403 when tokens expire. Microsoft's credential simply never got the same treatment.
+The precedent that proves the diagnosis is already in the codebase: `DatabricksOAuth2Api` re-declares the field as a hidden property with default 403, with a code comment explaining that without it the value is always undefined and token refresh is hardcoded to 401 — Databricks returns 403 when tokens expire. Microsoft's credential simply never got the same treatment. Calendly's predefined credential has the mirror-image version of this pattern — a hidden grant type that never sends PKCE — covered in [Fix n8n Calendly OAuth2 Connect Failing Because Calendly Now Requires PKCE](/blog/fix-n8n-calendly-oauth2-pkce-connect-fails/).
 
 There is a second piece of evidence that pins the blame on the status code and nothing else. The reporter tested the same app registration, the same tenant, and the same settings against the Power Automate (Flow) API — and that credential refreshes fine, because the Flow API answers an expired token with 401. Same credential type, same token, different API, different status code: one refreshes, one does not.
 
@@ -65,7 +65,7 @@ If your calls go to Microsoft Graph rather than Power BI, you almost certainly d
 
 ## Step 2 - Build a generic OAuth2 credential with Token Expired Status Code 403
 
-The workaround is to stop using the Microsoft OAuth2 API credential for this node and use the generic **OAuth2 API** credential instead — the one the field was defined on. It exposes "Token Expired Status Code" in its form, so you can set it to 403. Point it at the same Entra endpoints and the same app registration.
+The workaround is to stop using the Microsoft OAuth2 API credential for this node and use the generic **OAuth2 API** credential instead — the one the field was defined on. It exposes "Token Expired Status Code" in its form, so you can set it to 403. Point it at the same Entra endpoints and the same app registration. The same generic-credential escape hatch is what Canada Zoho accounts need in [Fix n8n Zoho OAuth2 for Canada Accounts Where CN Points to China](/blog/fix-n8n-zoho-oauth2-canada-region/), where the built-in credential has no CA region option.
 
 1. In n8n, go to **Credentials → Create New → OAuth2 API** (the generic one, not "Microsoft OAuth2 API").
 2. Set **Grant Type** to **Authorization Code**.

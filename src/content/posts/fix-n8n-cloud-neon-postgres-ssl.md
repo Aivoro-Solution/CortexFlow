@@ -113,11 +113,13 @@ If your problem isn't the scary query but a genuine connection failure, work thi
 4. **Password special characters.** If you pasted a connection string anywhere, URL-encode special characters in the password (`@` → `%40`, `/` → `%2F`, `#` → `%23`). In the n8n credential fields this doesn't apply, but it bites people who test with `psql` first.
 5. **Don't "fix" it with Ignore SSL Issues: ON.** That toggle disables certificate verification entirely — it turns a TLS-encrypted channel into one you can't distinguish from a man-in-the-middle's. The forum thread is explicit: don't.
 
+One neighbouring failure is not SSL at all: if the connection succeeds but queries misbehave when a parameter value contains a comma, that is [n8n's Postgres query parameters splitting on commas](/blog/fix-n8n-postgres-comma-query-parameter/), a node bug with its own fixes. And if n8n cannot reach its own database at boot, that is [the 'Database is not ready' 503 on Docker first boot](/blog/fix-n8n-database-not-ready-docker-postgres/) — a healthcheck-timing problem, not an SSL one.
+
 ## Limits and things I didn't test
 
 - I tested nothing against n8n Cloud's managed infrastructure directly; the two-leg explanation comes from the forum thread's community reproduction against the n8n 2.44.4 PostgreSQL transport and Neon's documented proxy architecture.
 - If n8n changes its PostgreSQL transport's default SSL behavior in a future version, re-verify — the settings above are correct for the versions current as of October 2026.
-- Self-hosted n8n talking to Neon uses the same credential, but self-hosted instances also have the `DB_POSTGRESDB_*` environment variables for n8n's *internal* database — a different thing from the workflow Postgres node covered here. Don't confuse the two.
+- Self-hosted n8n talking to Neon uses the same credential, but self-hosted instances also have the `DB_POSTGRESDB_*` environment variables for n8n's *internal* database — a different thing from the workflow Postgres node covered here. Don't confuse the two. If that internal database is a self-hosted Postgres container, its own upgrade trap is ['database files are incompatible with server' after a Postgres major-version bump](/blog/fix-n8n-postgres-database-files-incompatible/) — a dump-and-restore job, never a bare tag change.
 
 ## FAQ
 

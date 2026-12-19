@@ -97,7 +97,7 @@ Keep Simplify off, but turn **Return All off** and set a **Limit** of 100. The n
 3. Loop while your running offset is below the total, requesting the next page with `offset` set to the current count. Each pass adds the page's `contacts.length` to the running offset.
 4. Stop the loop when the offset reaches the total. The loop terminates because *you* advance the counter — the exact step the node's helper fails to do.
 
-This is more workflow to maintain than Step 2, but it is the only way to get every raw page through the node itself while the bug is open.
+This is more workflow to maintain than Step 2, but it is the only way to get every raw page through the node itself while the bug is open. The pattern is worth keeping in your toolkit beyond ActiveCampaign: a manual loop is also the workaround when [HTTP Request pagination crashes with ERR_INVALID_ARG_TYPE on 204 empty responses](/blog/fix-n8n-http-request-pagination-204-empty-response/).
 
 ## Step 4 - Or skip the node: paginate with an HTTP Request node
 
@@ -118,13 +118,13 @@ Run the workflow with Simplify on (Step 2) or your manual loop (Steps 3–4) and
 2. **The item count matches the total.** Compare the number of contacts returned against `meta.total` from the raw first page. A 3-contact account should return exactly 3 items, not 100 copies of page one and not zero.
 3. **The contacts are the right ones.** Spot-check that the returned IDs are distinct and in order — if your manual loop accidentally re-requested offset 0, you would see the same IDs repeated.
 
-If the count is short, your manual loop is stopping early — check the string-to-number conversion on `meta.total`. If the execution still never finishes, confirm Simplify is actually on in the node you executed: the toggle lives on the node itself, and a copied node can carry the old setting.
+If the count is short, your manual loop is stopping early — check the string-to-number conversion on `meta.total`. A loop that ends early while reporting success is its own known trap — see the [SplitInBatches loop ending early with items missing](/blog/fix-n8n-splitinbatches-loop-ends-early/) if the count stays short after the conversion check. If the execution still never finishes, confirm Simplify is actually on in the node you executed: the toggle lives on the node itself, and a copied node can carry the old setting.
 
 ## What this does not fix
 
 Turning Simplify on does not fix the node — it routes around the broken code path. The upstream fix, agreed in the issue, is to make raw-response mode treat each response as one result and advance using the response's pagination metadata, while keeping the array-accumulation path when `dataKey` is set. Until that lands in a release, every Get Many operation in the ActiveCampaign node with Return All on and Simplify off will loop.
 
-There is also a timing caveat worth knowing: the loop is not slow, it is endless. A small account loops just as forever as a large one, because the offset never moves regardless of `meta.total`. The only variable is how fast your instance re-requests page one — which is why stopping the execution promptly matters more than waiting to see if it "eventually" finishes. It will not.
+There is also a timing caveat worth knowing: the loop is not slow, it is endless. A small account loops just as forever as a large one, because the offset never moves regardless of `meta.total`. The only variable is how fast your instance re-requests page one — which is why stopping the execution promptly matters more than waiting to see if it "eventually" finishes. It will not. If an execution hangs instead of looping, the shape is different — [Merge nodes deadlocking inside a loop](/blog/fix-n8n-merge-nodes-deadlock-in-loop/) stops with 'Success' rather than re-requesting forever.
 
 ## Key Takeaways
 

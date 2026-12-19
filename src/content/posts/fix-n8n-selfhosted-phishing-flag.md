@@ -114,6 +114,7 @@ This doesn't remove an existing flag — only Fix 2 does — but it stops search
 Before pointing DNS at a fresh n8n subdomain, run this 10-minute checklist:
 
 - Deploy behind the reverse proxy with the `X-Robots-Tag: noindex` rule on auth routes **from day one**.
+- Serve the editor over HTTPS from day one, not `http://<ip>:5678` — plain-HTTP origins also break secure-context browser APIs, which is how Agent chat dies with [the 'reading digest' error on plain HTTP](/blog/fix-n8n-agent-chat-digest-secure-context/).
 - Verify the Search Console property for the new subdomain the same day — you'll want the Security issues tab already available if a flag appears.
 - Name the subdomain something neutral (avoid trademark/lookalike strings Googlebot associates with phishing kits).
 

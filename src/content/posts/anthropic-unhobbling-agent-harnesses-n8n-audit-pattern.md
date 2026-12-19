@@ -58,7 +58,7 @@ The cleanest way to sort your own harness, and the read independent coverage of 
 
 Open your n8n AI Agent node and list every instruction in the system message, every reviewer or validator node, every forced delegation, and every budget or timeout. Beside each one, write the failure it was added to fix and the model you were running then.
 
-If you cannot remember why a rule is there, that rule is the first one to test. A rule with no named weakness is a patch by default.
+If you cannot remember why a rule is there, that rule is the first one to test. A rule with no named weakness is a patch by default. Before you remove anything, baseline what the agent costs per run today — our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) turns your steps and token counts into that number, so each rule you cut has a before-and-after.
 
 ## Step 2 - Run the audit commands where they apply
 

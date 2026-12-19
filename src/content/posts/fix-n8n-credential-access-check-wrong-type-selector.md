@@ -92,7 +92,7 @@ Re-export and re-run the Step 2 check. It should now print nothing for that node
 
 ## Step 4 - If it still blocks, the access problem is real
 
-If the types are clean and the error persists, the checker is right: the workflow's project does not have access to that credential. That happens when a workflow was moved or copied into a project the credential was never shared with, or when the node still carries a stale credential entry from an authentication type you switched away from. Fix the access, not the checker:
+If the types are clean and the error persists, the checker is right: the workflow's project does not have access to that credential. That happens when a workflow was moved or copied into a project the credential was never shared with, or when the node still carries a stale credential entry from an authentication type you switched away from. A Google credential that instead asks to be reconnected on a weekly rhythm is a different failure — see [Fix n8n Google Credential "Needs to Be Reconnected" Every 7 Days](/blog/fix-n8n-google-credential-reconnect-7-days/). Fix the access, not the checker:
 
 1. Open the credential and share it with the project that owns the workflow (credential → Share), or move the workflow into a project that already has access.
 2. If the credential entry is stale — an old auth type you no longer use — remove it by switching the node's authentication away and back, then selecting the intended credential.
@@ -112,7 +112,7 @@ If a production webhook still fails while the manual run passes, you edited the 
 
 ## Prevent it next time
 
-- **Treat workflow JSON as code with types.** Generated or hand-edited workflow JSON is where wrong-typed selector values come from. After any import, open each credential-bearing node once and re-save it, so the editor normalizes the types.
+- **Treat workflow JSON as code with types.** Generated or hand-edited workflow JSON is where wrong-typed selector values come from. After any import, open each credential-bearing node once and re-save it, so the editor normalizes the types. A credential check that fails in the opposite direction — the test reports 401 while the node works — is the WooCommerce case in [Fix n8n WooCommerce Credential Test Failing with 401 When Your Keys Actually Work](/blog/fix-n8n-woocommerce-credential-test-401/).
 - **Audit after imports.** Run the Step 2 check over exported workflows whenever you move workflows between instances or projects; it takes seconds and catches the malformed shapes before production does.
 - **Stay on fixed versions.** This class of bug — malformed values hiding references from a security check — is exactly what point releases patch. Our free [n8n Security Advisory Triage](/templates/n8n-security-advisory-triage/) template watches the GitHub Advisory Database daily and alerts you when a release affects your version, which is how a fix like 2.50.6 reaches you before an execution breaks.
 

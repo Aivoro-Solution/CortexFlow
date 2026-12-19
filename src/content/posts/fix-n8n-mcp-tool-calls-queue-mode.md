@@ -24,7 +24,7 @@ This is the queue-mode MCP trap, and it has two separate causes that get confuse
 | MCP tool calls fail or pick the wrong tool on workers, but work on a single instance | n8n older than 2.38.7, MCP Client Tool (a toolkit) on a worker | Worker-side toolkit resolution bug, fixed in 2.38.7 |
 | SSE connection drops and tool calls fail intermittently | Multiple webhook replicas behind a load balancer | SSE needs one persistent connection to the same instance |
 
-If your symptom is the last row — SSE breaking across replicas — that is a different failure mode, covered in detail in [MCP in n8n: the troubleshooting guide](/blog/mcp-n8n-troubleshooting/). This article fixes the timeout and duplicate-write failures.
+If your symptom is the last row — SSE breaking across replicas — that is a different failure mode, covered in detail in [MCP in n8n: the troubleshooting guide](/blog/mcp-n8n-troubleshooting/). A fourth lookalike sits outside queue mode entirely: if CPU pins above 130% after days of MCP use and `/healthz` stops answering while port 5678 still accepts connections, that is [n8n's MCP server CPU pinned at 130% with /healthz timing out](/blog/fix-n8n-mcp-server-cpu-pinned-healthz-timeout/) — a restart clears it; queue settings do not. This article fixes the timeout and duplicate-write failures.
 
 ## Root cause: the 120-second wait that doesn't cancel anything
 

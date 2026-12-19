@@ -84,7 +84,7 @@ This returns a valid empty JSON item, preserves the existing handling of `null`,
 
 ## Fix 1 — Replace built-in pagination with a manual loop (recommended)
 
-The key verified fact: with pagination disabled, the same 204 returns successfully. So turn the node's pagination off and drive the paging yourself with a loop. In a manual loop, an empty body is just data — your IF node sees there is no next link and ends the loop, and the pages already fetched stay in the output.
+The key verified fact: with pagination disabled, the same 204 returns successfully. So turn the node's pagination off and drive the paging yourself with a loop. In a manual loop, an empty body is just data — your IF node sees there is no next link and ends the loop, and the pages already fetched stay in the output. The same manual-loop pattern is also the escape hatch when a node's built-in pagination never advances, as with the [ActiveCampaign Get Many loop that re-requests offset 0 forever](/blog/fix-n8n-activecampaign-get-many-never-finishes/).
 
 **Prerequisites:** n8n 2.41.3 or later (any version with the bug — the loop works on all of them), and an API whose pages carry a next-page link in the body, as in the reporter's example (`_links.next.href`).
 
@@ -166,7 +166,7 @@ Because the crash happens before the completion expression is evaluated. Your ex
 
 ### Is this the same bug as the HTTP Request "Never Error" 401 issue?
 
-No. That is a different bug in the same node — [Fix n8n HTTP Request "Never Error" Returning 401 Forever](/blog/fix-n8n-http-request-never-error-401-token-refresh/) covers a token refresh that never runs because the error is swallowed. This one is a crash in pagination hashing on empty bodies. The two can combine, though: a paginated request with "Never Error" on that hits a 204 will crash the same way.
+No. That is a different bug in the same node — [Fix n8n HTTP Request "Never Error" Returning 401 Forever](/blog/fix-n8n-http-request-never-error-401-token-refresh/) covers a token refresh that never runs because the error is swallowed. This one is a crash in pagination hashing on empty bodies. The two can combine, though: a paginated request with "Never Error" on that hits a 204 will crash the same way. A third failure in the same node does not crash at all — it silently returns corrupted text, as in the [GB18030 mojibake bug that turns UTF-8 accented text into garbled Chinese characters](/blog/fix-n8n-http-request-gb18030-mojibake/).
 
 ### Does switching Response Format to Text avoid the crash?
 

@@ -60,7 +60,7 @@ Which expression you use depends on your trigger:
 ={{ $json.userId }}
 ```
 
-For testing, a static key like `my_test_session` is fine. But **never ship a static key to production** — one shared key means every visitor reads one shared conversation.
+For testing, a static key like `my_test_session` is fine. But **never ship a static key to production** — one shared key means every visitor reads one shared conversation. The [Telegram Personal AI Assistant](/templates/telegram-ai-assistant/) template uses the Telegram chat ID as its session key for exactly this reason, so each chat keeps its own history.
 
 > **Warning:** if you run the same agent behind two triggers (Telegram plus your website widget), the same human is two different IDs and lands in two separate memories. If that matters, normalize both to one customer ID in a Set node before the memory node.
 
@@ -217,4 +217,4 @@ Only if your session key is wrong — a static key, a hardcoded value, or an exp
 
 ### Postgres or Redis for a WhatsApp bot?
 
-Redis, in most cases. WhatsApp conversations are high-volume and short-lived, so the sub-millisecond reads and automatic TTL expiry are exactly what you want. Add Postgres only if you need durable transcripts for audits or analytics.
+Redis, in most cases. WhatsApp conversations are high-volume and short-lived, so the sub-millisecond reads and automatic TTL expiry are exactly what you want. Add Postgres only if you need durable transcripts for audits or analytics. Building that bot? The [WhatsApp Business Support & Sales Chatbot](/templates/whatsapp-business-chatbot/) template keys its conversation memory by sender phone number, so each customer gets their own thread.

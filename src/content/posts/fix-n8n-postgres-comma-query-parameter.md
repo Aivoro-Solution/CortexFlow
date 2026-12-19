@@ -155,7 +155,7 @@ For a permanent guard, add a cheap canary to your ingestion path: a Code node ri
 
 ### Does this affect the MySQL or other database nodes too?
 
-Yes — the same `stringToArray` pattern exists across several database nodes. Community threads confirm comma-splitting on the MySQL node (v2.4) with the same symptom: text before the comma gets bound, the rest vanishes into extra parameters. The true-JS-array fix (Fix A) was first confirmed on MySQL and works the same way there.
+Yes — the same `stringToArray` pattern exists across several database nodes. Community threads confirm comma-splitting on the MySQL node (v2.4) with the same symptom: text before the comma gets bound, the rest vanishes into extra parameters. The true-JS-array fix (Fix A) was first confirmed on MySQL and works the same way there. The Microsoft SQL node has a different parameter trap instead: its v3 placeholder check reads `$123` inside a bracketed table name as a missing parameter — see the [Microsoft SQL node treating $123 in a bracketed table name as a missing query parameter](/blog/fix-n8n-mssql-bracketed-identifier-dollar-sign/).
 
 ### Why not just wrap values in quotes, like `'{{ $json.field2 }}'`?
 

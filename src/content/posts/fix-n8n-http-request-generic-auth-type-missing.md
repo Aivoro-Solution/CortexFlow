@@ -107,6 +107,8 @@ The rule is simple: **the key inside `credentials` must equal `genericAuthType`,
 | `oAuth1Api` | OAuth1 API |
 | `oAuth2Api` | OAuth2 API |
 
+If the type you pick is `oAuth2Api` and the same provider is also reached from an MCP tool, use one shared credential for both nodes — two credentials for one OAuth app leave the [MCP tool and HTTP Request node invalidating each other's OAuth2 token](/blog/fix-n8n-mcp-tool-http-request-oauth2-single-token/).
+
 If you create or update the workflow through the Public API (`POST /api/v1/workflows` or `PUT /api/v1/workflows/{id}`), include `genericAuthType` in the node parameters and re-activate the workflow. Then re-run the httpbin test from Step 1 against the live workflow — a fixed JSON that still sends no header means the update did not take, usually because the workflow was not re-activated after the change.
 
 > **Warning:** do not "fix" this by switching the node to **Predefined Credential Type** and setting `nodeCredentialType` instead. That mode selects the credential by the predefined type, but the same silent `catch {}` noted above means a missing credential there also fails silently — you would be trading one quiet failure for another. Fix the generic parameter properly.
@@ -215,7 +217,7 @@ Rarely. The editor marks the credential-type selector as required, so a hand-bui
 
 ### Is this the same as the HTTP Request node never erroring on 401?
 
-Related, but different. The node not erroring on a 401 is the "Never Error" behavior covered in [Fix n8n HTTP Request Node Never Errors on 401 — Token Refresh Silently Skipped](/blog/fix-n8n-http-request-never-error-401-token-refresh/): there the credential *is* sent and the token is stale. Here the credential is never sent at all, so there is nothing to refresh — fix the auth type first, then address token refresh if the 401 persists.
+Related, but different. The node not erroring on a 401 is the "Never Error" behavior covered in [Fix n8n HTTP Request Node Never Errors on 401 — Token Refresh Silently Skipped](/blog/fix-n8n-http-request-never-error-401-token-refresh/): there the credential *is* sent and the token is stale. Here the credential is never sent at all, so there is nothing to refresh — fix the auth type first, then address token refresh if the 401 persists. A paginated call that dies with `ERR_INVALID_ARG_TYPE` instead of returning a 401 is yet another bug in the same node — [HTTP Request pagination failing with ERR_INVALID_ARG_TYPE on 204 empty responses](/blog/fix-n8n-http-request-pagination-204-empty-response/) — and no auth fix will cure it.
 
 ### Does this affect n8n Cloud too?
 

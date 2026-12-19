@@ -104,7 +104,7 @@ Build the issue's three-node test in a throwaway workflow: Code node returning `
 
 ## Prevent it next time
 
-- **Audit for naive dates at the edges.** Export your workflows and grep for Date & Time nodes; for each one, check whether its input can arrive without an offset. APIs and databases that emit `YYYY-MM-DD HH:mm:ss` with no offset are the usual suspects.
+- **Audit for naive dates at the edges.** Export your workflows and grep for Date & Time nodes; for each one, check whether its input can arrive without an offset. APIs and databases that emit `YYYY-MM-DD HH:mm:ss` with no offset are the usual suspects. Data Table CSV imports have their own variant of the trap — [Data Table imports storing dates in the last workflow's timezone](/blog/fix-n8n-data-table-import-timezone-last-workflow/) — where the guessed zone comes from instance history rather than the server.
 - **Standardize on offset-carrying ISO strings between systems.** `2026-04-11T14:30:00-04:00` survives every parser. A naive string survives only parsers that guess the way you hoped.
 - **Watch issue #47634 before removing workarounds.** As of December 15, 2026 there is no fixed release named; the older report (#25496) was closed by the stale bot without a fix. When a fix ships, the node will read naive dates in the workflow timezone — at which point Step 3's `TZ` alignment becomes unnecessary and Step 2's expressions become optional, but Step 1's offsets stay correct forever.
 

@@ -58,7 +58,7 @@ To decide which value to send, n8n has to find the Webhook node that owns the in
 
 The same lookup problem exists in the test-webhook path — the registration search cannot resolve dynamic paths there at all — so do not expect the editor's test URL to behave differently.
 
-Note the difference from the bug in yesterday's post: [issue #44776](https://github.com/n8n-io/n8n/issues/44776) was about spaces after commas in the Allowed Origins list, which silently disabled every origin after the first. That bug breaks a list that was matched. This bug never matches the node in the first place, so the entire list — including the first origin — is ignored. If your webhook path has no `:param` segment, you are hitting #44776, not this one.
+Note the difference from the bug in yesterday's post: [issue #44776](https://github.com/n8n-io/n8n/issues/44776) was about spaces after commas in the Allowed Origins list, which silently disabled every origin after the first — see [only the first Allowed Origin works when the list has spaces](/blog/fix-n8n-webhook-cors-allowed-origins-space-after-comma/). That bug breaks a list that was matched. This bug never matches the node in the first place, so the entire list — including the first origin — is ignored. If your webhook path has no `:param` segment, you are hitting #44776, not this one.
 
 ## The fix: give the webhook a static path
 
@@ -153,7 +153,7 @@ location /webhook/ {
 }
 ```
 
-Reload nginx after the change (`nginx -s reload`). The proxy now stamps the allowed origin onto every webhook response, and a browser on any other origin is blocked regardless of what n8n's lookup does. Note that this sets the header for all webhooks behind that location — if different webhooks need different origin lists, split the location blocks per path.
+Reload nginx after the change (`nginx -s reload`). The proxy now stamps the allowed origin onto every webhook response, and a browser on any other origin is blocked regardless of what n8n's lookup does. Note that this sets the header for all webhooks behind that location — if different webhooks need different origin lists, split the location blocks per path. While you are in the proxy config, also confirm n8n advertises the public address rather than its container address — [webhook URLs showing localhost:5678 behind a reverse proxy](/blog/fix-n8n-webhook-localhost-reverse-proxy/) break external callers in a different way.
 
 A second layer worth adding for a dynamic webhook that returns sensitive data: put Header Auth on the Webhook node, so a call without the credential is rejected before the workflow runs. That does not fix the CORS reflection, but it means an arbitrary third-party page cannot call the webhook at all without the key — it can only read responses it cannot obtain.
 
@@ -168,6 +168,7 @@ Setting Allowed Origins to `*` does not fix this either — it tells n8n to allo
 - **Treat a reflected origin as a red flag.** If `Access-Control-Allow-Origin` ever echoes an origin you did not configure, the allowlist is not being applied — check the path first, then the list.
 - **Watch for the upstream fix.** The proper fix is for the lookup to match dynamic paths against their templates instead of comparing raw strings. As of 2026-11-23 no fix has been merged — the issue is still open with no team reply or pull request — so the static path (or proxy enforcement) is the workaround until a release containing the fix lands.
 - **Audit your other dynamic webhooks.** Any webhook with a `:param` in its path and an Allowed Origins list has the same hole. The `curl` check takes seconds per webhook.
+- **Registration conflicts are the other webhook-path trap.** If a redeploy answers 409 instead of serving, the old copy may still hold the path — see [the webhook 409 conflict after unpublishing the old copy](/blog/fix-n8n-webhook-409-conflict-unpublish-copy/).
 
 ## FAQ
 

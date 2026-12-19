@@ -59,7 +59,7 @@ Neon has four thinking levels — low, medium, high (the default), and xhigh —
 | Context window | 1,048,576 tokens, shared by input, thinking, and output |
 | Max output per synchronous hop | 65,536 tokens |
 
-Do the math on one realistic call before you wire anything up. A task that sends 20,000 input tokens and gets 4,000 output tokens back costs 20,000 × $3/1M = $0.06 input plus 4,000 × $15/1M = $0.06 output — **$0.12 per call**, before thinking tokens. Thinking tokens are billed as output, so an xhigh call that thinks hard before answering can cost several times that. That is why the routing pattern below matters: most n8n tasks do not need xhigh.
+Do the math on one realistic call before you wire anything up. A task that sends 20,000 input tokens and gets 4,000 output tokens back costs 20,000 × $3/1M = $0.06 input plus 4,000 × $15/1M = $0.06 output — **$0.12 per call**, before thinking tokens. Thinking tokens are billed as output, so an xhigh call that thinks hard before answering can cost several times that. That is why the routing pattern below matters: most n8n tasks do not need xhigh. Our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) does this arithmetic for your own token counts and run volume.
 
 > **Warning:** Neon is paid tier only. Google's pricing page states plainly that it is not available on the free tier — every token is billed, thinking tokens included. A Gemini API key alone is not enough; the project behind it needs billing enabled. There is no introductory price, unlike Carbon's promotional rate, which ends November 30, 2026.
 

@@ -103,7 +103,7 @@ Re-run the version check from Step 1 on every process — main, workers, webhook
 
 ## Prevent it next time
 
-- **Track the bi-weekly cadence.** This update is part of n8n's regular security communication; the December 10 post links an email opt-in. Self-hosted means patching is your job — put the check on a schedule, not on a scare.
+- **Track the bi-weekly cadence.** This update is part of n8n's regular security communication; the December 10 post links an email opt-in. Self-hosted means patching is your job — put the check on a schedule, not on a scare. Our [n8n Security Advisory Triage template](/templates/n8n-security-advisory-triage/) does exactly that: it checks new advisories daily, tells you whether your version is affected, and sends a Telegram alert when a high or critical CVE lands.
 - **Treat member rights as host rights until proven otherwise.** Both High flaws needed only member-level workflow or credential creation. Give those rights to people you would trust with the server, and remove them when projects end.
 - **Keep one branch current.** The 1.x line got only one of the two High fixes this round. Staying on an old branch quietly narrows what "patched" means.
 - **Audit on a schedule.** Re-run the export-and-grep from Step 3 monthly; it takes a minute and catches the field-path pattern whether or not a new advisory names it.

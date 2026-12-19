@@ -158,7 +158,7 @@ All four green means the dispatcher mismatch is gone — not just masked.
 ## Prevent it next time
 
 - **Pin both image tags in your compose file.** `image: qdrant/qdrant:v1.19.4` and `image: docker.n8n.io/n8nio/n8n:2.39.5` — never bare `latest` for either. An unpinned `docker compose pull` is how this class of breakage arrives unannounced.
-- **Upgrade n8n and Qdrant in the same maintenance window, and test the vector nodes first.** The Qdrant node is your canary: if the dropdown loads, the client/server handshake is healthy.
+- **Upgrade n8n and Qdrant in the same maintenance window, and test the vector nodes first.** The Qdrant node is your canary: if the dropdown loads, the client/server handshake is healthy. While you are testing, also confirm an ingest actually stored every chunk — a separate bug had [vector store inserts with clear on keeping only the last embedding batch](/blog/fix-n8n-vector-store-clear-keeps-only-last-batch/) in Milvus, Pinecone, Chroma, and In Memory, with the node still reporting full success.
 - **Keep a version-compatibility note** in your runbook: n8n 2.37–2.38 ↔ broken with bundled client 1.16.2; n8n ≥ 2.39 ↔ client 1.19.0. One line saves the next on-call engineer an hour.
 - **Don't run two version jumps at once.** Upgrade n8n first, verify RAG workflows, then move Qdrant — so you always know which half broke if something does.
 
@@ -178,7 +178,7 @@ They use different client code. The plain resource node goes through n8n's stand
 
 ### Does this affect other vector stores?
 
-No — this is specific to the Qdrant Vector Store node's bundled client. Pinecone, Supabase, Postgres/pgvector nodes have their own client stacks. (Pinecone had its own separate "fetch failed" class in other threads; treat it as a different bug.)
+No — this is specific to the Qdrant Vector Store node's bundled client. Pinecone, Supabase, Postgres/pgvector nodes have their own client stacks. (Pinecone had its own separate "fetch failed" class in other threads; treat it as a different bug.) Other stores have their own distinct failures instead — the [Weaviate Vector Store ignoring a max vector distance of 0](/blog/fix-n8n-weaviate-max-vector-distance-zero/), for instance, silently returns distant chunks rather than erroring.
 
 ## Conclusion
 

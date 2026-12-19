@@ -121,7 +121,7 @@ No. `gpt-image-1.5` is on the same December 1 shutdown list as `gpt-image-1-mini
 
 ### Does this affect the Chat Model / text operations?
 
-No. This is only the Image resource's Generate an Image operation. Text models have their own retirement schedule — `gpt-image-1-mini` is an image model, and its shutdown does not touch chat completions.
+No. This is only the Image resource's Generate an Image operation. Text models have their own retirement schedule — `gpt-image-1-mini` is an image model, and its shutdown does not touch chat completions. That schedule is close behind, though: [gpt-4o, tts-1 and whisper-1 retire in Jan–Feb 2027](/blog/fix-n8n-openai-models-retire-jan-feb-2027/), so run the same audit over your chat, speech, and transcription nodes while the pattern is fresh.
 
 ### What error will I see if I miss the deadline?
 

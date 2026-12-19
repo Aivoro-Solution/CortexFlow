@@ -69,7 +69,7 @@ This does not fix the underlying code — it removes your instance from the blas
 
 If you need the MCP server, the reporter runs three defense layers in production. They mitigate rather than cure, but together they convert a multi-day silent outage into brief, self-healing restarts.
 
-**Layer 1: a daily scheduled restart.** A cron restart at a quiet hour (the reporter uses 04:40) resets accumulated sessions before they reach critical mass:
+**Layer 1: a daily scheduled restart.** A cron restart at a quiet hour (the reporter uses 04:40) resets accumulated sessions before they reach critical mass. Build your own quiet-hour expression in our [cron expression builder](/tools/cron-builder/) if the 04:40 slot does not fit your traffic pattern:
 
 ```cron
 40 4 * * * docker restart n8n
@@ -92,7 +92,7 @@ After a restart, confirm the healthy baseline: process CPU near 1–2% and `curl
 ## Prevent it next time
 
 1. **Keep the MCP server off unless a client needs it.** It is opt-in surface area; every idle MCP connection is a slow leak you chose.
-2. **Health-check at the HTTP layer, always.** A TCP check on port 5678 reported "healthy" throughout this outage. Any monitor that cannot tell a blocked event loop from a working one is decoration.
+2. **Health-check at the HTTP layer, always.** A TCP check on port 5678 reported "healthy" throughout this outage. Any monitor that cannot tell a blocked event loop from a working one is decoration. Our [Uptime Monitor with Incident Escalation template](/templates/uptime-monitor-incident-escalation/) does this properly: it checks your sites over HTTP every 5 minutes, retries on failure, and escalates to Telegram and Slack after 3 straight failures — point it at `/healthz` and a wedged event loop pages you instead of passing a TCP check.
 3. **Track the fix, not a version guess.** As of December 4, 2026, GH #44328 names no fixed release, and the related session leak (#23388) was closed as stale without a confirmed fix. The expected fix direction is schema caching plus proper session release on disconnect. Upgrade when a release actually addresses the MCP server rebuild — then retire the restart layers one at a time, watching the log rate as you go.
 
 ## FAQ

@@ -1,5 +1,5 @@
 ---
-title: "Fix n8n MCP OAuth 'Couldn't Register With n8n's Sign-in Service' Error (Claude.ai)"
+title: "Fix n8n MCP OAuth 'Couldn't Register' Error (Claude.ai)"
 description: "Claude.ai can't register with your self-hosted n8n's MCP server? n8n advertises localhost OAuth URLs behind your tunnel — 5 env vars fix it."
 date: 2026-11-09
 updated: 2026-12-19

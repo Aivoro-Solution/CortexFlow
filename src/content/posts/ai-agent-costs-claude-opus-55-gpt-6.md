@@ -46,7 +46,7 @@ Two things the table hides. First, **output tokens dominate as agents get chatti
 
 **For offline and batch work: stop paying Standard rates.** Both providers sell Batch/Flex processing at 50% of Standard — evaluations, dataset labeling, and nightly bulk runs in n8n should never run at full price. Fast mode (2x) is for interactive latency, not agents.
 
-Three n8n-specific cost controls that matter more than model choice: set **Max iterations** on the AI Agent node so a confused agent cannot loop for 50 steps on your dime; log token usage per execution for a week before optimizing (n8n's execution data shows you exactly where tokens go); and if you are self-hosting 3.0, note that first-class agents now require `N8N_ENABLED_MODULES=agents` — a free setting, but one that silently gates the feature.
+Three n8n-specific cost controls that matter more than model choice: set **Max iterations** on the AI Agent node so a confused agent cannot loop for 50 steps on your dime; log token usage per execution for a week before optimizing (n8n's execution data shows you exactly where tokens go); and if you are self-hosting 3.0, note that first-class agents now require `N8N_ENABLED_MODULES=agents` — a free setting, but one that silently gates the feature. Model tokens are only half the bill, though: the platform's billing unit decides the other half, which is why [n8n vs Zapier](/compare/n8n-vs-zapier/) and [n8n vs Make](/compare/n8n-vs-make/) price the same agent workload three different ways.
 
 ## Limits and what I did not test
 

@@ -63,7 +63,7 @@ Connecting is the easy part. The pattern below keeps a human between the agent a
 
 ### Part 1 - Draft first in n8n
 
-Let the AI Agent node produce a draft post as structured output: text, target network, proposed tag, and reason. Do not give the first output a write tool. Validate the structure in a Code node against an allowlist of networks and tags. If a value is not on the list, stop and log the rejection. This is the same allowlist idea as in [the n8n agent guardrails guide](/blog/n8n-2430-agent-guardrails-release/).
+Let the AI Agent node produce a draft post as structured output: text, target network, proposed tag, and reason. Do not give the first output a write tool. Validate the structure in a Code node against an allowlist of networks and tags. If a value is not on the list, stop and log the rejection. This is the same allowlist idea as in [the n8n agent guardrails guide](/blog/n8n-2430-agent-guardrails-release/). If your drafts start from blog posts, our [Social Media Auto-Poster template](/templates/social-media-auto-poster/) produces the same structured drafts and holds them for approval.
 
 ### Part 2 - Tag every post
 
@@ -71,7 +71,7 @@ Apply one of your Metricool tags to every draft: campaign, client, or content ty
 
 ### Part 3 - Approve in Slack
 
-Send the exact draft, media included, to your brand's Slack channel and wait for a human decision with a Wait node. Metricool's new Slack connection already routes approvals, notes, and publishing updates per brand; your n8n workflow should respect the same checkpoint. Only an approval that matches the run continues the workflow. Everything else times out and logs "no approval."
+Send the exact draft, media included, to your brand's Slack channel and wait for a human decision with a Wait node. Metricool's new Slack connection already routes approvals, notes, and publishing updates per brand; your n8n workflow should respect the same checkpoint. Only an approval that matches the run continues the workflow. Everything else times out and logs "no approval." That timeout behaviour is the whole point — our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) builds the same checkpoint with snapshot checks, so a late "yes" cannot publish a stale draft.
 
 ### Part 4 - Publish through MCP only after approval
 

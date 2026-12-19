@@ -99,7 +99,7 @@ Both alternatives are untested against the reporter's exact workflow — the sub
 
 ## Limits and trade-offs
 
-- **Sub-workflow executions are separate executions.** Each call appears as its own execution in the executions list, and `$execution.id` inside the sub-workflow is the sub-workflow's id, not the parent's. If downstream logic keys on the parent's execution id, carry it explicitly as a field in the item data.
+- **Sub-workflow executions are separate executions.** Each call appears as its own execution in the executions list, and `$execution.id` inside the sub-workflow is the sub-workflow's id, not the parent's. If downstream logic keys on the parent's execution id, carry it explicitly as a field in the item data. And if a parent that waits on a sub-workflow ever stays parked after the child succeeds, that is the separate [parent execution stuck on “waiting” after a sub-workflow finishes](/blog/fix-n8n-parent-execution-stuck-waiting-sub-workflow/) race — check its two log lines before blaming the Merge nodes again.
 - **Error handling moves.** Errors inside the loop body now surface in the sub-workflow's executions. If you use an Error Trigger workflow, point it at the sub-workflow too, or the failures will be invisible in exactly the way this bug was.
 - **No fixed n8n version yet.** As of November 19, 2026 the issue is team-assigned (Linear GHC-9811) with no merged fix and no release containing one. The workaround is the fix until the scheduler change lands — re-check the issue before removing the sub-workflow in a future upgrade.
 - **This bug needs the v1 execution order.** Workflows still on the legacy v0 order are not affected, but v0 is legacy for a reason — do not switch a workflow back to v0 to dodge this bug.
@@ -110,13 +110,13 @@ Three design rules keep this deadlock out of future workflows:
 
 1. **One Merge node per loop body.** If a loop body needs to combine more than two streams, do the combining outside the loop or in a sub-workflow.
 2. **Keep every Merge node's inputs inside the same iteration.** A Merge input that can only arrive from a later iteration is a deadlock waiting for the right data split.
-3. **Treat silent "Success" as a failure signal.** If a workflow's output count drops — fewer rows written, fewer messages sent — check the execution view for nodes that never ran, even when the status is green. A quick canary helps: a final node that compares the output item count against the input count and alerts when they disagree catches this whole class of bug, including the related [SplitInBatches loop that ends early](https://cortexflow.tech/blog/fix-n8n-splitinbatches-loop-ends-early/) and workflows that [silently stop triggering](https://cortexflow.tech/blog/fix-n8n-workflow-silently-stopped-triggering/).
+3. **Treat silent "Success" as a failure signal.** If a workflow's output count drops — fewer rows written, fewer messages sent — check the execution view for nodes that never ran, even when the status is green. A quick canary helps: a final node that compares the output item count against the input count and alerts when they disagree catches this whole class of bug, including the related [SplitInBatches loop that ends early](https://cortexflow.tech/blog/fix-n8n-splitinbatches-loop-ends-early/) and workflows that [silently stop triggering](https://cortexflow.tech/blog/fix-n8n-workflow-silently-stopped-triggering/). The opposite silent failure — work running that should have waited — is [cancelling a queued execution breaking your concurrency limit](/blog/fix-n8n-cancelling-queued-execution-breaks-concurrency-limit/), which is why the canary should alert on counts that are too high as well as too low.
 
 ## FAQ
 
 ### Is this the same as the SplitInBatches loop ending early?
 
-No. The SplitInBatches bug ends the loop when a node inside it returns zero items — the branch halts and the loop never continues. This bug ends the loop when two Merge nodes wait on each other through the loop's feedback connection. Different root cause, different fix, same misleading "Success" status.
+No. The [SplitInBatches loop ending early with “Success” but items missing](/blog/fix-n8n-splitinbatches-loop-ends-early/) ends the loop when a node inside it returns zero items — the branch halts and the loop never continues. This bug ends the loop when two Merge nodes wait on each other through the loop's feedback connection. Different root cause, different fix, same misleading "Success" status.
 
 ### Why does removing the Aggregate → Loop Over Items connection fix it?
 

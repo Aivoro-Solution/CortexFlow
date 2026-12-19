@@ -33,7 +33,7 @@ Three things about this error are worth reading carefully, because the fix depen
 2. **The limit names its window** — here, per minute. The same error can name a per-day limit instead; the fix differs.
 3. **The consumer is a project number, not a user.** The quota belongs to the Google Cloud project behind your n8n OAuth credential. Every workflow using credentials from that project draws from the same pool — which is why one busy workflow can break five quiet ones that share the project.
 
-The error usually arrives as a `403` from Google. It is not an n8n bug and not an authentication failure — your credential is valid, which is exactly why the credential test still passes while executions fail.
+The error usually arrives as a `403` from Google. It is not an n8n bug and not an authentication failure — your credential is valid, which is exactly why the credential test still passes while executions fail. Read the `reason` field before assuming quota, though: a 403 with reason `cannotModifyViewersCanCopyContent` on a shared-drive copy is a different failure — [Google Drive Copy 403 cannotModifyViewersCanCopyContent on shared drives](/blog/fix-n8n-google-drive-copy-403-shared-drive/) — caused by a field n8n always sends, and no quota change fixes it.
 
 ## The root cause
 

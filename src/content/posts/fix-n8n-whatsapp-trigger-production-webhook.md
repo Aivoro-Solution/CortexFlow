@@ -126,7 +126,7 @@ Meta allows **one** webhook URL per WhatsApp Business Account. If you previously
    DELETE /{your-WABA-ID}/subscribed_apps
    ```
    Then re-subscribe your app (`POST`, Step 3) and toggle the n8n workflow Inactive → Active to register cleanly.
-4. If the conflict persists after the Meta side is clean, n8n itself may hold a **cached webhook registration** in its database that survives credential deletion and recreation. The fastest fix: fully stop the workflow, **delete the entire WhatsApp Trigger node**, save, re-add it fresh, re-enter credentials, and activate. This forces n8n to drop its internal record and register from scratch.
+4. If the conflict persists after the Meta side is clean, n8n itself may hold a **cached webhook registration** in its database that survives credential deletion and recreation. The fastest fix: fully stop the workflow, **delete the entire WhatsApp Trigger node**, save, re-add it fresh, re-enter credentials, and activate. This forces n8n to drop its internal record and register from scratch. A related stale-registration failure on the n8n side is [409 “There is a conflict with one of the webhooks” after unpublishing the old copy](/blog/fix-n8n-webhook-409-conflict-unpublish-copy/), where archiving the old workflow — not just unpublishing it — frees the path for its replacement.
 
 **You should see:** activation succeeds without the conflict error, and the callback URL in the Meta dashboard matches your production URL exactly.
 

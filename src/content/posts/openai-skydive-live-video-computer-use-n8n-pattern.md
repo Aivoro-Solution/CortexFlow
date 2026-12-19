@@ -56,7 +56,7 @@ Skydive draws from your existing ChatGPT and Codex usage limits both while actin
 | Pro 500 | 2.7 hours (Fastest) |
 | Business Premium | 5 hours (Default) |
 
-Fastest is Pro 500 only. So the mode in the demo headlines — 26x, 300 clicks a minute — is a 2.7-hour weekly budget on the most expensive plan, before you use any allowance on anything else. Budget agent work in hours per week, not in subscription names; that unit survives every vendor's pricing page.
+Fastest is Pro 500 only. So the mode in the demo headlines — 26x, 300 clicks a minute — is a 2.7-hour weekly budget on the most expensive plan, before you use any allowance on anything else. Budget agent work in hours per week, not in subscription names; that unit survives every vendor's pricing page. To decide whether those hours pay, compare the plan cost against the human hours the agent replaces in our [automation ROI calculator](/tools/automation-roi-calculator/).
 
 ## The catches, before you hand it your desktop
 

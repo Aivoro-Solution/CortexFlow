@@ -122,7 +122,7 @@ Before the fix, that run would have returned `statusCode: 401` as data. After th
 
 ### Does this affect OAuth2 credentials?
 
-No. The OAuth2 path (`requestOAuth2`) already converts a resolved 401 under `simple: false` into its token-refresh path. Only credentials that fetch short-lived tokens in `preAuthentication` — the GitHub App API credential is the confirmed example — hit this bug.
+No. The OAuth2 path (`requestOAuth2`) already converts a resolved 401 under `simple: false` into its token-refresh path. Only credentials that fetch short-lived tokens in `preAuthentication` — the GitHub App API credential is the confirmed example — hit this bug. OAuth2 has a different intermittent failure instead: when an MCP tool and an HTTP Request node hold two credentials for one OAuth app, they keep [invalidating each other's OAuth2 token](/blog/fix-n8n-mcp-tool-http-request-oauth2-single-token/).
 
 ### Does this affect nodes other than HTTP Request?
 

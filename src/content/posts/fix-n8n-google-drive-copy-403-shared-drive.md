@@ -60,7 +60,7 @@ Same user, same file, same permissions. The only difference is one field with th
 
 ## Step 1 - Confirm this is your bug (two minutes)
 
-You have this bug if all three are true: the file is in a shared drive, your credential account is a Content Manager (not Manager) there, and the error reason is `cannotModifyViewersCanCopyContent`. If the reason is different — quota, `fileNotFound`, an OAuth scope error — this post is not your fix.
+You have this bug if all three are true: the file is in a shared drive, your credential account is a Content Manager (not Manager) there, and the error reason is `cannotModifyViewersCanCopyContent`. If the reason is different — [Google Drive "Quota Exceeded" errors](/blog/fix-n8n-google-drive-quota-exceeded/), `fileNotFound`, an OAuth scope error — this post is not your fix.
 
 To confirm the role, open the shared drive in Google Drive, click **Manage members**, and find the account your n8n credential uses. If it says **Content manager**, you are in the affected group. If it says **Manager**, the node should still work, and your 403 has a different cause.
 
@@ -119,7 +119,7 @@ Run the workflow once, manually, with retries still off:
 3. Run it a second time. Still exactly one new copy per run — no duplicates means the create-then-403 behavior is gone, because there is no 403.
 4. Only now turn **Retry on fail** back on, if your workflow needs it. With the field omitted, a retry now means a genuine transient failure, not a guaranteed duplicate.
 
-If the HTTP Request version still returns 403, read the `reason` field before changing anything else. `cannotModifyViewersCanCopyContent` on a body with no such field would contradict the reporter's test — re-check that your JSON body really omits it (a copied body from the Drive node is the usual culprit). A different reason means a different problem: `insufficientFilePermissions` points at the account's access to the source file or destination folder, and `fileNotFound` usually means the `supportsAllDrives=true` parameter or the file ID is wrong.
+If the HTTP Request version still returns 403, read the `reason` field before changing anything else. `cannotModifyViewersCanCopyContent` on a body with no such field would contradict the reporter's test — re-check that your JSON body really omits it (a copied body from the Drive node is the usual culprit). A different reason means a different problem: `insufficientFilePermissions` points at the account's access to the source file or destination folder, and `fileNotFound` usually means the `supportsAllDrives=true` parameter or the file ID is wrong. If it returns 401 instead, suspect the credential selection before the Drive call: an [HTTP Request node sending requests without credentials when its Generic Auth Type is missing](/blog/fix-n8n-http-request-generic-auth-type-missing/) fails silently in exactly that shape.
 
 ## What n8n should ship, and what to watch
 
@@ -150,7 +150,7 @@ The reported failure is specific to shared drives, where Content Manager and Man
 
 ### My execution failed but the copy exists. Did my workflow half-run?
 
-The copy was created; the 403 came back on the restriction field, and n8n marked the node failed, so downstream nodes did not run. Treat the created file as an orphan unless a later manual step used it, and follow Step 4 before re-running.
+The copy was created; the 403 came back on the restriction field, and n8n marked the node failed, so downstream nodes did not run. Treat the created file as an orphan unless a later manual step used it, and follow Step 4 before re-running. Execution status misleads in both directions with file nodes — this bug creates the file and reports failure, while the [S3 node uploading the wrong file when binary field names differ per item](/blog/fix-n8n-s3-upload-wrong-binary-field/) moves the wrong bytes and reports success — so verify the file itself either way.
 
 ## Key Takeaways
 

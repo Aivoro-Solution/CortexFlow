@@ -114,7 +114,7 @@ The reported bug is in the hybrid options copy (`maxVectorDistance` is a hybrid-
 
 ### Is `0.001` safe to use in production?
 
-For typical RAG retrieval, yes — it admits only near-identical embeddings. If your logic depends on distance being exactly `0`, pair it with the downstream filter in Step 3 rather than relying on the cap alone.
+For typical [RAG retrieval](/templates/rag-chatbot-company-documents/), yes — it admits only near-identical embeddings. If your logic depends on distance being exactly `0`, pair it with the downstream filter in Step 3 rather than relying on the cap alone.
 
 ### Which n8n versions are affected?
 

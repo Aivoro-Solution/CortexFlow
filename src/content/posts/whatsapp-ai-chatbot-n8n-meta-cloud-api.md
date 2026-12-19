@@ -76,7 +76,7 @@ WhatsApp POSTs a nested payload. The message lives at `entry[0].changes[0].value
 - `messages[0].text.body` — the message text (only when `messages[0].type` is `"text"`)
 - `messages[0].type` — `text`, `image`, `audio`, `interactive`, etc.
 
-Add an **IF** node right after the trigger: continue only when `messages` exists in the payload (status-update events have no `messages` array and would crash the downstream nodes). Then a **Set** node to pull `from`, `text.body`, and `type` into clean fields. This two-node guard is the difference between a bot that works and one that errors at 3 AM on a delivery receipt.
+Add an **IF** node right after the trigger: continue only when `messages` exists in the payload (status-update events have no `messages` array and would crash the downstream nodes). Then a **Set** node to pull `from`, `text.body`, and `type` into clean fields. This two-node guard is the difference between a bot that works and one that errors at 3 AM on a delivery receipt. For a production bot, that hand-rolled check is worth formalizing: our [Webhook Payload Contract Guard template](/templates/webhook-payload-contract-guard/) validates every incoming payload against a contract first and quarantines events with missing or drifted fields, so only well-formed messages reach the agent.
 
 ## Step 6 - Generate the reply with an AI agent
 
@@ -121,7 +121,7 @@ In n8n: the same WhatsApp Business Cloud node has a **Send template** operation.
 4. **"Outside 24h window" errors** — route through template messages (Step 8).
 5. **Bot answers its own messages in a loop** — your IF guard from Step 5 must also ignore messages where `from` equals your own sender number.
 
-**You now have:** a WhatsApp number powered by an AI agent — incoming messages trigger the workflow, the agent replies with conversation memory, and the 24-hour window plus templates keep you compliant. The natural next step is plugging in tools: let the agent check order status or book appointments via HTTP Request nodes before it answers.
+**You now have:** a WhatsApp number powered by an AI agent — incoming messages trigger the workflow, the agent replies with conversation memory, and the 24-hour window plus templates keep you compliant. The natural next step is plugging in tools: let the agent check order status or book appointments via HTTP Request nodes before it answers. If you'd rather start from a finished build, the [WhatsApp Business Support & Sales Chatbot](/templates/whatsapp-business-chatbot/) template packages this same trigger → agent → reply flow with FAQ answers, buyer qualification, and a human handoff path.
 
 ## Key Takeaways
 

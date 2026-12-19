@@ -118,7 +118,7 @@ If you use OpenAI models, one more signal is worth watching: a separate communit
 - **Cap the window on purpose.** Window Buffer Memory defaults to 5 exchanges; that is barely a greeting for a real conversation, and a large window is a large bill — every replayed message is re-sent to the model on every turn. Pick the smallest window that still answers follow-ups.
 - **One session key per user, one key per scheduled job.** Never leave the execution-ID default on a scheduled workflow, and never share one fixed key across users.
 - **No memory on sub-agents.** Only the top-level agent needs history; sub-agents replaying it is a bug source, not a feature.
-- **Upgrade before you rebuild.** The tool-role 400 was reported against 2.30.0 and the n8n team indicated a fix in a recent release. Re-test on the latest stable before restructuring your memory setup.
+- **Upgrade before you rebuild.** The tool-role 400 was reported against 2.30.0 and the n8n team indicated a fix in a recent release. Re-test on the latest stable before restructuring your memory setup. Version cuts both ways around 2.30.0: releases before it carry the ["Failed to parse agent steps" bug on Basic LLM Chain](/blog/fix-n8n-failed-to-parse-agent-steps/), so if a chain — not an agent — is your failing node, check the version before touching the prompt.
 - **Watch the provider's cache metrics**, not just the agent's answers. A cache hit rate collapsing toward zero is an early warning that history is being flattened into the prompt.
 
 ## What I did not test

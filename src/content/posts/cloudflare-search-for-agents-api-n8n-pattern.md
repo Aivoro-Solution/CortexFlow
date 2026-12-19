@@ -63,7 +63,7 @@ Two honest limits. It is still beta, so settings and prices can change. And the 
 
 ### Step 1 - Consume endpoints before you publish one
 
-In an n8n research or support workflow, add an HTTP Request node that GETs `https://<target-domain>/.well-known/search` with `q` set to the user's question, before any page-scraping step. If it returns chunks, pass those passages — with their source references — to your model as grounding. If it 404s or 503s, fall back to your existing crawl. You get cited, current passages from sites that opted in, and you stop paying crawl costs for them.
+In an n8n research or support workflow, add an HTTP Request node that GETs `https://<target-domain>/.well-known/search` with `q` set to the user's question, before any page-scraping step (our [cURL to n8n converter](/tools/curl-to-n8n-converter/) turns the curl example above into that node's JSON). If it returns chunks, pass those passages — with their source references — to your model as grounding. If it 404s or 503s, fall back to your existing crawl. You get cited, current passages from sites that opted in, and you stop paying crawl costs for them.
 
 ### Step 2 - Gate what the agent does with passages
 

@@ -108,7 +108,7 @@ The collision only happens when the same key exists under two different ids. Pic
 
 ## Prevent it next time
 
-- **Diff `variable_stubs.json` before you pull.** Open the file in the repository (it sits in the source control work folder, the local clone of the connected repo under `~/.n8n/git` for npm installs or `/home/node/.n8n/git` for Docker) and look for a key that exists on your instance under a different id. That is the exact collision this bug needs — if you see it, align the ids or rename the key before pulling.
+- **Diff `variable_stubs.json` before you pull.** Open the file in the repository (it sits in the source control work folder, the local clone of the connected repo under `~/.n8n/git` for npm installs or `/home/node/.n8n/git` for Docker) and look for a key that exists on your instance under a different id. That is the exact collision this bug needs — if you see it, align the ids or rename the key before pulling. While you are in that folder, make sure every file in it still parses: [one malformed JSON file breaking source control status, push, and pull](/blog/fix-n8n-source-control-malformed-json-breaks-sync/) stops the sync before a pull can blank or preserve anything.
 - **Snapshot variables as part of every deploy.** The `GET /api/v1/variables` call in Step 1 takes seconds and turns a silent data-loss bug into a one-minute restore. Make it a checklist item next to the pull itself.
 - **Treat a blank value as a red flag, not a missing configuration.** If a variable that had a value is suddenly empty after a pull, do not just re-type the value and move on — check whether the pull also hit the sibling bug (#44758) and deleted a variable, and check whether any workflow ran with the empty value in between.
 - **Keep values out of Git, always.** The placeholder `""` in the stub is by design. The bug is that the import writes it over a real value; committing real values to the repo to "fix" that would trade a recoverable bug for a permanent secret leak.
@@ -135,7 +135,7 @@ Source control and environments are available on n8n Cloud's Business and Enterp
 
 ### Can I just re-push from the instance to fix the ids?
 
-Pushing writes the instance's stubs to Git, including the local id — but it does not reconcile the remote id that already exists for the same key. If the other environment already owns `remote1`, your push creates a second stub for the same key under `local1`, and the next pull on the other side hits the same collision in reverse. Align the ids deliberately (Step 4) instead of pushing over the mismatch.
+Pushing writes the instance's stubs to Git, including the local id — but it does not reconcile the remote id that already exists for the same key. If the other environment already owns `remote1`, your push creates a second stub for the same key under `local1`, and the next pull on the other side hits the same collision in reverse. Align the ids deliberately (Step 4) instead of pushing over the mismatch. The same-key-twice shape has an editor-side twin, too: [duplicate variable keys after moving a variable to another project](/blog/fix-n8n-duplicate-variable-key-after-move/) leave `$vars` returning whichever copy comes back first, with no error either way.
 
 ## Key Takeaways
 
@@ -144,4 +144,4 @@ Pushing writes the instance's stubs to Git, including the local id — but it do
 3. **Restore from a snapshot, then align the ids or rename the key** — snapshot with `GET /api/v1/variables` before every pull, restore with the Variables page or `PATCH /api/v1/variables/{id}`, and make the ids match so future pulls take the value-preserving path.
 4. **No upstream fix is merged yet** — issue #44757 is still open as of 2026-11-23, team-assigned under Linear GHC-9830, so the pre-pull diff of `variable_stubs.json` is the protection until a release fixes the fallback.
 
-Next: if a pull leaves a variable missing entirely instead of blank, you are likely hitting the sibling bug, [issue #44758](https://github.com/n8n-io/n8n/issues/44758) — the same service deletes variables that were moved between team projects upstream. That issue is tracked in the backlog for a companion post.
+Next: if a pull leaves a variable missing entirely instead of blank, you are likely hitting the sibling bug — [a source control pull deleting a variable moved between team projects](/blog/fix-n8n-source-control-pull-deletes-moved-variable/) ([issue #44758](https://github.com/n8n-io/n8n/issues/44758)). That post covers the snapshot, restore, and separate-pull prevention for the moved-variable case.

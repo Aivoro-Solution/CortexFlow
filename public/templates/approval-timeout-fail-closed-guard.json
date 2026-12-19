@@ -1,0 +1,2313 @@
+{
+  "name": "Fail-Closed Human Approval Guard — Timeout, Late-Yes & Stale-Snapshot Protection",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🛡️ FAIL-CLOSED HUMAN APPROVAL GUARD\n**What it does:** Any system POSTs an approval request → the guard logs a `PENDING` row in Google Sheets **before** notifying anyone → an AI agent classifies risk and drafts the approval message → the approver decides through a second webhook → the guard re-checks status, expiry, responder and a snapshot hash of the material fields before it claims the row (`EXECUTING`) and executes exactly once. An hourly sweep sends reminders, escalates to a backup approver, expires stale requests and posts a digest — **silence is never a yes**.\n\n**You'll need:**\n- Google Sheets OAuth2 credential (n8n → Credentials)\n- OpenAI API key (platform.openai.com)\n- Telegram bot token + chat IDs (@BotFather → /newbot)\n- Your action API endpoint (the thing that actually executes after approval)\n\n**Status flow in Sheets:** `NEW` → `PENDING` → `NOTIFIED` → `EXECUTING` → `DONE`, plus `DENIED` / `EXPIRED` / `HELD` / `BLOCKED`\n\n**Three chains:** A = intake (webhook `approval-request`), B = decision (webhook `approval-decision`), C = hourly sweep.",
+        "height": 240,
+        "width": 5200,
+        "color": 5
+      },
+      "id": "9cb12b8a-d0b0-4fd4-b6fd-d9aa95c8dc35",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake: validate + snapshot\nChain A. Webhook `approval-request` → `CONFIG — Intake` → `Code — Validate & Snapshot`: required fields checked, `snapshot_hash` computed from material fields only (action_type + record_id + amount + recipient), `expires_at` / `reminder_at` set, `idempotency_key = action_id`. Invalid requests are rejected with an alert — never logged as approvable.",
+        "height": 420,
+        "width": 1080,
+        "color": 4
+      },
+      "id": "2060be4d-3781-40af-ba8a-bf36563e681e",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Log PENDING first, then AI risk draft\nThe `PENDING` row hits Google Sheets **before any notification exists** — a crash after this point still leaves an auditable pending approval. Then the AI Agent classifies risk/reversibility and drafts the approval message (Structured Output Parser, `gpt-4o-mini`).",
+        "height": 420,
+        "width": 1280,
+        "color": 4
+      },
+      "id": "fbfce10d-b841-4a4a-ad0e-70667299b4a1",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Notify approver → NOTIFIED\nTelegram sends the approval request (action, amount, recipient, risk, expiry, decision-webhook instructions). Only after the send succeeds does the row flip to `NOTIFIED`.",
+        "height": 420,
+        "width": 1080,
+        "color": 4
+      },
+      "id": "2c461243-2dfa-45be-b9bd-5dfd0bab7d5a",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Decision: claim check (fail-closed)\nChain B. Webhook `approval-decision` → look the row up by `action_id` → `Code — Claim Check` verifies ALL of: explicit `approved: true`, status still `PENDING`/`NOTIFIED`, now < `expires_at`, responder is the approver or backup, and the snapshot hash still matches the **current** amount/recipient. Any failure = no execution. Already-final rows (double-clicks, late yes after DENIED/DONE) are ignored with a notice.",
+        "height": 420,
+        "width": 1560,
+        "color": 4
+      },
+      "id": "7fe2f092-efe8-4a63-b453-1b5a94778fa0",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Claim EXECUTING, execute once, verify\nThe row is claimed (`EXECUTING`) **before** the real action runs, and the action API gets `Idempotency-Key: <action_id>`. A verified 2xx flips the row to `DONE`. Any error parks the row in `EXECUTING` for reconciliation — it is **never blind-retried**.",
+        "height": 420,
+        "width": 1560,
+        "color": 4
+      },
+      "id": "665ba783-dd28-4cdb-ae53-73a5cbe1956e",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Denied / late / stale → HELD → re-raise or BLOCKED\nExplicit denials flip to `DENIED` (a final state, separate from expiry). Late, stale-snapshot, expired or unauthorized decisions flip to `HELD` with a reason and an incremented re-raise counter: under `maxReRaises` (3) a fresh `PENDING` row with a new snapshot is raised for re-approval; at the cap the action is `BLOCKED` and alerted.",
+        "height": 420,
+        "width": 1900,
+        "color": 4
+      },
+      "id": "5fa9f0c2-8748-4cb2-860b-7715bc57edf1",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 7 — Hourly sweep: remind, escalate, expire\nChain C. Every hour the sweep reads all rows and classifies each open approval: past `reminder_at` → reminder to the approver; past the escalation window with no `escalated_at` → escalation to the backup approver; past `expires_at` → `EXPIRED` with a notice to approver, backup and requester. Expired approvals can never execute.",
+        "height": 420,
+        "width": 1900,
+        "color": 4
+      },
+      "id": "65a783c6-d4b9-4a9b-b30a-e0d54ca36e2b",
+      "name": "STICKY — STEP 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 8 — Sweep digest (zero is reported too)\nEvery sweep ends with one Telegram digest: open approvals, reminders sent, escalations, and **expired today — including when the count is zero** — so a silent sweep is distinguishable from a broken one.",
+        "height": 420,
+        "width": 1120,
+        "color": 4
+      },
+      "id": "9af80319-f275-41ee-a323-09c5a97f83ba",
+      "name": "STICKY — STEP 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approval-request",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "942a7a4c-b9e6-4ded-a6a2-69830e0f5316",
+      "name": "Webhook — Approval Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "84ec9267-44ac-457f-84e1-85a81decefea"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f86a8f1-2509-4826-9b24-54bd1fe9a0f9",
+              "name": "approvalsSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "e0459716-b987-40d1-b4b8-814a15396b22",
+              "name": "sheetTab",
+              "type": "string",
+              "value": "Approvals"
+            },
+            {
+              "id": "36d51bed-76b7-4000-8809-d6e6cefb7c81",
+              "name": "expiryHours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "066bcad2-6962-43b6-a41e-4c9f4dc16cf3",
+              "name": "reminderHours",
+              "type": "string",
+              "value": "4"
+            },
+            {
+              "id": "9fddbc41-b985-43a3-99f4-4f2ddca545a2",
+              "name": "escalateHours",
+              "type": "string",
+              "value": "8"
+            },
+            {
+              "id": "79852220-af32-43cb-ace3-a67a2f0c5b0a",
+              "name": "maxReRaises",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "e13150e9-09f5-4e99-9a4e-f4215c05a7eb",
+              "name": "backupApprover",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_ID"
+            },
+            {
+              "id": "40fe611f-350e-4269-84e4-f7d9db27222d",
+              "name": "approverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "79df7d3a-083f-49c9-8d17-bdb3d8a1c1c6",
+              "name": "backupApproverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "b908e4d8-0f49-4a15-b8a7-ce23830a93ff",
+              "name": "requesterTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_REQUESTER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "d7243cdc-fcab-4440-b79e-6344f57786ba",
+              "name": "opsTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_OPS_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "47650228-48a8-4314-a662-57aa799d4562",
+              "name": "actionApiUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_ACTION_API_URL"
+            },
+            {
+              "id": "655d148c-ed7d-4487-ae05-7a712580c789",
+              "name": "decisionWebhookUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_DECISION_WEBHOOK_URL"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "df14fdf2-2100-4422-84d3-047aed1e196e",
+      "name": "CONFIG — Intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 1 — Validate the approval request and freeze a snapshot of the material fields.\n// Fail-closed: anything missing or malformed is rejected, never logged as approvable.\nconst cfg = $('CONFIG — Intake').first().json;\nconst body = $json.body || $json || {};\n\nfunction hashOf(str) {\n  // FNV-1a 32-bit — stable snapshot fingerprint of the material fields only.\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'fnv1a-' + h.toString(16).padStart(8, '0');\n}\n\nconst required = ['action_id', 'action_type', 'record_id', 'amount', 'recipient', 'requester', 'approver'];\nconst missing = required.filter(k => body[k] === undefined || body[k] === null || String(body[k]).trim() === '');\nconst amountNum = Number(body.amount);\nconst problems = [...missing.map(k => 'missing ' + k)];\nif (!missing.includes('amount') && (!isFinite(amountNum) || amountNum < 0)) problems.push('amount is not a valid non-negative number');\n\nif (problems.length) {\n  return [{ json: { valid: false, problems: problems.join('; '), received: body } }];\n}\n\nconst now = new Date();\nconst expiryHours = parseFloat(cfg.expiryHours || '24');\nconst reminderHours = parseFloat(cfg.reminderHours || '4');\nconst expiresAt = new Date(now.getTime() + expiryHours * 3600 * 1000);\nconst reminderAt = new Date(now.getTime() + reminderHours * 3600 * 1000);\nconst amount = amountNum.toFixed(2);\nconst snapshotHash = hashOf([body.action_type, body.record_id, amount, body.recipient].join('|'));\n\nreturn [{ json: {\n  valid: true,\n  action_id: String(body.action_id),\n  action_type: String(body.action_type),\n  record_id: String(body.record_id),\n  amount,\n  recipient: String(body.recipient),\n  requester: String(body.requester),\n  approver: String(body.approver),\n  backup_approver: String(body.backup_approver || cfg.backupApprover || ''),\n  snapshot_hash: snapshotHash,\n  status: 'PENDING',\n  decision: '',\n  decided_by: '',\n  created_at: now.toISOString(),\n  reminder_at: reminderAt.toISOString(),\n  expires_at: expiresAt.toISOString(),\n  escalated_at: '',\n  re_raise_count: '0',\n  idempotency_key: String(body.action_id),\n  notes: 'NEW request received; PENDING row written before any notification. ' + (body.notes ? String(body.notes) : ''),\n  context: body.context ? String(body.context) : '',\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b2a0f9ee-5c9b-4f0b-bf2b-7ca4e4d22b8f",
+      "name": "Code — Validate & Snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "52f9f46e-b6a8-473d-8a4c-dd7543c9a6fa",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.boolean.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "fd0145d6-de22-49cf-80a6-548f130e771a",
+      "name": "IF — Valid Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Intake').first().json.opsTelegramChatId }}",
+        "text": "=🚫 <b>Approval request rejected (fail-closed)</b>\n\nProblems: {{ $json.problems }}\n\nNothing was logged as approvable and nothing was sent to an approver. Fix the payload and POST again.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "07f57db5-f4ad-42b8-b137-b8c3734a0c85",
+      "name": "Telegram — Invalid Request Rejected",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Intake').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Intake').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "action_type": "={{ $json.action_type }}",
+            "record_id": "={{ $json.record_id }}",
+            "amount": "={{ $json.amount }}",
+            "recipient": "={{ $json.recipient }}",
+            "requester": "={{ $json.requester }}",
+            "approver": "={{ $json.approver }}",
+            "backup_approver": "={{ $json.backup_approver }}",
+            "snapshot_hash": "={{ $json.snapshot_hash }}",
+            "status": "={{ $json.status }}",
+            "decision": "={{ $json.decision }}",
+            "decided_by": "={{ $json.decided_by }}",
+            "created_at": "={{ $json.created_at }}",
+            "reminder_at": "={{ $json.reminder_at }}",
+            "expires_at": "={{ $json.expires_at }}",
+            "escalated_at": "={{ $json.escalated_at }}",
+            "re_raise_count": "={{ $json.re_raise_count }}",
+            "idempotency_key": "={{ $json.idempotency_key }}",
+            "notes": "={{ $json.notes }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "bae2fc1f-62b7-4d5e-9f06-3c7732a8e463",
+      "name": "Sheets — Append PENDING Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the risk reviewer for a fail-closed human approval system. You NEVER approve anything — a human decides. Your job is to classify the risk of the requested action and draft a clear approval message the human approver can act on in under a minute.\n\nRules:\n- Base everything only on the fields provided. Never invent amounts, recipients, or history.\n- reversibility: REVERSIBLE only if the action can plainly be undone (e.g. a draft, a label); IRREVERSIBLE for payments, deletions, sends to third parties; PARTIALLY_REVERSIBLE otherwise.\n- risk_level: LOW / MEDIUM / HIGH — HIGH for irreversible actions, large amounts, or external recipients.\n- approval_message: max 120 words. State action, amount, recipient, requester, expiry, and what happens if nobody answers (the request expires and nothing executes).\n- approver_checklist: 3 short checks the approver should do before saying yes.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Action ID: {{ $('Code — Validate & Snapshot').first().json.action_id }}\nAction type: {{ $('Code — Validate & Snapshot').first().json.action_type }}\nRecord: {{ $('Code — Validate & Snapshot').first().json.record_id }}\nAmount: {{ $('Code — Validate & Snapshot').first().json.amount }}\nRecipient: {{ $('Code — Validate & Snapshot').first().json.recipient }}\nRequester: {{ $('Code — Validate & Snapshot').first().json.requester }}\nApprover: {{ $('Code — Validate & Snapshot').first().json.approver }}\nExpires at: {{ $('Code — Validate & Snapshot').first().json.expires_at }}\nContext: {{ $('Code — Validate & Snapshot').first().json.context }}"
+      },
+      "id": "bf9cb599-b148-4964-8216-657051e15152",
+      "name": "AI Agent — Risk Classify & Draft",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "163c0200-57b0-48ec-b0d4-275e7ad8167f",
+      "name": "OpenAI Chat Model — Risk Review",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"risk_level\": \"LOW / MEDIUM / HIGH\",\n  \"reversibility\": \"REVERSIBLE / PARTIALLY_REVERSIBLE / IRREVERSIBLE\",\n  \"risk_reason\": \"one sentence explaining the risk rating\",\n  \"approval_message\": \"max 120 words: action, amount, recipient, requester, expiry, and that silence means expiry with no execution\",\n  \"approver_checklist\": \"3 short checks for the approver, separated by semicolons\"\n}"
+      },
+      "id": "db4a7c8b-da58-4381-b622-749b76828b46",
+      "name": "Structured Output Parser — Risk Review",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge the AI risk review back onto the validated approval row.\nconst row = $('Code — Validate & Snapshot').first().json;\nconst ai = $json.output || {};\nconst cfg = $('CONFIG — Intake').first().json;\nconst riskLine = 'Risk: ' + (ai.risk_level || 'UNRATED') + ' (' + (ai.reversibility || 'UNKNOWN') + ') — ' + (ai.risk_reason || '');\nconst message = [\n  '🛡️ <b>Approval requested — ' + row.action_type + '</b>',\n  '',\n  ai.approval_message || ('Approve ' + row.action_type + ' of ' + row.amount + ' to ' + row.recipient + '?'),\n  '',\n  '• Action ID: <code>' + row.action_id + '</code>',\n  '• Record: ' + row.record_id,\n  '• Amount: ' + row.amount,\n  '• Recipient: ' + row.recipient,\n  '• Requested by: ' + row.requester,\n  '• ' + riskLine,\n  '• Checklist: ' + (ai.approver_checklist || 'verify amount, recipient and record before approving'),\n  '• Expires: ' + row.expires_at + ' — if nobody answers, this expires and NOTHING executes.',\n  '',\n  'To decide, POST to the decision webhook:',\n  '<code>' + cfg.decisionWebhookUrl + '</code>',\n  'Approve: {\"action_id\":\"' + row.action_id + '\",\"approved\":true,\"decided_by\":\"' + row.approver + '\",\"current_amount\":\"' + row.amount + '\",\"current_recipient\":\"' + row.recipient + '\"}',\n  'Deny: {\"action_id\":\"' + row.action_id + '\",\"approved\":false,\"decided_by\":\"' + row.approver + '\"}',\n  'Send the CURRENT amount/recipient from your source system — if they changed since this request, the approval is held for re-review instead of executing.',\n].join('\\n');\nreturn [{ json: { ...row, risk_level: ai.risk_level || '', reversibility: ai.reversibility || '', risk_reason: ai.risk_reason || '', telegram_message: message } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "236461d0-b007-4621-9420-0924314b1261",
+      "name": "Code — Merge AI Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Intake').first().json.approverTelegramChatId }}",
+        "text": "={{ $json.telegram_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "df98b5dd-f5e1-454b-a9b3-6bdc6da419d4",
+      "name": "Telegram — Send Approval Request",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Intake').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Intake').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "NOTIFIED",
+            "notes": "=PENDING row logged before notification. Approval request sent to approver. Risk: {{ $json.risk_level }} ({{ $json.reversibility }}). {{ $json.risk_reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "9a0c7ffc-88ca-45fd-be6b-ec39b5059c1a",
+      "name": "Sheets — Update NOTIFIED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approval-decision",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "4466efe9-8fae-41b0-b609-008beed00b1a",
+      "name": "Webhook — Approval Decision",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1020
+      ],
+      "webhookId": "0d315b94-8763-40d2-a76d-5d7f3ae39ac2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14b7b779-717a-4688-b4dd-a80b3d57121e",
+              "name": "approvalsSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "4c653a99-c7d8-48b6-9ff4-aae863ec97f5",
+              "name": "sheetTab",
+              "type": "string",
+              "value": "Approvals"
+            },
+            {
+              "id": "d742dff7-af18-426b-a89a-97edf9d7812e",
+              "name": "expiryHours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "cfecafc2-c104-4c99-81b1-98383842df89",
+              "name": "reminderHours",
+              "type": "string",
+              "value": "4"
+            },
+            {
+              "id": "4a088cdb-ae45-4871-9aec-012eb65b69df",
+              "name": "escalateHours",
+              "type": "string",
+              "value": "8"
+            },
+            {
+              "id": "76ffbe3d-e3ab-4337-8789-a9a1ad17535f",
+              "name": "maxReRaises",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "fdc563a9-d597-41af-9358-5a31d47c6ecd",
+              "name": "backupApprover",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_ID"
+            },
+            {
+              "id": "8f2e5bfc-96d2-47a3-a4a1-a411443c6edb",
+              "name": "approverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "7f6f4f4d-16b1-49a7-94d4-19bbd571b8f4",
+              "name": "backupApproverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "9e1866e5-897a-46bf-8514-996bd5b5a67f",
+              "name": "requesterTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_REQUESTER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "a980213d-1854-4aa6-9dd0-ae40203eb7ef",
+              "name": "opsTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_OPS_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "8c68fa81-f2be-4fc8-b452-542fb2afbdad",
+              "name": "actionApiUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_ACTION_API_URL"
+            },
+            {
+              "id": "432a1b1a-d5bd-4f84-9725-5e6c3fdcaed7",
+              "name": "decisionWebhookUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_DECISION_WEBHOOK_URL"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46873956-76b9-49ca-8f5a-3ba3dfda241a",
+      "name": "CONFIG — Decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "5f9ad013-665e-4fa0-ad20-97076b048e2a",
+      "name": "Sheets — Read Approvals (Decision)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 4 — Claim check. FAIL-CLOSED: every condition must pass before anything executes.\n// Silence, blanks and ambiguous payloads are never a yes. Denied and expired are separate states.\nconst cfg = $('CONFIG — Decision').first().json;\nconst body = $('Webhook — Approval Decision').first().json.body || $('Webhook — Approval Decision').first().json || {};\nconst rows = $input.all().map(i => i.json);\nconst now = new Date();\nconst maxReRaises = parseInt(cfg.maxReRaises || '3', 10);\n\nfunction hashOf(str) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'fnv1a-' + h.toString(16).padStart(8, '0');\n}\n\nconst actionId = String(body.action_id || '').trim();\nconst row = rows.find(r => String(r.action_id || '').trim() === actionId);\nconst decidedBy = String(body.decided_by || '').trim();\nconst explicitApprove = body.approved === true || body.approved === 'true';\nconst explicitDeny = body.approved === false || body.approved === 'false' || String(body.decision || '').toLowerCase() === 'denied';\n\nfunction out(verdict, reason, extra) {\n  const base = row ? { ...row } : { action_id: actionId };\n  return [{ json: { ...base, verdict, reason, decided_by: decidedBy || (row ? row.decided_by || '' : ''),\n    re_raise_count: row ? String(parseInt(row.re_raise_count || '0', 10)) : '0',\n    can_re_raise: false, ...extra } }];\n}\n\nif (!actionId || !row) {\n  return out('HELD', 'UNKNOWN_ACTION_ID — no approval row matches this action_id; nothing executed.', { can_re_raise: false });\n}\n\nconst status = String(row.status || '').trim().toUpperCase();\nconst authorized = decidedBy !== '' && (decidedBy === String(row.approver || '').trim() || decidedBy === String(row.backup_approver || '').trim());\nconst reRaises = parseInt(row.re_raise_count || '0', 10);\nconst canReRaise = reRaises < maxReRaises;\n\n// Already-final or already-claimed rows: a second click changes nothing (double-click race guard).\nif (['EXECUTING', 'DONE', 'DENIED', 'BLOCKED'].includes(status)) {\n  return out('IGNORE', 'ALREADY_' + status + ' — duplicate or late decision ignored; the row is already claimed or final.', {});\n}\n\nif (!authorized) {\n  return out('HELD', 'UNAUTHORIZED_RESPONDER — decided_by does not match the approver or backup approver.', { can_re_raise: canReRaise, re_raise_count: String(reRaises + 1) });\n}\n\nif (explicitDeny) {\n  return out('DENIED', 'Explicit denial by ' + decidedBy + '.', { decision: 'DENIED' });\n}\n\nif (!explicitApprove) {\n  return out('HELD', 'AMBIGUOUS_DECISION — approved was not explicitly true; silence or a blank is never a yes.', { can_re_raise: canReRaise, re_raise_count: String(reRaises + 1) });\n}\n\nif (!['PENDING', 'NOTIFIED'].includes(status)) {\n  return out('HELD', 'LATE_AFTER_' + status + ' — approval arrived after the row left PENDING/NOTIFIED; it does not execute.', { can_re_raise: canReRaise, re_raise_count: String(reRaises + 1) });\n}\n\nif (now >= new Date(row.expires_at)) {\n  return out('HELD', 'EXPIRED_BEFORE_DECISION — the approval window closed at ' + row.expires_at + '; a late yes does not execute.', { can_re_raise: canReRaise, re_raise_count: String(reRaises + 1) });\n}\n\n// Stale-snapshot guard: recompute the hash from the CURRENT material fields.\nconst currentAmount = body.current_amount !== undefined ? Number(body.current_amount).toFixed(2) : String(row.amount);\nconst currentRecipient = body.current_recipient !== undefined ? String(body.current_recipient) : String(row.recipient);\nconst currentHash = hashOf([row.action_type, row.record_id, currentAmount, currentRecipient].join('|'));\nif (currentHash !== String(row.snapshot_hash || '').trim()) {\n  return out('HELD', 'STALE_SNAPSHOT — amount/recipient changed while waiting (approved snapshot ' + row.snapshot_hash + ' vs current ' + currentHash + '); re-approval required.', { can_re_raise: canReRaise, re_raise_count: String(reRaises + 1), current_amount: currentAmount, current_recipient: currentRecipient });\n}\n\nreturn out('EXECUTE', 'Claim valid: explicit approval, open status, in-window, authorized responder, snapshot unchanged.', { decision: 'APPROVED' });",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "d968b5c4-3df9-453c-a08a-0a00a034fbf3",
+      "name": "Code — Claim Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "adbe69ee-7629-4f34-b4f6-91a7e9304483",
+              "leftValue": "={{ $json.verdict }}",
+              "rightValue": "EXECUTE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "24ea4e8e-57c8-4fb5-a1e7-52f4c4c23787",
+      "name": "IF — Claim Valid (Execute)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "EXECUTING",
+            "decision": "APPROVED",
+            "decided_by": "={{ $json.decided_by }}",
+            "notes": "=Claimed at {{ $now.toISO() }} by {{ $json.decided_by }} BEFORE execution. {{ $json.reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "837d092a-0a8f-4546-8eab-30a4111baaea",
+      "name": "Sheets — Claim EXECUTING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CONFIG — Decision').first().json.actionApiUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Code — Claim Check').first().json.idempotency_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ action_id: $('Code — Claim Check').first().json.action_id, action_type: $('Code — Claim Check').first().json.action_type, record_id: $('Code — Claim Check').first().json.record_id, amount: $('Code — Claim Check').first().json.amount, recipient: $('Code — Claim Check').first().json.recipient, requester: $('Code — Claim Check').first().json.requester, approved_by: $('Code — Claim Check').first().json.decided_by, snapshot_hash: $('Code — Claim Check').first().json.snapshot_hash }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "e201f0ee-2615-4ac7-9645-030cefa05b5f",
+      "name": "HTTP — Execute Action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        1020
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 5 — Verify the execution result. Only a clean 2xx (or an explicit ok/success flag) counts as done.\n// Anything else parks the row in EXECUTING for reconciliation — never a blind retry.\nconst claim = $('Code — Claim Check').first().json;\nconst resp = $json || {};\nconst statusCode = resp.statusCode || resp.status || (resp.response && resp.response.statusCode) || null;\nconst hasError = !!resp.error || !!resp.message && statusCode === null && resp.ok !== true && resp.success !== true;\nconst okFlag = resp.ok === true || resp.success === true || resp.executed === true;\nconst execOk = (statusCode !== null && Number(statusCode) >= 200 && Number(statusCode) < 300) || (okFlag && !hasError);\nconst summary = statusCode !== null ? ('HTTP ' + statusCode) : (hasError ? ('error: ' + JSON.stringify(resp.error || resp.message).slice(0, 300)) : 'response received');\nreturn [{ json: { ...claim, exec_ok: execOk, exec_summary: summary, exec_response: JSON.stringify(resp).slice(0, 1000) } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "98982003-4719-47e3-b4ba-cb48b26bc597",
+      "name": "Code — Verify Execution Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "243de69b-e3c2-4891-b353-80c3ac797831",
+              "leftValue": "={{ $json.exec_ok }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.boolean.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "75273d06-6c16-4026-a8c9-f89aca85c362",
+      "name": "IF — Execution OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "DONE",
+            "notes": "=Executed and verified ({{ $json.exec_summary }}). Idempotency-Key: {{ $json.idempotency_key }}."
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "0a9ab046-8cf2-49b9-b1d6-46737372a319",
+      "name": "Sheets — Update DONE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.requesterTelegramChatId }}",
+        "text": "=✅ <b>Approved action executed</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }}\n• Amount: {{ $json.amount }} → {{ $json.recipient }}\n• Approved by: {{ $json.decided_by }}\n• Result: {{ $json.exec_summary }}\n\nStatus in the Approvals sheet: DONE.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "d2073f72-81de-41b4-841f-139084970c59",
+      "name": "Telegram — Execution Done",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "EXECUTING",
+            "notes": "=RECONCILE — execution result not verified ({{ $json.exec_summary }}). Row intentionally left in EXECUTING: check the action API with Idempotency-Key {{ $json.idempotency_key }} before any retry. Response: {{ $json.exec_response }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d433f40a-9941-42d8-9d74-85988487618e",
+      "name": "Sheets — Park for Reconciliation",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.opsTelegramChatId }}",
+        "text": "=⚠️ <b>Execution needs reconciliation — NOT retried</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Amount: {{ $json.amount }} → {{ $json.recipient }}\n• Result: {{ $json.exec_summary }}\n\nThe row stays in EXECUTING. Check your action API using Idempotency-Key <code>{{ $json.idempotency_key }}</code>: if it executed, set the row to DONE manually; if it never ran, re-POST the decision to execute safely under the same key.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "7199ee5c-7865-49a1-9dea-3869c477735a",
+      "name": "Telegram — Reconciliation Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "75f8af4a-1d91-444b-ae34-10a77a1a4e66",
+              "leftValue": "={{ $json.verdict }}",
+              "rightValue": "DENIED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "7f2600b3-c75f-452e-977e-ce592822e05f",
+      "name": "IF — Denied?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "DENIED",
+            "decision": "DENIED",
+            "decided_by": "={{ $json.decided_by }}",
+            "notes": "={{ $json.reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "95999902-4bc5-4493-b368-451c66381664",
+      "name": "Sheets — Update DENIED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.requesterTelegramChatId }}",
+        "text": "=⛔ <b>Approval denied</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }} — {{ $json.amount }} → {{ $json.recipient }}\n• Denied by: {{ $json.decided_by }}\n\nNothing was executed. DENIED is final — submit a new approval request if the action is still needed.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "b9941860-4db0-4176-9e84-d35dd50e9121",
+      "name": "Telegram — Denial Notice to Requester",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8a224f3a-0edf-4b4d-b3cc-6f3f58eadc8e",
+              "leftValue": "={{ $json.verdict }}",
+              "rightValue": "IGNORE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "02b7141f-1eef-4b43-beb1-b7512980c81e",
+      "name": "IF — Ignore Duplicate/Final?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.opsTelegramChatId }}",
+        "text": "=↩️ <b>Decision ignored (no state change)</b>\n\n• Action: <code>{{ $json.action_id }}</code>\n• Reason: {{ $json.reason }}\n\nDouble-clicks and late yeses after a final state never execute and never overwrite the row.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "decbb038-be67-4c9a-b5b1-52fba64614c2",
+      "name": "Telegram — Duplicate Decision Ignored",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "HELD",
+            "decided_by": "={{ $json.decided_by }}",
+            "re_raise_count": "={{ $json.re_raise_count }}",
+            "notes": "={{ $json.reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "0ac732fa-8c60-438c-aa19-bb9a49501db9",
+      "name": "Sheets — Update HELD",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bae09157-e25c-4469-9a7f-4a9b85fc95d8",
+              "leftValue": "={{ $json.can_re_raise }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.boolean.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "6ac28441-3268-4b24-bb52-0bda69a710bd",
+      "name": "IF — Can Re-Raise?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the re-raised approval: a NEW PENDING row with a fresh snapshot of the CURRENT\n// material fields, a fresh expiry window, and a linked action_id (<original>-R<count>).\nconst cfg = $('CONFIG — Decision').first().json;\nconst held = $json;\nfunction hashOf(str) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'fnv1a-' + h.toString(16).padStart(8, '0');\n}\nconst now = new Date();\nconst count = parseInt(held.re_raise_count || '1', 10);\nconst amount = held.current_amount !== undefined ? Number(held.current_amount).toFixed(2) : String(held.amount);\nconst recipient = held.current_recipient !== undefined ? String(held.current_recipient) : String(held.recipient);\nconst newId = String(held.action_id).replace(/-R\\d+$/, '') + '-R' + count;\nreturn [{ json: {\n  action_id: newId,\n  action_type: held.action_type,\n  record_id: held.record_id,\n  amount, recipient,\n  requester: held.requester,\n  approver: held.approver,\n  backup_approver: held.backup_approver,\n  snapshot_hash: hashOf([held.action_type, held.record_id, amount, recipient].join('|')),\n  status: 'PENDING',\n  decision: '', decided_by: '',\n  created_at: now.toISOString(),\n  reminder_at: new Date(now.getTime() + parseFloat(cfg.reminderHours || '4') * 3600 * 1000).toISOString(),\n  expires_at: new Date(now.getTime() + parseFloat(cfg.expiryHours || '24') * 3600 * 1000).toISOString(),\n  escalated_at: '',\n  re_raise_count: String(count),\n  idempotency_key: newId,\n  notes: 'Re-raised from ' + held.action_id + ' (attempt ' + count + ' of ' + cfg.maxReRaises + '). Previous hold: ' + held.reason,\n  hold_reason: held.reason,\n  previous_action_id: held.action_id,\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "d977403e-be52-4929-913d-bb2277cb75dc",
+      "name": "Code — Build Re-Raised Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "action_type": "={{ $json.action_type }}",
+            "record_id": "={{ $json.record_id }}",
+            "amount": "={{ $json.amount }}",
+            "recipient": "={{ $json.recipient }}",
+            "requester": "={{ $json.requester }}",
+            "approver": "={{ $json.approver }}",
+            "backup_approver": "={{ $json.backup_approver }}",
+            "snapshot_hash": "={{ $json.snapshot_hash }}",
+            "status": "={{ $json.status }}",
+            "decision": "={{ $json.decision }}",
+            "decided_by": "={{ $json.decided_by }}",
+            "created_at": "={{ $json.created_at }}",
+            "reminder_at": "={{ $json.reminder_at }}",
+            "expires_at": "={{ $json.expires_at }}",
+            "escalated_at": "={{ $json.escalated_at }}",
+            "re_raise_count": "={{ $json.re_raise_count }}",
+            "idempotency_key": "={{ $json.idempotency_key }}",
+            "notes": "={{ $json.notes }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d2715a5c-1465-4d30-a480-ab0010c3db3f",
+      "name": "Sheets — Append Re-Raised PENDING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.approverTelegramChatId }}",
+        "text": "=🔁 <b>Re-approval needed — previous decision held</b>\n\n• Why held: {{ $json.hold_reason }}\n• New Action ID: <code>{{ $json.action_id }}</code> (replaces <code>{{ $json.previous_action_id }}</code>, attempt {{ $json.re_raise_count }})\n• Action: {{ $json.action_type }} — {{ $json.amount }} → {{ $json.recipient }} (record {{ $json.record_id }})\n• New expiry: {{ $json.expires_at }}\n\nDecide via the decision webhook with the NEW action_id and the current amount/recipient. If nobody answers, this expires too — nothing executes on silence.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "b78abca9-ef07-4d08-8bac-8f56d86216d3",
+      "name": "Telegram — Re-Approval Request",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Decision').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Decision').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "BLOCKED",
+            "notes": "=BLOCKED — re-raise cap reached or unrecoverable hold. {{ $json.reason }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "3fa3b0a3-6eda-49aa-8e5d-2b5ab74e615e",
+      "name": "Sheets — Update BLOCKED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Decision').first().json.opsTelegramChatId }}",
+        "text": "=🧱 <b>Approval BLOCKED — manual review required</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }} — {{ $json.amount }} → {{ $json.recipient }}\n• Reason: {{ $json.reason }}\n• Re-raises used: {{ $json.re_raise_count }}\n\nNothing executed. Review the Approvals sheet; submit a brand-new approval request only after the underlying problem is fixed.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "95250e26-36b5-4106-b051-47811d250ac4",
+      "name": "Telegram — Blocked Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "bc66b746-c112-4cb9-9393-ec85fba4d569",
+      "name": "Hourly Sweep Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9291d4b7-c966-4cd8-8128-496920bca11d",
+              "name": "approvalsSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "b8a6673c-fd03-4da8-8e67-8784c756942f",
+              "name": "sheetTab",
+              "type": "string",
+              "value": "Approvals"
+            },
+            {
+              "id": "a8a1b1c5-400e-44aa-af59-7ef24f42a1d2",
+              "name": "expiryHours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "772359ba-41f5-496a-9ccc-77f08dc77c0b",
+              "name": "reminderHours",
+              "type": "string",
+              "value": "4"
+            },
+            {
+              "id": "b202f751-cd70-4417-9394-f2a4f48a2f40",
+              "name": "escalateHours",
+              "type": "string",
+              "value": "8"
+            },
+            {
+              "id": "3093a9e5-a330-414f-9285-84a19103ebb5",
+              "name": "maxReRaises",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "6e78b95d-bbef-41e9-a589-115e00b93c6d",
+              "name": "backupApprover",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_ID"
+            },
+            {
+              "id": "5db4c75a-07fb-490a-a598-e9e230db66b1",
+              "name": "approverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "92d94482-c0b4-4c39-9c79-9b80ef661af6",
+              "name": "backupApproverTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_BACKUP_APPROVER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "84deb8e9-e0d2-4db5-93ac-4fd2c2d3d247",
+              "name": "requesterTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_REQUESTER_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "54cf93ae-4b99-4329-b8d1-b00286a450b1",
+              "name": "opsTelegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_OPS_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "392738a9-fc19-4f36-bce1-40853035d0d7",
+              "name": "actionApiUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_ACTION_API_URL"
+            },
+            {
+              "id": "250f77f9-1c20-4380-821a-909ac5c6ea24",
+              "name": "decisionWebhookUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_DECISION_WEBHOOK_URL"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "89126932-621a-4026-893a-f443674c1a5e",
+      "name": "CONFIG — Sweep",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Sweep').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Sweep').first().json.sheetTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1fabe722-1ac1-4a37-8184-1604d032d8c0",
+      "name": "Sheets — Read Approvals (Sweep)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 7/8 — Classify every open approval and always emit one digest item,\n// so the sweep reports even when nothing is pending and zero items expired.\nconst cfg = $('CONFIG — Sweep').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r.action_id);\nconst now = new Date();\nconst today = now.toISOString().slice(0, 10);\nconst escalateMs = parseFloat(cfg.escalateHours || '8') * 3600 * 1000;\n\nconst open = rows.filter(r => ['PENDING', 'NOTIFIED'].includes(String(r.status || '').trim().toUpperCase()));\nlet expiredToday = rows.filter(r => String(r.status || '').trim().toUpperCase() === 'EXPIRED' && String(r.expires_at || '').slice(0, 10) === today).length;\nlet newlyExpired = 0, reminders = 0, escalations = 0;\nconst items = [];\n\nfor (const r of open) {\n  const expiresAt = new Date(r.expires_at);\n  const reminderAt = new Date(r.reminder_at);\n  const createdAt = new Date(r.created_at);\n  const escalated = String(r.escalated_at || '').trim() !== '';\n  let sweepAction = 'none';\n  if (now >= expiresAt) { sweepAction = 'expired'; newlyExpired++; }\n  else if (!escalated && now.getTime() >= createdAt.getTime() + escalateMs) { sweepAction = 'escalate'; escalations++; }\n  else if (!escalated && now >= reminderAt) { sweepAction = 'reminder'; reminders++; }\n  if (sweepAction !== 'none') items.push({ json: { ...r, sweep_action: sweepAction } });\n}\nexpiredToday += newlyExpired;\n\nconst stillOpen = open.length - newlyExpired;\nconst digest = [\n  '🛡️ <b>Approval sweep digest — ' + today + '</b>',\n  '',\n  '• Open approvals after this sweep: ' + stillOpen,\n  '• Reminders sent this sweep: ' + reminders,\n  '• Escalations to backup approver: ' + escalations,\n  '• Expired today: ' + expiredToday + (expiredToday === 0 ? ' (none — reported anyway so silence never hides a broken sweep)' : ''),\n  '• Expired in this sweep: ' + newlyExpired,\n  '',\n  'Expired approvals never execute. DENIED and EXPIRED are separate states — check the Approvals sheet for details.',\n].join('\\n');\nitems.push({ json: { sweep_action: 'digest', digest_message: digest, expired_today: expiredToday, open_after_sweep: stillOpen } });\nreturn items;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "5fb7d6af-ce47-48bd-b666-a38f16ef6d06",
+      "name": "Code — Classify & Count Expired",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0662ec45-7aa7-4f7f-b80a-d3d9dc810865",
+              "leftValue": "={{ $json.sweep_action }}",
+              "rightValue": "expired",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "a77aaf25-62e1-4816-b256-485ca56394b2",
+      "name": "IF — Expired?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Sweep').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Sweep').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "status": "EXPIRED",
+            "notes": "=Expired at {{ $json.expires_at }} with no valid decision. Silence is never a yes — nothing executed. EXPIRED is separate from DENIED."
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "6b247afa-ed61-4b1b-97c0-afaa530f3b12",
+      "name": "Sheets — Mark EXPIRED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Sweep').first().json.opsTelegramChatId }}",
+        "text": "=⌛ <b>Approval expired — nothing executed</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }} — {{ $json.amount }} → {{ $json.recipient }}\n• Approver: {{ $json.approver }} · Backup: {{ $json.backup_approver }} · Requester: {{ $json.requester }}\n• Expired at: {{ $json.expires_at }}\n\nA late yes will be held, not executed. Submit a new approval request if the action is still needed.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "17bb7e00-a93e-4763-b35a-bd5f91dfd4a6",
+      "name": "Telegram — Expiry Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "09f173ae-d190-4f25-bf88-a1157d27ddd9",
+              "leftValue": "={{ $json.sweep_action }}",
+              "rightValue": "escalate",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "fbd91b14-d848-4477-91ad-2a00c4b9779a",
+      "name": "IF — Escalate to Backup?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1960
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Sweep').first().json.backupApproverTelegramChatId }}",
+        "text": "=⏰ <b>Escalated approval — primary approver has not answered</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }} — {{ $json.amount }} → {{ $json.recipient }}\n• Requested by: {{ $json.requester }} · Primary approver: {{ $json.approver }}\n• Expires: {{ $json.expires_at }} — after that, nothing executes.\n\nYou are the backup approver: decide via the decision webhook with your own ID as decided_by and the current amount/recipient.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "93d54dc9-9995-4ea5-805f-6755a00e1977",
+      "name": "Telegram — Escalation to Backup Approver",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        1960
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Sweep').first().json.approvalsSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Sweep').first().json.sheetTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "escalated_at": "={{ $now.toISO() }}",
+            "notes": "=Escalated to backup approver {{ $json.backup_approver }} at {{ $now.toISO() }}; primary approver had not answered within the escalation window."
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8f1861a4-c015-4ea1-b35b-4ee3acc480d3",
+      "name": "Sheets — Mark Escalated",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        1960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ab9020bb-72dc-4787-a501-4b7651e90b8d",
+              "leftValue": "={{ $json.sweep_action }}",
+              "rightValue": "reminder",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "0b22de74-184e-4104-9ed9-690e8e0df7f3",
+      "name": "IF — Reminder Due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        2180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Sweep').first().json.approverTelegramChatId }}",
+        "text": "=🔔 <b>Approval reminder</b>\n\n• Action: {{ $json.action_type }} (<code>{{ $json.action_id }}</code>)\n• Record: {{ $json.record_id }} — {{ $json.amount }} → {{ $json.recipient }}\n• Requested by: {{ $json.requester }}\n• Expires: {{ $json.expires_at }} — if nobody answers, this expires and nothing executes.\n\nDecide via the decision webhook (explicit approved true/false, current amount/recipient).",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "cf527136-3e53-4001-87f0-1a946776f85a",
+      "name": "Telegram — Reminder to Approver",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        2180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Sweep').first().json.opsTelegramChatId }}",
+        "text": "={{ $json.digest_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "8fcfe5ef-1638-4d41-b9f1-22e8d02ec3d0",
+      "name": "Telegram — Sweep Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        2400
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Approval Request": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Intake": {
+      "main": [
+        [
+          {
+            "node": "Code — Validate & Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Validate & Snapshot": {
+      "main": [
+        [
+          {
+            "node": "IF — Valid Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Valid Request?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Append PENDING Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram — Invalid Request Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append PENDING Row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Risk Classify & Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Risk Classify & Draft": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge AI Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge AI Draft": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Send Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Send Approval Request": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update NOTIFIED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Risk Review": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Risk Classify & Draft",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Risk Review": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Risk Classify & Draft",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook — Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Decision": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Approvals (Decision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Approvals (Decision)": {
+      "main": [
+        [
+          {
+            "node": "Code — Claim Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Claim Check": {
+      "main": [
+        [
+          {
+            "node": "IF — Claim Valid (Execute)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Claim Valid (Execute)?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Claim EXECUTING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Denied?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Claim EXECUTING": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Execute Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Execute Action": {
+      "main": [
+        [
+          {
+            "node": "Code — Verify Execution Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Verify Execution Result": {
+      "main": [
+        [
+          {
+            "node": "IF — Execution OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Execution OK?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update DONE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Park for Reconciliation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update DONE": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Execution Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Park for Reconciliation": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Reconciliation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Denied?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update DENIED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Ignore Duplicate/Final?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update DENIED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Denial Notice to Requester",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Ignore Duplicate/Final?": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Duplicate Decision Ignored",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Update HELD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update HELD": {
+      "main": [
+        [
+          {
+            "node": "IF — Can Re-Raise?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Can Re-Raise?": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Re-Raised Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Update BLOCKED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Re-Raised Approval": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Append Re-Raised PENDING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append Re-Raised PENDING": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Re-Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update BLOCKED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Blocked Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hourly Sweep Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Sweep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Sweep": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Approvals (Sweep)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Approvals (Sweep)": {
+      "main": [
+        [
+          {
+            "node": "Code — Classify & Count Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Classify & Count Expired": {
+      "main": [
+        [
+          {
+            "node": "IF — Expired?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Expired?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Mark EXPIRED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Escalate to Backup?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Mark EXPIRED": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Expiry Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Escalate to Backup?": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Escalation to Backup Approver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Reminder Due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Escalation to Backup Approver": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Mark Escalated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Reminder Due?": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Reminder to Approver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram — Sweep Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

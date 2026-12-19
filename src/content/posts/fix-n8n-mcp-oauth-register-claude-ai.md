@@ -178,6 +178,8 @@ A few lookalike failures get confused with this one, and the fixes above will no
 - **`invalid_target` / "Invalid resource indicator"** — the MCP server is on a *different hostname* than n8n's main base URL (a deliberate split-hostname setup), and n8n's RFC 8707 validation rejects the mismatch. Fixed by upgrading to 2.31.0+ and setting `N8N_MCP_BASE_URL` — see [Fix ChatGPT MCP Connector 'invalid_target' Error in n8n](/blog/fix-mcp-chatgpt-oauth-invalid-target/).
 - **"Couldn't connect to the server" from Claude Code's UI connector flow** — the connector path is brokered server-to-server from Anthropic's backend, so it only works if your instance is publicly reachable on port 443 with a full certificate chain. A private instance works fine when added manually in the Claude Code CLI, and that is the intended route for non-public instances.
 - **Claude Desktop silently dropping an MCP server entry** — the desktop app only supports local (stdio) servers in `claude_desktop_config.json`; a remote HTTP URL entry is silently rejected. Bridge it with `mcp-remote` (`npx -y mcp-remote <your-mcp-url>`) instead of entering the URL directly.
+- **`Unable to sign without access token` on a connected credential** — the credential shows as connected but holds no token, because an HTTP 200 error body was stored as its token data; see [Fix n8n "Unable to sign without access token": Connected With an Error Body](/blog/fix-n8n-unable-to-sign-without-access-token/).
+- **A scanner flag on the OAuth callback itself** — if your scanner names GHSA-3jgj-pgcx-f7g2, the callback was decrypting `state` before verifying it; see [Fix n8n OAuth Callback Padding Oracle: Patch to 2.50.9 / 3.5.6](/blog/fix-n8n-oauth-callback-padding-oracle-patch/).
 
 ## FAQ
 

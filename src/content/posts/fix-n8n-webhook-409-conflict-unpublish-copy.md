@@ -100,7 +100,7 @@ curl -s -X POST "https://<your-n8n-host>/webhook/my-hook" \
   -d '{"ping": true}'
 ```
 
-You should see the response your new workflow produces — not the old workflow's, and not a 404. Then check the executions list in the n8n editor: the execution should belong to the new workflow ID. If the old workflow answers instead, its registration survived — re-check that the archive call returned 200 and that you archived the right ID.
+You should see the response your new workflow produces — not the old workflow's, and not a 404. Then check the executions list in the n8n editor: the execution should belong to the new workflow ID. If the old workflow answers instead, its registration survived — re-check that the archive call returned 200 and that you archived the right ID. If the new workflow ID answers but with the old logic, the publish itself may not have landed: check the [draft vs published trap where workflow changes do not take effect in production](/blog/fix-n8n-workflow-changes-not-taking-effect/), and on Postgres the rarer [publishing silently failing when a trigger node ID exceeds 36 characters](/blog/fix-n8n-publish-silently-fails-long-trigger-node-id/).
 
 ## Step 4 - Make every deploy use the archive-first order
 
@@ -122,7 +122,7 @@ If you update the *same* workflow in place instead of creating a copy, this bug 
 
 The archive-first order is a workaround for a bug that is still open. It does not change n8n's behavior, and it does not help if a *different* published workflow genuinely holds the path — that 409 is correct and must be resolved by unpublishing the real holder. The reporter also asked n8n for two upstream improvements: free the old workflow's webhook registration when it is unpublished, and name the workflow that still holds the path in the 409 body. Until one of those lands, the deploy order is the fix.
 
-There is also a timing caveat: the 409 does not happen every time. It depends on timing, which is why it is easy to dismiss as a flake the first time it hits. Three failed production deploys in one week is the pattern to watch for — if your copy-and-replace deploys fail intermittently with this exact 409, assume it is this bug and switch the order.
+There is also a timing caveat: the 409 does not happen every time. It depends on timing, which is why it is easy to dismiss as a flake the first time it hits. Three failed production deploys in one week is the pattern to watch for — if your copy-and-replace deploys fail intermittently with this exact 409, assume it is this bug and switch the order. A different webhook failure is silent rather than loud: [Allowed Origins being ignored on dynamic webhook paths](/blog/fix-n8n-webhook-cors-ignored-dynamic-paths/) serves the webhook but drops the CORS allowlist.
 
 ## Key Takeaways
 

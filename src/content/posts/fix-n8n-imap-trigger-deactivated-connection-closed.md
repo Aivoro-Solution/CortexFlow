@@ -60,7 +60,7 @@ Then read the real reason from the instance log. The WorkflowActivationError pay
 docker logs -f <your-n8n-container> 2>&1 | grep -i imap
 ```
 
-You should see a line beginning `Email Read Imap:` with the actual cause — usually `IMAP connection closed unexpectedly`, an auth rejection, or a mailbox error. That line decides whether you are looking at this bug (connection closed) or a different one (bad credentials, wrong mailbox). On n8n Cloud you cannot reach these logs; support can pull them if you send the workflow ID and the exact failure time with timezone.
+You should see a line beginning `Email Read Imap:` with the actual cause — usually `IMAP connection closed unexpectedly`, an auth rejection, or a mailbox error. That line decides whether you are looking at this bug (connection closed) or a different one (bad credentials, wrong mailbox). If it shows an authentication rejection on a `163.com` or `126.com` mailbox, check the provider-specific cause first: the [Email Trigger (IMAP) 'Cannot Connect' failure on NetEase 163.com / 126.com mailboxes](/blog/fix-n8n-email-trigger-netease-imap-connection/), where mailbox passwords are rejected in favour of a 16-character authorization code. On n8n Cloud you cannot reach these logs; support can pull them if you send the workflow ID and the exact failure time with timezone.
 
 ## Step 2 - Recover right now: publish the workflow again
 
@@ -116,7 +116,7 @@ The WorkflowActivationError is delivered to the workflow's **Error Trigger** —
 
 In the affected workflow's settings, set **Error Workflow** to a small workflow whose first node is an Error Trigger, followed by a notification (Telegram or email) containing `{{ $json.message }}` and `{{ $json.name }}`. The message you receive will be the `The trigger node "Email Trigger (IMAP)" failed at runtime and was deactivated` text — enough to know, within a minute, that the watchdog has work to do or that the mail server is down.
 
-This step does not fix anything by itself. It converts a silent, hours-long outage into a one-minute alert, which is what makes Steps 2 and 5 fast instead of forensic.
+This step does not fix anything by itself. It converts a silent, hours-long outage into a one-minute alert, which is what makes Steps 2 and 5 fast instead of forensic. The same heartbeat-and-alert pattern generalizes beyond IMAP — the [12-point checklist for self-hosted n8n failing silently](/blog/n8n-self-hosted-silent-failures-checklist/) covers the other silent-failure shapes worth paging on.
 
 ## Verify it worked
 

@@ -65,7 +65,7 @@ Take a non-AI workflow — a form sync, an order notification, a nightly report 
 - **2,500 runs/month:** Activepieces Plus at $20/month (10,000 credits) covers it. n8n Starter at €20/month billed annually covers it exactly.
 - **10,000 runs/month:** Activepieces Plus at $20/month covers it exactly for non-AI runs. n8n Pro at €50/month billed annually covers it at the 10,000-execution figure — with the quota-confirmation warning above.
 
-The pattern: Activepieces Cloud is cheaper at a few thousand runs because Plus includes 10,000 credits for $20. n8n's advantage is not the entry price; it is that users are unlimited, so a team of twelve builders pays the same as a team of two. On Activepieces, the sixth builder forces the jump from Plus ($20) to Team ($200), because Free and Plus cap at 5 users.
+The pattern: Activepieces Cloud is cheaper at a few thousand runs because Plus includes 10,000 credits for $20. n8n's advantage is not the entry price; it is that users are unlimited, so a team of twelve builders pays the same as a team of two. On Activepieces, the sixth builder forces the jump from Plus ($20) to Team ($200), because Free and Plus cap at 5 users. To price your own run volume against n8n, Zapier and Make tiers side by side, run it through our [automation cost calculator](/tools/n8n-cost-calculator/).
 
 AI steps change the math on both sides. On Activepieces, a run with AI steps costs 1 credit plus the converted model cost, unless you bring your own provider keys on Plus or above, which flattens every AI step to 1 credit. On n8n, the execution still counts once; your model spend depends on the credentials and providers your AI nodes call. For AI-heavy workloads, run one real workflow on both tools for a week and compare the meter, not the pricing page.
 
@@ -112,7 +112,7 @@ Next step: count your monthly runs, your AI steps, and your builders. If builder
 
 ### Is Activepieces cheaper than n8n?
 
-On hosted plans at a few thousand runs, yes: Activepieces Plus is $20/month for 10,000 credits, while n8n Starter is €20/month billed annually for 2,500 executions and Pro is €50/month for 10,000. Self-hosted, both cores are free to run; you pay for the server and operations. Currencies differ (USD vs EUR), so compare the gap, not exact cents.
+On hosted plans at a few thousand runs, yes: Activepieces Plus is $20/month for 10,000 credits, while n8n Starter is €20/month billed annually for 2,500 executions and Pro is €50/month for 10,000. Self-hosted, both cores are free to run; you pay for the server and operations. Currencies differ (USD vs EUR), so compare the gap, not exact cents. If Zapier is the other name on your shortlist, our [n8n vs Zapier comparison](/compare/n8n-vs-zapier/) runs the same arithmetic against Zapier's task-based pricing.
 
 ### Is n8n open source?
 

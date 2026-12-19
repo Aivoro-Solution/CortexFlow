@@ -57,7 +57,7 @@ Before changing anything, find exactly where the execution stopped. Guessing was
 2. Look at the run count on each node inside the loop. The loop ran N times, so every node in the loop should show N runs — except one. The node with a lower count, or the node right after the last node that ran, is the one that returned zero items.
 3. Click that node and check its output for the final iteration. You will see an empty output — `[[]]` (zero items) — with a success status.
 
-**You should see:** one node whose output is empty on the iteration where the loop stopped. That node is the whole diagnosis. Everything after this step is fixing that node, not the loop.
+**You should see:** one node whose output is empty on the iteration where the loop stopped. That node is the whole diagnosis. Everything after this step is fixing that node, not the loop. If instead two Merge nodes in the loop body both show partial input and neither ran, you are looking at [Merge nodes deadlocking inside a loop](/blog/fix-n8n-merge-nodes-deadlock-in-loop/) — a scheduler deadlock with the same misleading “Success” status, fixed by moving the loop body into a sub-workflow.
 
 > **Note:** check the *last* iteration, not the first. The node may return rows happily for 48 items and return nothing on the 49th. The empty result on the failing item is the evidence.
 
@@ -197,7 +197,7 @@ Any node whose result depends on the data: an HTTP Request that returns an empty
 
 ### Should I just avoid SplitInBatches and use a Code node loop instead?
 
-No. SplitInBatches is the right tool for paced, per-item work (rate limits, one API call at a time). A Code node loop cannot pace API calls or wait between items. Fix the zero-item handling instead of abandoning the loop node — the patterns above are the standard way to do it.
+No. SplitInBatches is the right tool for paced, per-item work (rate limits, one API call at a time). A Code node loop cannot pace API calls or wait between items. Fix the zero-item handling instead of abandoning the loop node — the patterns above are the standard way to do it. Pacing inside the loop is separate from n8n's production concurrency gate, though: if extra executions run in parallel despite that gate, check for [cancelling a queued execution breaking your concurrency limit](/blog/fix-n8n-cancelling-queued-execution-breaks-concurrency-limit/).
 
 ## Key Takeaways
 

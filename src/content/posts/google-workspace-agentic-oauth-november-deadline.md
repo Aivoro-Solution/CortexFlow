@@ -39,7 +39,7 @@ That last date is the trap. This isn't a setting you can enable lazily the first
 
 **Step 3 — Split human and agent traffic into separate clients.** Google's updated guidance is explicit: one OAuth Client ID for human-interactive features, one for agent workflows. In n8n this means creating a second Google OAuth2 credential and assigning it only to the nodes/agents that act autonomously. If you're unsure which workflows qualify, treat anything that reads or writes Workspace data without a human clicking "run" each time as agent traffic.
 
-**Step 4 — Watch your MCP configs.** If you connect n8n to Workspace MCP servers (see our guide to [connecting an MCP server to n8n](/blog/how-to-connect-mcp-server-n8n/)), the OAuth credentials behind those connections are the ones the November 11 enforcement targets. Re-auth flows and client JSON files (like `mcp_config.json` entries in coding-agent setups) must reference an agentic-tagged client.
+**Step 4 — Watch your MCP configs.** If you connect n8n to Workspace MCP servers (see our guide to [connecting an MCP server to n8n](/blog/how-to-connect-mcp-server-n8n/)), the OAuth credentials behind those connections are the ones the November 11 enforcement targets. Re-auth flows and client JSON files (like `mcp_config.json` entries in coding-agent setups) must reference an agentic-tagged client. While you audit those OAuth flows, keep the callback itself patched — the padding-oracle flaw in n8n's OAuth callback is covered in [Fix n8n OAuth Callback Padding Oracle: Patch to 2.50.9 / 3.5.6](/blog/fix-n8n-oauth-callback-padding-oracle-patch/).
 
 ![A person working at a desk managing OAuth security settings](/images/google-workspace-agentic-oauth-november-deadline/photo1.jpg)
 

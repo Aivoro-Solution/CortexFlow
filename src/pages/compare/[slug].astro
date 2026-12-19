@@ -33,6 +33,16 @@ const articleJson = {
   dateModified: updated.toISOString(),
   author: { "@type": "Organization", name: "CortexFlow", url: SITE.url },
 };
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).toString() },
+    { "@type": "ListItem", position: 2, name: "Compare", item: new URL("/compare/", SITE.url).toString() },
+    { "@type": "ListItem", position: 3, name: `${c.data.tool_a} vs ${c.data.tool_b}`, item: new URL(url, SITE.url).toString() },
+  ],
+};
 ---
 <BaseLayout
   title={c.data.title}
@@ -82,6 +92,7 @@ const articleJson = {
   </main>
 
   <script type="application/ld+json" set:html={JSON.stringify(articleJson)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 
   <style>
     .compare-page { padding: 2.5rem 0 4rem; max-width: 780px; }

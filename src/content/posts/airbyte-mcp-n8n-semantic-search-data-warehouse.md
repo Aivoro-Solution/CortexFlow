@@ -78,7 +78,7 @@ Whatever the connected Airbyte user can see, and no more — the MCP server neve
 
 ### Does it replace SQL and dashboards?
 
-No. It replaces the first step — finding the answer — not the systems that produce the numbers. SQL and dashboards remain the source of truth for structured reporting; the agent is a faster way to ask questions across text and numbers together. When an answer matters for a decision, verify it against the dashboard before acting.
+No. It replaces the first step — finding the answer — not the systems that produce the numbers. SQL and dashboards remain the source of truth for structured reporting; the agent is a faster way to ask questions across text and numbers together. When an answer matters for a decision, verify it against the dashboard before acting. And if your numbers live in Google Sheets rather than Snowflake, the same plain-English pattern applies at smaller scale — our [Talk to Your Data: Sheets Chat & Digests](/templates/sheets-data-chat-digests/) template answers questions over any sheet and sends a daily digest of what changed.
 
 ## Key Takeaways
 

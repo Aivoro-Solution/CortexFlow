@@ -106,7 +106,7 @@ Two special cases deserve their own callouts. **AI Transform** is not deleted ou
 
 ## Step 4 - Catch the silent breakers
 
-Removed nodes are the loud failures. 3.0 also ships behavior changes that break workflows *silently*, and the Migration Report may or may not catch all of them. Check these on the same pass:
+Removed nodes are the loud failures. 3.0 also ships behavior changes that break workflows *silently*, and the Migration Report may or may not catch all of them. Our [n8n v3 Migration Drift Auditor template](/templates/n8n-v3-migration-drift-auditor/) exists for that gap — it audits every workflow for removed node versions and silent trigger changes the report misses. Check these on the same pass:
 
 1. **Docker or nothing.** Self-hosted n8n no longer supports npm/npx installs in 3.0 — Docker is required. If your instance still runs on npm, migrate first. We published a full [npm-to-Docker migration guide](/blog/n8n-npm-to-docker-migration/) for exactly this.
 2. **Task-runner timeout drops from 5 minutes to 1 minute.** Any Code node that chews on a large file for 90 seconds will now simply fail. Find your long-running Code nodes and either optimize them or split the work.

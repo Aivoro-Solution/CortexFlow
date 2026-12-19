@@ -75,7 +75,7 @@ One message proves nothing — the first turn always worked. Verify with two:
 - **Keep n8n current on agent-heavy instances.** The agent runtime's endpoint handling changed several times across 2.40–2.46; two of those changes were fixes for exactly this failure shape.
 - **Know which route your proxy really serves.** "OpenAI-compatible" often means Chat Completions only, sometimes a partial Responses API without storage. The partial case is the dangerous one: it accepts the first request and breaks the second.
 
-Two neighboring failures look similar but are different bugs: if the Assistant fails on the *first* message with a `reasoning_effort` 400, see [Fix n8n Assistant 400 "Function tools with reasoning_effort are not supported"](/blog/fix-n8n-assistant-reasoning-effort-openai-compatible/). If Agent Builder preview rejects a `get_environment` schema, see [Fix n8n Agent Builder Failing with Custom OpenAI-Compatible Endpoints](/blog/fix-n8n-agent-builder-openai-compatible-endpoint/).
+Two neighboring failures look similar but are different bugs: if the Assistant fails on the *first* message with a `reasoning_effort` 400, see [Fix n8n Assistant 400 "Function tools with reasoning_effort are not supported"](/blog/fix-n8n-assistant-reasoning-effort-openai-compatible/). If Agent Builder preview rejects a `get_environment` schema, see [Fix n8n Agent Builder Failing with Custom OpenAI-Compatible Endpoints](/blog/fix-n8n-agent-builder-openai-compatible-endpoint/). On the MCP side of the same agent stack, a modern-only server can block you before any model call happens at all — see [the MCP Client 'Could not load list' fix for unsupported protocol version 2026-07-28](/blog/fix-n8n-mcp-client-unsupported-protocol-version-2026-07-28/).
 
 ## Key Takeaways
 

@@ -85,7 +85,7 @@ Content-Type: application/json
 
 The new date must be within the resource's maximum (3 days from now for Teams messages). So a separate n8n workflow can renew the trigger's subscription every 2 days, forever. Here's the build:
 
-1. **Schedule Trigger** — set it to run every 2 days (e.g. daily at 03:00 with a cron you can reason about: `0 3 */2 * *`).
+1. **Schedule Trigger** — set it to run every 2 days (e.g. daily at 03:00 with a cron you can reason about: `0 3 */2 * *`). If cron syntax is new to you, build and sanity-check the expression in our [cron expression builder](/tools/cron-builder/) first.
 2. **Code node** — compute a new expiration 2 days out, in ISO-8601 UTC:
    ```javascript
    const expiry = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);

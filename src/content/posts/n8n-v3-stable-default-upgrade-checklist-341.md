@@ -97,7 +97,7 @@ After the production upgrade, verify the things users notice. Confirm the editor
 
 Watch the first day for behavior changes the report could only flag, not prove: multi-output nodes with **Always Output Data**, Gmail Trigger workflows below version 1.4, custom chat clients on the Chat Trigger WebSocket, and Compression workflows that decompress archives above 256 MiB or 1,000 entries. These are not reasons to avoid v3. They are reasons to keep the backup and the staging notes close until the first full business cycle passes.
 
-**Limit:** this checklist is pattern-verified from n8n's official December 2 announcement and current v3.0 docs, not live-tested against your instance. The Migration Report is necessary, but n8n still tells you to review breaking changes the tool cannot detect. Treat a clean report as permission to rehearse, not as proof that production is safe.
+**Limit:** this checklist is pattern-verified from n8n's official December 2 announcement and current v3.0 docs, not live-tested against your instance. The Migration Report is necessary, but n8n still tells you to review breaking changes the tool cannot detect. Our [n8n v3 Migration Drift Auditor template](/templates/n8n-v3-migration-drift-auditor/) automates that second look, auditing every workflow for removed node versions and silent trigger changes and drafting a fix plan per finding. Treat a clean report as permission to rehearse, not as proof that production is safe.
 
 ## FAQ
 

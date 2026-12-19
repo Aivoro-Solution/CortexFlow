@@ -154,7 +154,7 @@ Then the end-to-end proof — execute one real workflow manually:
 curl -s http://localhost:5678/healthz
 ```
 
-You should get `{"status":"ok"}`. That confirms the HTTP layer, but the real test is triggering a workflow that uses a credential and a binary file (exercises `database.sqlite`, the encryption key, and the `binaryData` directory in one shot).
+You should get `{"status":"ok"}`. That confirms the HTTP layer, but the real test is triggering a workflow that uses a credential and a binary file (exercises `database.sqlite`, the encryption key, and the `binaryData` directory in one shot). If that binary test is a PDF and Extract from File now fails with [the 'DOMMatrix is not defined' PDF extraction error on Docker](/blog/fix-n8n-docker-pdf-extraction-canvas/), do not chase the migration — that is a missing `@napi-rs/canvas` binding in the image, fixed by pinning to a version that ships it.
 
 ## Step 7 - Clean up the npm install
 
@@ -183,7 +183,7 @@ Take another backup first (3.0's renames — `binaryData` to `storage`, tightene
 
 ## What I did not test
 
-I have not migrated an n8n instance that uses PostgreSQL instead of SQLite — the same bind-mount principle applies to the `~/.n8n` folder, but the database lives separately, so you also need to keep the Postgres container/service reachable with the same `DB_POSTGRESDB_*` settings. I also have not tested the npm→Docker path on Windows, where path translation for bind mounts (`C:\Users\...` vs `/home/node/.n8n`) needs Docker Desktop's file-sharing settings. If either is your setup, migrate on 2.x and verify Step 6 twice.
+I have not migrated an n8n instance that uses PostgreSQL instead of SQLite — the same bind-mount principle applies to the `~/.n8n` folder, but the database lives separately, so you also need to keep the Postgres container/service reachable with the same `DB_POSTGRESDB_*` settings. On a fresh stack that reachability has a timing trap: n8n can start before Postgres accepts connections and die with [the 'Database is not ready' 503 on Docker first boot](/blog/fix-n8n-database-not-ready-docker-postgres/), which a Compose healthcheck fixes. I also have not tested the npm→Docker path on Windows, where path translation for bind mounts (`C:\Users\...` vs `/home/node/.n8n`) needs Docker Desktop's file-sharing settings. If either is your setup, migrate on 2.x and verify Step 6 twice.
 
 ## Key Takeaways
 

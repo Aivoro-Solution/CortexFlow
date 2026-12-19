@@ -173,7 +173,7 @@ The same three registrations apply, but n8n Cloud removes the address problem: y
 
 ## Conclusion
 
-A WhatsApp message dies silently when any of three registrations disagrees: n8n's advertised webhook address, Meta's callback configuration, and the WABA's `subscribed_apps` record. Work the five fixes in order — publish the workflow, pin `N8N_WEBHOOK_URL` to public HTTPS, `POST /{WABA_ID}/subscribed_apps`, tick the `messages` field, clear stale subscriptions — and verify with the five-point checklist before touching anything else.
+A WhatsApp message dies silently when any of three registrations disagrees: n8n's advertised webhook address, Meta's callback configuration, and the WABA's `subscribed_apps` record. Work the five fixes in order — publish the workflow, pin `N8N_WEBHOOK_URL` to public HTTPS, `POST /{WABA_ID}/subscribed_apps`, tick the `messages` field, clear stale subscriptions — and verify with the five-point checklist before touching anything else. Once executions appear reliably, the bot logic is the next piece — our [WhatsApp Business Support & Sales Chatbot](/templates/whatsapp-business-chatbot/) template wires this trigger to an AI agent that answers FAQs, qualifies buyers, and hands off to a human when needed.
 
 **Key takeaways:**
 

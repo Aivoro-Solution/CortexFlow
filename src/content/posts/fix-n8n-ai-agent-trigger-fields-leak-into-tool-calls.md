@@ -76,7 +76,7 @@ Configure the Edit Fields node like this:
   - `chatInput` — `{{ $json.chatInput }}`
   - `sessionId` — `{{ $json.sessionId }}`
 
-Leave **Include Other Fields** off, so every other trigger field — including `action` — is dropped before the item ever reaches the agent. The agent only needs `chatInput` (the message) and `sessionId` (only if memory is attached, so the agent keeps the right conversation). With `action` gone from the agent's input item, there is nothing left to leak into the tool call.
+Leave **Include Other Fields** off, so every other trigger field — including `action` — is dropped before the item ever reaches the agent. The agent only needs `chatInput` (the message) and `sessionId` (only if memory is attached, so the agent keeps the right conversation). If the agent's memory still misbehaves with the right `sessionId` attached — 400s on turn 3, replayed tool calls, amnesia between runs — that is the separate cluster covered in [AI Agent memory errors: "role tool" 400s, replayed tool calls, and amnesia between runs](/blog/fix-n8n-ai-agent-memory-errors/). With `action` gone from the agent's input item, there is nothing left to leak into the tool call.
 
 > **Note:** if your agent prompt or any downstream expression reads other trigger fields — for example a custom field your trigger adds — add those fields to the Edit Fields node too, or the expressions will resolve to nothing. Only strip fields you have checked nothing else uses.
 
@@ -107,7 +107,7 @@ The long-term fix belongs in n8n core — scoping tool arguments strictly to `ac
 
 - **Name MCP tool parameters distinctly.** If you control the MCP server, avoid parameter names that collide with common trigger fields: `action`, `sessionId`, `chatInput`, `body`, `headers`, `query`. A parameter named `operation` or `signingAction` can never collide with a Chat Trigger field.
 - **Keep an Edit Fields node after every trigger that feeds an agent.** Make it a habit, not a one-off: the allowlist costs one node and protects every tool the agent can call, including tools you add later.
-- **Distrust the Input panel for this class of bug.** The panel shows `displayJson`, the model's arguments only. When a tool server rejects a field the panel says was never sent, look at what the server actually received — server-side logging of argument names is what cracked this case.
+- **Distrust the Input panel for this class of bug.** The panel shows `displayJson`, the model's arguments only. When a tool server rejects a field the panel says was never sent, look at what the server actually received — server-side logging of argument names is what cracked this case. The editor hides state in other places too: a [resource mapper showing no fields on the first node](/blog/fix-n8n-resource-mapper-no-fields-first-node/) looks like a credential failure when the credential is fine and only the request timing is broken.
 - **Watch the upstream fix.** The issue is team-assigned (Linear GHC-9763) with no fixed version as of November 15, 2026. When a release notes the fix, remove the strip node and re-run the echo test to confirm the leak is gone at the source.
 
 ## What this fix does not cover

@@ -27,7 +27,7 @@ The "1" is one workflow ID that a workflow inside the promote package references
 - **A deleted sub-workflow.** The referencing node survives; the target does not. AI tool nodes that call a workflow count the same way.
 - **Archived workflows.** Instance Promote exports them too, so a reference inside an archived workflow still counts.
 - **The error workflow.** A workflow's Settings → Error workflow selection is a dependency like any other.
-- **Disabled nodes and unpublished drafts.** Disabled nodes still count, and the promote reads each workflow's current draft, not only its published version. Only fixed IDs count — an ID set by expression is ignored.
+- **Disabled nodes and unpublished drafts.** Disabled nodes still count, and the promote reads each workflow's current draft, not only its published version. Only fixed IDs count — an ID set by expression is ignored. That draft-versus-published split causes its own production surprises, covered in [workflow changes not taking effect in production](/blog/fix-n8n-workflow-changes-not-taking-effect/).
 
 One more trap: promoting selected workflows from a single project does **not** stop on this. A project promote merely references sub-workflows from other projects, while an instance promote refuses to. So "the single-workflow promote worked" rules nothing out.
 
@@ -77,13 +77,13 @@ If the manifest shows no missing ID, do the manual sweep the first reply in the 
 
 ## Step 3 - Verify the fix worked
 
-Run Instance Promote again. Success looks like this: the export completes, the commit lands in your Git repo, and the "dependency not included" count never appears. For extra certainty, re-run the Step 1 export first and confirm `requirements.workflows` now contains no ID missing from `workflows` — a clean manifest means a clean promote.
+Run Instance Promote again. Success looks like this: the export completes, the commit lands in your Git repo, and the "dependency not included" count never appears. For extra certainty, re-run the Step 1 export first and confirm `requirements.workflows` now contains no ID missing from `workflows` — a clean manifest means a clean promote. If the export is clean but the Git sync itself then fails, check for [source control breaking on one malformed JSON file](/blog/fix-n8n-source-control-malformed-json-breaks-sync/) — a different failure at the next step of the same pipeline.
 
 If the count drops from 2 to 1 instead of clearing, you fixed one reference and another is hiding. Repeat Step 1; the manifest will name the next `usedBy`.
 
 ## Prevent it next time
 
-Treat every workflow copy or import as a reference-breaking event. When you copy a workflow with sub-workflows from another instance, immediately reselect the target in every Execute Sub-workflow node — before you forget which workflows arrived by copy. Keep callable sub-workflows in team projects from the start, so a personal-project pointer never forms. And when you delete a workflow, search for its callers first; a deleted target only surfaces at promote time, weeks later, as an unnamed count.
+Treat every workflow copy or import as a reference-breaking event. When you copy a workflow with sub-workflows from another instance, immediately reselect the target in every Execute Sub-workflow node — before you forget which workflows arrived by copy. Keep callable sub-workflows in team projects from the start, so a personal-project pointer never forms. And when you delete a workflow, search for its callers first; a deleted target only surfaces at promote time, weeks later, as an unnamed count. Stale imports can poison the dependency index itself, too — if startup later hangs on [“Building Workflow Dependency Index” stuck forever after an upgrade](/blog/fix-n8n-dependency-index-rebuild-loops-forever/), suspect the same import history.
 
 There is relief coming: on December 1, 2026, n8n merged PR #44929, which lists these dependencies in the instance Promote dialog before you promote. It was not in a release as of December 2, so until your version includes it, the manifest check in Step 1 is how you get the same information.
 

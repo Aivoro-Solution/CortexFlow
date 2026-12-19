@@ -84,7 +84,7 @@ If your workflow needs booking events pushed to it — what the Calendly Trigger
 
 1. Add a **Webhook** node (POST) to a new workflow, publish the workflow, and copy its production URL. The URL must be public HTTPS; Calendly rejects localhost and private addresses.
 2. Get your URIs: `GET https://api.calendly.com/users/me` with your token returns `resource.uri` (your user) and `resource.current_organization` (your organization).
-3. Create the subscription with an HTTP Request node (or curl), using your Step 2 credential — or a Calendly personal access token if this is your own account only:
+3. Create the subscription with an HTTP Request node (or curl), using your Step 2 credential — or a Calendly personal access token if this is your own account only. Paste the curl below into our [cURL to n8n converter](/tools/curl-to-n8n-converter/) to get the HTTP Request node JSON:
 
 ```bash
 curl -X POST https://api.calendly.com/webhook_subscriptions \

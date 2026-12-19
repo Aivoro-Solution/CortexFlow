@@ -60,7 +60,7 @@ You should see a status line such as `HTTP/2 503` or `HTTP/1.1 429 Too Many Requ
 | 400 | Malformed request or missing session header | Compare the URL and headers against the server's docs; stateful servers reject requests without `Mcp-Session-Id` after initialize |
 | 200 | Endpoint and auth are fine | The failure is later — re-check the tool call itself and the server's own logs |
 
-One distinction matters here: a JSON-RPC error inside a 200 response (codes like `-32601` for "method not found") is an application-level answer from a working server, not an HTTP failure. If curl returns 200 with a JSON-RPC error body, debug the method and parameters, not the connection.
+One distinction matters here: a JSON-RPC error inside a 200 response (codes like `-32601` for "method not found") is an application-level answer from a working server, not an HTTP failure. If curl returns 200 with a JSON-RPC error body, debug the method and parameters, not the connection. One JSON-RPC code deserves its own check, though: if the body carries `-32022` ("Unsupported protocol version") and the MCP Client node will not load its tool list, you are hitting [the MCP Client 'Could not load list' failure on protocol version 2026-07-28](/blog/fix-n8n-mcp-client-unsupported-protocol-version-2026-07-28/), which no credential or status fix will solve.
 
 ### Step 3 - Make the workflow fail loudly instead of blindly
 
@@ -86,7 +86,7 @@ To confirm the bug itself on your instance, the reporter's fixture is decisive: 
 - **Never debug this error inside n8n first.** The node cannot currently tell you the status; go straight to curl with `-i` and read the status line.
 - **Watch issue #44145** and upgrade when a release includes the fix (status included in the visible error, e.g. `HTTP 503: ...`). After upgrading, re-run the fixture test: the description should name the status.
 
-If your MCP trouble is different — tools failing mid-run in queue mode, or trigger fields leaking into tool calls — see [Fix n8n MCP Tool Calls Failing in Queue Mode](/blog/fix-n8n-mcp-tool-calls-queue-mode/) and [Fix n8n AI Agent Leaking Chat Trigger Fields Into MCP Tool Calls](/blog/fix-n8n-ai-agent-trigger-fields-leak-into-tool-calls/).
+If your MCP trouble is different — tools failing mid-run in queue mode, trigger fields leaking into tool calls, or your agent insisting a team project does not exist — see [Fix n8n MCP Tool Calls Failing in Queue Mode](/blog/fix-n8n-mcp-tool-calls-queue-mode/), [Fix n8n AI Agent Leaking Chat Trigger Fields Into MCP Tool Calls](/blog/fix-n8n-ai-agent-trigger-fields-leak-into-tool-calls/), and [search_projects missing team projects you didn't create](/blog/fix-n8n-mcp-search-projects-missing-team-projects/).
 
 ## Key Takeaways
 

@@ -1,3 +1,22 @@
+## 2026-12-19 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:26 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; sports (NBA/NHL/CFP) + entertainment dominated. Two unusual-traffic reCAPTCHAs cleared; new Explore needed sign-in, Classic single-seed used.
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n" x2 renders, "MCP server", "chatbot", "AI automation" x2, "AI workflow") + "AI agent" Worldwide 7d + "n8n" US 30d + "ChatGPT"/"Claude"/"Gemini" US 7d: renders labeled, never merged; Oops panels recovered by reload.
+
+### Rising / breakout queries found
+- **"AI agent" US 7d:** skydive/ai coding agent malware Breakout, new gemini ai agent google +950%. Worldwide: skydive/agent 00k9 Breakout, meta muse ai agent india +750%.
+- **"Gemini" US 7d:** gemini decision 2 model Breakout, **gemini helium +4,100%**, gemini titanium +2,500%, gemini 4 helium +700%, gemini agent +150%.
+- **"Claude" US 7d:** dario training/claude conjectures/claude corps Breakout, anthropic claude microsoft 365 update +5,000%, claude widgets +2,400%. **"ChatGPT" US 7d:** skydive cluster Breakout x3 + noise.
+- **"n8n" US 7d:** samsung galaxy/google ai studio/ngrok Breakout, commerce (black friday/discount). **US 30d:** n8n academy/n8n doc/apify/elevenlabs Breakout. **"MCP server":** tradingview mcp server +140% + noise. **"chatbot":** consumer companion cluster +50–90%.
+
+### PICKED — PUBLISHED 2026-12-19 (morning run)
+- **"gemini helium" (+4,100% rising #2 for "Gemini", Google Trends Explore US past 7 days)** → `gemini-helium-parallel-subagents-n8n-routing-pattern.md` — "Gemini Helium Runs 25 Subagents in Parallel — Route Your n8n Work by Thinking Level, Not by Habit". No prior Helium article; Dec 18, 2026 GA is the freshest dated event in the scan (Decision 2 Dec 15, Titanium Dec 16, Claude M365 Dec 16 all older). Verified official Google Dec 18 post read directly (default matches Hydrogen top score with >40% fewer output tokens, AA Index v5.1 55 vs 50, live coding -20–30% cost medium / up to 2x faster xhigh, AutomationBench 52.0%, Agents' Last Exam 74.3%, GraphWalks 86.8% vs 58.5%, unrequested actions cut >half, shortcuts 1.2% vs 3.2%, prompt injection 1.3% vs 3.7%, 25 parallel testers demo, TrustyWebBench 7.5% vs 1.5%) + 9to5Google Dec 18 read directly + Gemini API changelog roundup Dec 15–18 read directly (gemini-helium GA, caching $0.075 implicit only, Decision 2 $0.10/no output charge, Carbon/Neon guidance). Catches central — vendor numbers vs 5-week-old Hydrogen, low absolute secure-code/SWE-sweep scores, churn, swarm orchestration cost; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial only) skipped; AI hero + animated SVG + Anatomy figure (routing-press, 85 solids, line-ends 0/380, readout "DEC 18, 2026 · 5 LEVELS · 25 TESTERS · -40% TOKENS · $1.50/$7.50"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live. Live: https://cortexflow.tech/blog/gemini-helium-parallel-subagents-n8n-routing-pattern/ (HTTP 200; hero + figure 200).
+
+### Skipped
+- skydive/ai coding agent malware/new gemini/meta muse/ngrok — published Dec 15/16/16/17/14, no fresher dated development. "google ai studio" Breakout — Dec 17 Managed Agents sandbox preview real; Helium (Dec 18) fresher + stronger quantified cluster; flag Managed Agents for evening if still rising.
+- "anthropic claude microsoft 365 update" +5,000% / claude widgets — Dec 16/14 events, older than pick; strong evening candidate. "gemini decision 2"/"titanium" — covered inside pick as routing tiers; Titanium gated/not GA. "n8n academy"/"apify" Breakouts (30d) — no dated Dec 18-19 event verified stronger. Noise: samsung/meteor/ftse/pizza/sushi/flights/walmart; chatbot consumer cluster.
+
 ## 2026-12-18 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

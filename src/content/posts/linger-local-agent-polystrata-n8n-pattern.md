@@ -33,7 +33,7 @@ That tiering is how the headline number works. The 125B Qwen3.8-Flash-Next model
 
 **"Another Me", the proactive agent.** It watches your inbox, calendar, and Slack mentions and messages you only when something needs you. A nightly process the README calls Dreaming rewrites its decision rules based on how you reacted — for example, staying quiet about deliveries after you dismiss them twice. It can also assemble agent teams that share one plan file, `team.md`.
 
-**Desktop and browser control.** Agents open apps, click, and type; on Mac and Windows they work inside your everyday Chrome with your existing sign-ins. Long jobs run as background copies so the chat stays responsive. Voice is included too: meeting recording with live transcripts that hand off to follow-up tasks.
+**Desktop and browser control.** Agents open apps, click, and type; on Mac and Windows they work inside your everyday Chrome with your existing sign-ins. Long jobs run as background copies so the chat stays responsive. Voice is included too: meeting recording with live transcripts that hand off to [follow-up tasks](/templates/ai-meeting-notes-tasks/).
 
 If you would rather not run a local model at all, version 0.1.4 (November 19) added bring-your-own-key support for OpenAI-compatible and Anthropic endpoints, and the README lists Claude Code, Codex, and Pi as runtimes you can plug in.
 
@@ -105,6 +105,6 @@ Try it if you have a 12 GB or larger NVIDIA GPU with 64 GB of RAM, or a recent A
 4. **Proactive does not mean noisy** — a watcher earns trust by staying quiet, logging dismissals, and tightening its own conditions.
 5. **Local-first is a privacy and cost choice, not a capability win** — route private work locally, escalate hard reasoning, and gate every irreversible action behind a human approval.
 
-Next step: pick one workflow you already run — an inbox triage or a daily digest — and rebuild it with a hot-facts tier, a nightly consolidation pass, and an approval gate before any send. That is Linger's architecture, running on infrastructure you already trust.
+Next step: pick one workflow you already run — [an inbox triage or a daily digest](/templates/gmail-ai-auto-labeling-triage/) — and rebuild it with a hot-facts tier, a nightly consolidation pass, and an approval gate before any send. That is Linger's architecture, running on infrastructure you already trust.
 
 *Sources: Linger README and releases (simplexai-labs/linger, GitHub, November 2026); i10X News launch report (November 19, 2026); ExplainX Linger analysis (figures as of November 20, 2026); AgentGid Linger page (star count and 0.1.9 release, checked November 25, 2026).*

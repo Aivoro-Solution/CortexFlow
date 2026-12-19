@@ -24,9 +24,9 @@ Apify says it pulled usable content from 91% of heavily protected URLs in its be
 
 Let's be honest about what "scrape it ourselves" costs. A typical DIY setup for protected sites has four line items: residential proxies ($2–$8 per GB of traffic), a CAPTCHA-solving service, headless-browser infrastructure that doesn't get fingerprinted, and your own maintenance time when sites change their markup next month. Per-page, that usually lands between **$0.005 and $0.05** once you account for blocked retries and rebuilds.
 
-Web Fetch charges **$0.0015 per successful fetch** on the Free and Starter plans, $0.00125 on Scale, and $0.001 on Business (an extra Actor Start event of $0.00005 per GB of memory per run is a rounding error on top). The killer detail: **you only pay for successful fetches**. Blocked pages — the exact thing that burns money on DIY stacks — don't bill you. For a pipeline that fetches 10,000 pages a month, that's $15 on Starter versus the cost of keeping a proxy pool warm.
+Web Fetch charges **$0.0015 per successful fetch** on the Free and Starter plans, $0.00125 on Scale, and $0.001 on Business (a flat $0.00005 Actor Start event per run is a rounding error on top; platform usage is included). The killer detail: **you only pay for successful fetches**. Blocked pages — the exact thing that burns money on DIY stacks — don't bill you. For a pipeline that fetches 10,000 pages a month, that's $15 on Starter versus the cost of keeping a proxy pool warm.
 
-> **Note:** Pricing numbers above are reported by a third-party pricing comparison published this week, consistent with the actor's Store listing — check the Store page for the current rate before you commit a budget.
+> **Note:** Pricing verified against the actor's official Store page (checked Oct 14, 2026): $1.50/1,000 fetches on Free and Starter, $1.25 on Scale, $1.00 on Business; failed/blocked fetches are free.
 
 **This is not free, and it is not unlimited.** The per-fetch model punishes sloppy pipelines that re-fetch pages they already have. Cache aggressively, and only fetch what feeds your agent.
 
@@ -52,7 +52,7 @@ curl -X POST "https://api.apify.com/v2/acts/apify~web-fetch/runs?token=<your-api
 
 The response JSON contains a `data.id` — the run ID you'll poll for results.
 
-**Step 2 - Read the dataset.** GET the run's dataset items (this is the call your n8n HTTP node makes in a Wait/loop or with the Apify "Get dataset items" operation):
+**Step 2 - Read the dataset.** GET the run's dataset items (this is the call your n8n HTTP node makes in a Wait/loop or with the Apify "Get dataset items" operation). Paste either curl command into our [cURL to n8n converter](/tools/curl-to-n8n-converter/) to get the matching HTTP Request node JSON instead of rebuilding headers and body by hand:
 
 ```bash
 curl "https://api.apify.com/v2/acts/apify~web-fetch/runs/<run-id>/dataset/items?token=<your-apify-token>"

@@ -55,7 +55,7 @@ Do not guess. Confirm you have this bug and not a transport or auth problem:
 docker logs <your-n8n-container> --since 5m 2>&1 | grep -i "protocol version"
 ```
 
-You should see `Unsupported protocol version: 2025-11-25` with `"supported":["2026-07-28"]`. If instead you see 401/403, a connection refusal, or a TLS error, stop here — that is a different bug, and the fixes below will not help. If Claude.ai specifically refuses to register with your self-hosted n8n's MCP server, that is the OAuth discovery problem covered in [Fix n8n MCP OAuth 'Couldn't Register With n8n's Sign-in Service' Error](/blog/fix-n8n-mcp-oauth-register-claude-ai/).
+You should see `Unsupported protocol version: 2025-11-25` with `"supported":["2026-07-28"]`. If instead you see 401/403, a connection refusal, or a TLS error, stop here — that is a different bug, and the fixes below will not help. If Claude.ai specifically refuses to register with your self-hosted n8n's MCP server, that is the OAuth discovery problem covered in [Fix n8n MCP OAuth 'Couldn't Register With n8n's Sign-in Service' Error](/blog/fix-n8n-mcp-oauth-register-claude-ai/). And if the tool list loads fine but an edit through n8n's own MCP server reports success without changing anything, that is a different silent failure again — [setNodeParameter silently ignoring nested-path edits](/blog/fix-n8n-mcp-set-node-parameter-nested-path/).
 
 You can also probe the server directly. A modern server answers `server/discover` when the request declares the new version:
 
@@ -146,7 +146,7 @@ Also re-check the log: the -32022 line should be gone. If `tools/call` returns a
 
 - **Check the era before you wire.** Before adding any new MCP server to n8n, run the `server/discover` probe from Step 1 (or read the provider's docs) and note whether it is modern, legacy or dual-era. A modern-only server will fail in n8n until the SDK upgrade lands — plan the HTTP Request path from the start instead of debugging it later.
 - **Watch issue #47593.** The real fix is n8n moving to the MCP SDK v2 client. When a release ships it, the MCP Client node will negotiate 2026-07-28 natively and every workaround in this post becomes deletable. Until then, treat "Could not load list" plus a -32022 log line as this bug, not a server outage.
-- **Keep the probe in your runbook.** The curl command in Step 1 distinguishes "server down" from "version mismatch" in seconds, for any MCP server, in any client.
+- **Keep the probe in your runbook.** The curl command in Step 1 distinguishes "server down" from "version mismatch" in seconds, for any MCP server, in any client. It earns its place for a second reason, too: when the editor shows only a blank `Streamable HTTP error`, the same direct request recovers the real status that [the MCP Client error hiding the HTTP status](/blog/fix-n8n-mcp-client-error-hides-http-status/) leaves out.
 
 ## Key Takeaways
 

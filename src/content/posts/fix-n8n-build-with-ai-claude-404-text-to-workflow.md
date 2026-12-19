@@ -96,7 +96,7 @@ console.log({
 });
 ```
 
-Run it with `node check-workflow.js`. You want `missingConnectionNodes: []`, `missingIds: []`, and `deprecatedModelsFound: []` before importing. If a retired model shows up, replace it inside the chat-model sub-node after import — for Anthropic nodes, `claude-sonnet-5-5` is Anthropic's named replacement for Sonnet 4.5.
+Run it with `node check-workflow.js`. You want `missingConnectionNodes: []`, `missingIds: []`, and `deprecatedModelsFound: []` before importing. If a retired model shows up, replace it inside the chat-model sub-node after import — for Anthropic nodes, `claude-sonnet-5-5` is Anthropic's named replacement for Sonnet 4.5. For the OpenAI IDs in that list, [gpt-4o, tts-1 and whisper-1 retire in Jan–Feb 2027](/blog/fix-n8n-openai-models-retire-jan-feb-2027/), with named replacements for each — swap those in the same pass rather than importing a workflow with a dated failure built in.
 
 To catch the next retirement before it breaks a build, our [OpenAI Model Shutdown Auditor template](/templates/openai-model-shutdown-auditor/) scans workflow JSON for sunsetting model IDs on a schedule.
 

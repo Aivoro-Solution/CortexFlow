@@ -69,7 +69,7 @@ You should see: a second push of the same definition reporting every tool as unc
 
 ## Step 4 - Put writes behind an n8n approval gate
 
-Let the agent read freely through webhook tools, but route anything that changes state — refunds, bookings, record updates — through an n8n workflow that drafts the action, pauses at a Wait node or approval step, and executes only after a human confirms. The voice agent proposes; n8n disposes. This is the same separation we use for other agent tool layers, and it matters more on a phone call, where a confident mishearing can otherwise become a real refund.
+Let the agent read freely through webhook tools, but route anything that changes state — refunds, bookings, record updates — through an n8n workflow that drafts the action, pauses at a Wait node or approval step, and executes only after a human confirms. The voice agent proposes; n8n disposes. This is the same separation we use for other agent tool layers, and it matters more on a phone call, where a confident mishearing can otherwise become a real refund. Our [AI Voice Agent for Lead Calling & Appointment Booking](/templates/ai-voice-agent-lead-calling/) template applies the same split to outbound calls: the AI qualifies the lead, a human approves the call, and the booking lands on the calendar only after that check.
 
 You should see: a test call where the agent offers a refund, the workflow pauses, and the refund exists only after approval — with the transcript, the draft, and the result in the execution log.
 

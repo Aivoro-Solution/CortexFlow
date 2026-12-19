@@ -114,6 +114,7 @@ Removed nodes are the loud failures. 3.0 also ships behavior changes that break 
 4. **Gmail Trigger below v1.4 is forced to 1.4 behavior** — drafts are skipped, and sent/scheduled messages no longer trigger. Our audit flagged a Gmail Trigger v1.2 in one template for exactly this reason.
 5. **Chat Hub is off by default** (n8n plans to remove it entirely in 4.0) and **unverified community nodes are disabled by default**. Re-enable deliberately if you depend on either.
 6. **The SSRF protection block list gets wider**, and the limits on unzipping large archives get stricter. If your workflows call unusual internal addresses or handle big compressed files, set your allowances explicitly.
+7. **A node can also vanish without being deleted.** Since n8n 2.0, the Execute Command node is excluded by default through `NODES_EXCLUDE`, so workflows using it fail with ["Unrecognized node type: executeCommand"](/blog/fix-n8n-execute-command-unrecognized-node-type/) even though the node still exists — the Migration Report will not flag it, because nothing was removed.
 
 ## Step 5 - Upgrade, then verify every changed workflow
 

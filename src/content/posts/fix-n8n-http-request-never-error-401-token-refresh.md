@@ -148,7 +148,7 @@ No. It does exactly what it says: it returns error statuses as data instead of t
 4. **A 401 returned as data is a silent failure.** Add an IF-node guard after the request so a genuine auth failure alerts you instead of flowing downstream as garbage.
 5. **Audit, don't patch one workflow.** Any HTTP Request node with "Never Error" on and an expiring-token credential is the same bug waiting for its hour to run out.
 
-Next: run the export-and-grep audit from Step 4 across your instance today — it takes two minutes and tells you exactly how many workflows are one token expiry away from a silent 401. Then check the sibling failure mode in our guide to [fixing n8n's Google Sheets nodes hanging in n8n Cloud](/blog/fix-n8n-google-sheets-hang-cloud/), where a different "looks stuck, no error" trap has the same shape: the workflow looks alive while nothing is actually happening.
+Next: run the export-and-grep audit from Step 4 across your instance today — it takes two minutes and tells you exactly how many workflows are one token expiry away from a silent 401. While you audit HTTP Request settings, check the opposite failure too: [stopping an execution does not abort an in-flight HTTP Request V3 call](/blog/fix-n8n-http-request-cancel-does-not-abort/), so cancelled runs can still complete their requests — set a node timeout and idempotency keys on the same pass. Then check the sibling failure mode in our guide to [fixing n8n's Google Sheets nodes hanging in n8n Cloud](/blog/fix-n8n-google-sheets-hang-cloud/), where a different "looks stuck, no error" trap has the same shape: the workflow looks alive while nothing is actually happening.
 
 ---
 

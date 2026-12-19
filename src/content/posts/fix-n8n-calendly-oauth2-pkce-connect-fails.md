@@ -109,7 +109,7 @@ One more existing-workflow case: if your workflow still uses Calendly Trigger **
 
 Run these three checks in order:
 
-1. **Credential check:** in the Step 2 credential, the connect flow completes and n8n shows the account as connected.
+1. **Credential check:** in the Step 2 credential, the connect flow completes and n8n shows the account as connected. Treat that badge as a starting point, not proof — a credential can show connected while holding no token at all, as covered in [Fix n8n "Unable to sign without access token": Connected With an Error Body](/blog/fix-n8n-unable-to-sign-without-access-token/).
 2. **API check:** execute the HTTP Request to `https://api.calendly.com/users/me`. You should get HTTP 200 with your `resource` object. A 401 here means the token exchange failed — re-check the redirect URL on the Calendly app and the scope string for stray spaces.
 3. **Event check (bridge only):** book a test meeting on your Calendly page. Within seconds your Webhook node should receive a POST with `"event": "invitee.created"`. Cancel the booking and confirm `invitee.canceled` follows. If nothing arrives, list subscriptions (`GET https://api.calendly.com/webhook_subscriptions?organization=<uri>&scope=organization`) and confirm the `callback_url` is your production URL, not a test URL from an unpublished workflow.
 

@@ -138,7 +138,7 @@ If the count is 2, the PRIMARY KEY isn't in place — re-check Step 1, because w
 ## When NOT to use this pattern
 
 - **Pure read-only or idempotent-by-nature workflows** (sync jobs that overwrite the same row) don't need a gate — adding one just adds a database dependency.
-- **Events without a stable ID.** If the provider doesn't send a unique event identifier, you must hash the payload into a key (`sha256(canonical_json)`) and accept that semantically identical deliveries dedup too. Don't skip the gate; synthesize the key.
+- **Events without a stable ID.** If the provider doesn't send a unique event identifier, you must hash the payload into a key (`sha256(canonical_json)`) and accept that semantically identical deliveries dedup too. Don't skip the gate; synthesize the key. Either way, check the payload actually carries the fields your gate depends on before it gets there — our [Webhook Payload Contract Guard template](/templates/webhook-payload-contract-guard/) validates incoming payloads against a contract and quarantines the ones with missing or drifted fields, so a malformed event never reaches the claim step.
 - **Ultra-high-frequency streams** (thousands of events/sec): the insert-per-event overhead is fine for Postgres at this rate, but consider Redis `SET NX` with a TTL instead — one round trip, no table growth, and expiry is built in.
 
 ## FAQ

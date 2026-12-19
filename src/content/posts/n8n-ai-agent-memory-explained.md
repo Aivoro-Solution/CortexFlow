@@ -33,7 +33,7 @@ This is the default, and it does exactly what the name says: it keeps the last *
 
 **The critical limitation:** it lives in memory of the running n8n process. Restart the process (or redeploy the container), and the history is gone. Every chat starts fresh.
 
-**Setup:** drop the node under your AI Agent, set a session key (for a WhatsApp agent, the sender's phone number; for a web chat, the chat ID), and set the context window — 10 to 20 messages is the sane range. Longer windows raise token costs on *every single turn*, because the full window is re-sent to the model each time.
+**Setup:** drop the node under your AI Agent, set a session key (for a WhatsApp agent, the sender's phone number; for a web chat, the chat ID), and set the context window — 10 to 20 messages is the sane range. Longer windows raise token costs on *every single turn*, because the full window is re-sent to the model each time. That phone-number-keyed Window Buffer setup is what our [WhatsApp Business Support & Sales Chatbot](/templates/whatsapp-business-chatbot/) template ships with — one memory thread per customer.
 
 ### Redis Chat Memory
 
@@ -110,7 +110,7 @@ Only with an external backend — Redis or Postgres. Simple (Window Buffer) Memo
 
 ### RAG vs memory — aren't they the same thing?
 
-No. RAG retrieves *documents* relevant to the current question; memory records the *conversation*. A retriever can't tell you what price it found two turns ago, and memory can't answer questions about your docs. You usually need both.
+No. RAG retrieves *documents* relevant to the current question; memory records the *conversation*. A retriever can't tell you what price it found two turns ago, and memory can't answer questions about your docs. You usually need both. If the document side is what you're building, the [RAG Chatbot over Company Documents](/templates/rag-chatbot-company-documents/) template pairs retrieval with a doc-ingestion flow so the knowledge base stays current.
 
 ### How many messages should the window hold?
 

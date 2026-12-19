@@ -92,6 +92,8 @@ Until a release ships the fix for GHC-9833, treat every variable move as a manua
 2. **If you are moving and renaming at the same time**, send the new `key` in the same request — the rename path validates, so a collision is rejected with an error instead of silently succeeding.
 3. **After moving**, list the destination project's variables once more and confirm the key appears exactly once.
 
+Moving through source control instead of the editor carries its own trap: when both sides of a project move land in one pull, [a source control pull can delete the variable moved between team projects](/blog/fix-n8n-source-control-pull-deletes-moved-variable/) outright — so split source-control moves into their own pull, with a snapshot taken first. While you are auditing the projects/ folder, one malformed file in it can take the whole sync down — [a single malformed JSON file breaking n8n source control sync](/blog/fix-n8n-source-control-malformed-json-breaks-sync/) covers that failure.
+
 The expected behavior once the fix lands: the move is rejected with the same error the create and rename paths already produce — `A variable with key "SHARED_KEY" already exists in the specified project` (and the equivalent message when moving to global scope). When that error starts appearing on a move, the bug is fixed in your version; until then, the pre-move check is the fix.
 
 ## FAQ
@@ -102,7 +104,7 @@ Yes — the same gap applies when moving a variable into global scope. The expec
 
 ### Why did creating the second variable not fail?
 
-Because the two variables were created in *different* projects, where the same key is allowed. The duplicate only appears when one is moved into the other's project — and the move path is the one path that skips validation.
+Because the two variables were created in *different* projects, where the same key is allowed. The duplicate only appears when one is moved into the other's project — and the move path is the one path that skips validation. Source control has a same-key collision of its own: when Git tracks a key under a different ID, [a source control pull blanks the variable's value](/blog/fix-n8n-source-control-pull-blanks-variable-value/) instead of duplicating it — different symptom, same lesson that key uniqueness is only checked on some paths.
 
 ### Can I fix this from the workflow side instead?
 

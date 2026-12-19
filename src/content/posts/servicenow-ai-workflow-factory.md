@@ -15,7 +15,7 @@ In this post: what AI Workflow Factory actually contains, why the "execution gap
 
 ## The execution gap is the whole story
 
-Here's the number that explains this launch. Atlassian's latest AI report found that 85% of knowledge workers use AI, but only 6% of executives can point to clear, organization-wide ROI. That ratio — near-universal experimentation, near-zero proven return — is the execution gap: pilots that demo beautifully and die in governance, security review, or plain operational mess.
+Here's the number that explains this launch. Atlassian's latest AI report found that 85% of knowledge workers use AI, but only 6% of executives can point to clear, organization-wide ROI. That ratio — near-universal experimentation, near-zero proven return — is the execution gap: pilots that demo beautifully and die in governance, security review, or plain operational mess. For your own stack the measurement starts smaller: hours saved per workflow against build and run costs, which our [automation ROI calculator](/tools/automation-roi-calculator/) works through before a pilot becomes a platform decision.
 
 ServiceNow's framing is a tacit admission that selling AI features wasn't enough. The company cites 119% year-over-year growth in enterprise AI investment in India from its 2026 Enterprise AI Maturity Index, and claims more than 100 billion workflows run on its platform each year. The pitch: all that AI investment needs a factory that turns experiments into governed, measurable production workflows — not another agent you can demo in a keynote.
 

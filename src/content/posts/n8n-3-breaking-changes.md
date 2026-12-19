@@ -59,7 +59,7 @@ grep N8N_ENCRYPTION_KEY ~/.n8n/config 2>/dev/null || echo "check your env file"
 
 n8n 2.x ships a **3.0 migration report** under **Settings** that flags exactly which parts of your instance are affected: legacy nodes in your workflows, removed environment variables, Chat Hub usage, sub-workflows using deleted sources. n8n also logs a deprecation warning at startup on 2.x for each affected setting — check your logs after a restart.
 
-Run this on your current version before upgrading. It turns the generic checklist below into a personalized hit list.
+Run this on your current version before upgrading. It turns the generic checklist below into a personalized hit list. Treat it as a starting point rather than proof, though: the report can miss removed node versions buried in rarely-run workflows and silent trigger behavior changes. Our [n8n v3 Migration Drift Auditor template](/templates/n8n-v3-migration-drift-auditor/) audits every workflow for exactly that drift and turns the findings into a fix plan.
 
 ## Step 3 - Replace removed nodes
 
@@ -69,7 +69,7 @@ n8n 3.0 deletes legacy nodes outright — workflows containing them fail after u
 
 - **Function / Function Item → Code node.** Use **Run Once for All Items** mode for Function, **Run Once for Each Item** for Function Item.
 - **Item Lists → the matching operation node.** There is no single successor: check which operation each node uses and swap in Split Out, Aggregate, Sort, Limit, Remove Duplicates, or Summarize.
-- **Cron / Interval → Schedule Trigger.** Copy the schedule settings across and verify the next-run preview matches.
+- **Cron / Interval → Schedule Trigger.** Copy the schedule settings across and verify the next-run preview matches. If you are translating an old cron expression into the Schedule Trigger, our [cron expression builder](/tools/cron-builder/) shows the next run times so you can confirm the preview matches.
 - **AI Agent v1 → latest AI Agent (Tools Agent).** The SQL, Conversational, OpenAI Functions, Plan and Execute, and ReAct modes are removed. Workflows already on Tools Agent keep working after a node version bump. For old SQL Agent use cases, pair a Postgres/MySQL tool sub-node with a current AI Agent node.
 
 **Everything else removed**, with replacements:

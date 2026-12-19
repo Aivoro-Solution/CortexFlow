@@ -89,7 +89,7 @@ Once the upstream fix lands, the regression test in the issue — `assertBinaryD
 
 - **Standardize binary property names across a workflow.** Pick one name — `data` is the n8n default — and make every node that produces a file use it. The bug, and a whole family of binary-name mistakes, disappears when names never vary.
 - **Never use a per-item expression for Input Data Field Name** in the Outlook Add Attachment operation until the fix ships in a release you run. A static name is immune to this bug.
-- **Treat "first item works, later items don't" as an index bug until proven otherwise.** In n8n, any parameter that resolves per item but is read at index 0 will show exactly this shape — and the same class of bug has bitten other nodes before.
+- **Treat "first item works, later items don't" as an index bug until proven otherwise.** In n8n, any parameter that resolves per item but is read at index 0 will show exactly this shape — and the same class of bug has bitten other nodes before, including the [S3 node uploading the wrong file when items use different binary field names](/blog/fix-n8n-s3-upload-wrong-binary-field/).
 - **Check the sibling operation.** When a node has two operations that do similar things, compare them: here Download Attachment was already correct, which told the reporter — and tells you — exactly where the defect lives.
 
 ## FAQ
@@ -100,7 +100,7 @@ The bug was reproduced on master `53c9b488ae` (n8n 2.48.0) and the v2 Add Attach
 
 ### Does this affect sending emails with attachments, or only adding attachments to existing messages?
 
-Only the **Message Attachment → Add** operation, which attaches a file to an existing message by ID. The Send Message operation's attachment handling is a separate code path. If your send-mail attachments misbehave, check the field name and the binary tab first — that is a different problem.
+Only the **Message Attachment → Add** operation, which attaches a file to an existing message by ID. The Send Message operation's attachment handling is a separate code path. If your send-mail attachments misbehave, check the field name and the binary tab first — that is a different problem. And if a Send Email (SMTP) workflow delivers to only part of a recipient list while reporting success, check for the [SMTP multi-recipient array regression that mangles nested arrays into EENVELOPE 501 rejections](/blog/fix-n8n-smtp-multi-recipient-regression/) — a sending-side silent failure with the same green-checkmark shape.
 
 ### Why does the execution report success when the wrong file is attached?
 

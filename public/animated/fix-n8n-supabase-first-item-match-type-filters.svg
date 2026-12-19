@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Animated schematic: item cards ride a conveyor under a press whose dial stays fixed on the first card's setting, stamping every card the same way.">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.6" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="800" height="450" fill="#FFFDF5"/>
+  <rect x="0" y="0" width="800" height="450" fill="url(#grid)"/>
+  <rect x="14" y="14" width="772" height="422" fill="none" stroke="#111111" stroke-width="3"/>
+
+  <!-- conveyor belt -->
+  <rect x="70" y="300" width="520" height="26" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <g stroke="#111111" stroke-width="2">
+    <circle cx="110" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 110 313" to="360 110 313" dur="30s" repeatCount="indefinite"/></circle>
+    <circle cx="200" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 200 313" to="360 200 313" dur="30s" repeatCount="indefinite"/></circle>
+    <circle cx="290" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 290 313" to="360 290 313" dur="30s" repeatCount="indefinite"/></circle>
+    <circle cx="380" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 380 313" to="360 380 313" dur="30s" repeatCount="indefinite"/></circle>
+    <circle cx="470" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 470 313" to="360 470 313" dur="30s" repeatCount="indefinite"/></circle>
+    <circle cx="550" cy="313" r="7" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 550 313" to="360 550 313" dur="30s" repeatCount="indefinite"/></circle>
+  </g>
+  <rect x="70" y="326" width="520" height="10" fill="#111111"/>
+
+  <!-- item cards sliding along the belt -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="-40 0; 60 0; -40 0" dur="18s" repeatCount="indefinite"/>
+    <rect x="110" y="262" width="86" height="38" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="140" y="242" width="26" height="20" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <line x1="118" y1="276" x2="188" y2="276" stroke="#111111" stroke-width="2"/>
+    <line x1="118" y1="288" x2="188" y2="288" stroke="#111111" stroke-width="2"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="-30 0; 70 0; -30 0" dur="18s" repeatCount="indefinite"/>
+    <rect x="230" y="262" width="86" height="38" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="260" y="242" width="26" height="20" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <line x1="238" y1="276" x2="308" y2="276" stroke="#111111" stroke-width="2"/>
+    <line x1="238" y1="288" x2="308" y2="288" stroke="#111111" stroke-width="2"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="-20 0; 80 0; -20 0" dur="18s" repeatCount="indefinite"/>
+    <rect x="350" y="262" width="86" height="38" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="380" y="242" width="26" height="20" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <line x1="358" y1="276" x2="428" y2="276" stroke="#111111" stroke-width="2"/>
+    <line x1="358" y1="288" x2="428" y2="288" stroke="#111111" stroke-width="2"/>
+  </g>
+
+  <!-- press frame -->
+  <rect x="400" y="90" width="26" height="210" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="540" y="90" width="26" height="210" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="386" y="62" width="194" height="34" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <rect x="386" y="62" width="194" height="10" fill="#111111"/>
+
+  <!-- stamp head slowly pressing -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 26; 0 0" dur="9s" repeatCount="indefinite"/>
+    <rect x="470" y="96" width="26" height="60" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="438" y="156" width="90" height="34" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <rect x="452" y="190" width="62" height="14" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+  </g>
+
+  <!-- dial with stuck needle -->
+  <rect x="458" y="104" width="50" height="50" fill="#FFFDF5" stroke="#111111" stroke-width="3" transform="translate(0 0)"/>
+  <circle cx="483" cy="129" r="17" fill="none" stroke="#111111" stroke-width="2"/>
+  <line x1="483" y1="129" x2="472" y2="117" stroke="#FF4D00" stroke-width="3">
+    <animate attributeName="opacity" values="1;0.55;1" dur="6s" repeatCount="indefinite"/>
+  </line>
+  <circle cx="483" cy="129" r="3" fill="#111111"/>
+
+  <!-- reset lever, orange, gently rocking -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-6 600 250; 8 600 250; -6 600 250" dur="12s" repeatCount="indefinite"/>
+    <rect x="594" y="210" width="12" height="46" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <circle cx="600" cy="202" r="16" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+  </g>
+  <rect x="580" y="254" width="40" height="12" fill="#111111"/>
+
+  <!-- database drum -->
+  <ellipse cx="672" cy="250" rx="52" ry="16" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <path d="M620 250 V330 A52 16 0 0 0 724 330 V250" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <path d="M620 282 A52 16 0 0 0 724 282" fill="none" stroke="#111111" stroke-width="2"/>
+  <path d="M620 306 A52 16 0 0 0 724 306" fill="none" stroke="#111111" stroke-width="2"/>
+  <circle cx="672" cy="250" r="5" fill="#111111"/>
+
+  <!-- stamped chips drifting toward the drum, all identical -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 26 0; 0 0" dur="10s" repeatCount="indefinite"/>
+    <rect x="560" y="268" width="30" height="14" fill="#FF4D00" stroke="#111111" stroke-width="2"/>
+    <rect x="560" y="288" width="30" height="14" fill="#FF4D00" stroke="#111111" stroke-width="2"/>
+    <rect x="560" y="308" width="30" height="14" fill="#FF4D00" stroke="#111111" stroke-width="2"/>
+  </g>
+
+  <!-- corner registration marks -->
+  <g stroke="#111111" stroke-width="2">
+    <path d="M34 44 V34 H44" fill="none"/>
+    <path d="M756 34 H766 V44" fill="none"/>
+    <path d="M34 406 V416 H44" fill="none"/>
+    <path d="M756 416 H766 V406" fill="none"/>
+  </g>
+</svg>

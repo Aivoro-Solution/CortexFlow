@@ -1,6 +1,6 @@
 ---
 title: "n8n vs Zapier in 2026: Honest Comparison (Pricing, AI Agents, Verdict)"
-description: "n8n vs Zapier compared on Dec 2026 pricing, AI agent features, self-hosting, and ease of use. Real billing math at four volumes plus a clear verdict by use case."
+description: "n8n vs Zapier on Dec 2026 pricing, AI agents, and self-hosting — real billing math at four volumes plus a clear verdict by use case."
 date: 2026-10-04
 updated: 2026-12-19
 tool_a: "n8n"

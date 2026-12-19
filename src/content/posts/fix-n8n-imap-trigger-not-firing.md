@@ -25,7 +25,7 @@ The failure has a consistent fingerprint across the threads:
 2. **Manual execution works** — "Execute workflow" or "Test step" fetches mail, proving the credential, mailbox path, and search rules are all valid.
 3. **No error anywhere** — the IMAP connection never raises, because the node thinks everything is fine: it is either listening on a dead IDLE connection, waiting on a stale watermark, or crashing on a malformed message and silently deactivating in the background.
 
-**How to confirm in one minute:** send a brand-new email to the monitored mailbox, leave it *unread*, and watch the Executions tab for 3 minutes. If nothing appears but manual execution picks the email up immediately, you have a trigger-path problem, not a credential problem.
+**How to confirm in one minute:** send a brand-new email to the monitored mailbox, leave it *unread*, and watch the Executions tab for 3 minutes. If nothing appears but manual execution picks the email up immediately, you have a trigger-path problem, not a credential problem. If the credential test itself fails — especially on a `163.com` or `126.com` mailbox — you have a connection problem instead: the [Email Trigger (IMAP) 'Cannot Connect' failure on NetEase 163.com / 126.com mailboxes](/blog/fix-n8n-email-trigger-netease-imap-connection/), where NetEase rejects mailbox passwords and requires a 16-character authorization code.
 
 ## Root cause 1: stale credentials after an n8n upgrade
 
@@ -98,7 +98,7 @@ If you're self-hosted, upgrade to at least **n8n 2.41.0** to get the imapflow re
 - **Pin a Force Reconnect interval (5 min) as standard practice** on every IMAP trigger you ship to production. IDLE push is elegant but fragile across firewalls; a periodic rescan is boring and reliable.
 - **Keep Format on Resolved** unless you specifically need Simple and have upgraded past the #30375 fix.
 - **Pin your n8n version tag** (`image: n8nio/n8n:2.41.0` style) and read the IMAP-related lines of each release's changelog before upgrading — two of the six fixes here are "the version you're on had a bug".
-- **Monitor the trigger, not just the workflow.** Build a watchdog: a Schedule Trigger every hour that checks when the IMAP workflow last produced an execution (e.g. via the n8n API `/executions` or a "last run" timestamp written to a Data Table by the workflow itself), and alerts you if it goes quiet. One user in t/303476 sketched exactly this, and it's the only way to catch silent deactivation before it costs you a day's mail.
+- **Monitor the trigger, not just the workflow.** Build a watchdog: a Schedule Trigger every hour that checks when the IMAP workflow last produced an execution (e.g. via the n8n API `/executions` or a "last run" timestamp written to a Data Table by the workflow itself), and alerts you if it goes quiet. One user in t/303476 sketched exactly this, and it's the only way to catch silent deactivation before it costs you a day's mail. If the workflow is in Partial Publish after a mail-server outage rather than merely quiet, that is the connection-drop deactivation — [Email Trigger (IMAP) deactivated after a connection drop and stuck in Partial Publish](/blog/fix-n8n-imap-trigger-deactivated-connection-closed/) — where the watchdog re-activates the workflow through the API instead of only alerting.
 
 ## FAQ
 

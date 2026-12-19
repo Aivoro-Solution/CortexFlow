@@ -140,7 +140,7 @@ The variable was renamed to `N8N_WEBHOOK_URL` (the rename landed across the n8n 
 
 ### Can I just expose port 5678 publicly instead?
 
-You could, but you'd be putting an unauthenticated attack surface on the internet and your webhook URLs would still carry the port. The proxy exists to give you TLS and one clean address — fix the config once and keep the port internal.
+You could, but you'd be putting an unauthenticated attack surface on the internet and your webhook URLs would still carry the port. The proxy exists to give you TLS and one clean address — fix the config once and keep the port internal. Plain-HTTP access on a raw IP also breaks secure-context browser APIs — Agent chat fails with [the 'reading digest' TypeError on http://<ip>:5678](/blog/fix-n8n-agent-chat-digest-secure-context/) — one more reason the TLS proxy is not optional.
 
 ## Key Takeaways
 

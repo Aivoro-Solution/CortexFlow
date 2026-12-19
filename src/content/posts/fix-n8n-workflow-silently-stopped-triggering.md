@@ -129,6 +129,8 @@ This is the step most people skip, and it is the only one that actually catches 
 3. IF node: is the latest execution's `startedAt` older than expected (twice the interval)?
 4. If yes, send the alert (Telegram, Slack, email).
 
+The same pattern works one level up, for the sites and endpoints your workflows depend on: our [Uptime Monitor with Incident Escalation template](/templates/uptime-monitor-incident-escalation/) checks them every 5 minutes, retries on failure, and escalates to Telegram and Slack after 3 straight failures — so a dead upstream (the quiet-trigger case from Step 2) pages you instead of going silent.
+
 Mind the guard's own blind spots: limit 1 also returns manual runs, so a hand test resets the "last run" clock and makes a dead schedule look fresh — filter those out or ignore manual executions. And remember pruning: with the 14-day default, a monthly workflow's empty result may mean the run was deleted, not that it never ran.
 
 For event-driven workflows, the only honest monitor is a canary: an independently scheduled test email (or test event) with a unique marker that the real trigger receives, acknowledges to the monitor, and routes away from customer-facing actions.

@@ -53,7 +53,7 @@ Reconnect the shared credential so it holds a fresh token under the new arrangem
 
 ### Step 5 - Verify both sides back to back, twice
 
-Run the HTTP Request node, then an MCP tool call, then the HTTP Request node again — in that order, without reconnecting anything in between. Then run the full workflow twice. Success looks like this: both nodes pass in sequence, and the second full run passes with no auth error and no manual reconnect. On the old setup, that same sequence is exactly what produced the intermittent failure, because whichever side refreshed last won.
+Run the HTTP Request node, then an MCP tool call, then the HTTP Request node again — in that order, without reconnecting anything in between. Then run the full workflow twice. Success looks like this: both nodes pass in sequence, and the second full run passes with no auth error and no manual reconnect. On the old setup, that same sequence is exactly what produced the intermittent failure, because whichever side refreshed last won. If the HTTP Request side instead returns 401 on every run while the MCP side passes, check a different silent failure first: an [HTTP Request node sending requests without credentials when its Generic Auth Type is missing](/blog/fix-n8n-http-request-generic-auth-type-missing/) never sends the shared credential at all.
 
 ## The one exception: servers that require a Resource URL
 

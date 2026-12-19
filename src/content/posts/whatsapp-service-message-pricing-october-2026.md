@@ -53,7 +53,7 @@ Most n8n WhatsApp setups were built when in-window replies were free, so cost wa
 ![A person holding a smartphone with a customer support chat conversation open](/images/whatsapp-service-message-pricing-october-2026/support-desk.jpg)
 
 1. **Add a payment method to your WhatsApp Business Account** if you haven't — otherwise delivery can stop.
-2. **Consolidate replies.** Update your AI agent's system prompt: "Answer in exactly one complete message. Do not split the answer into multiple messages."
+2. **Consolidate replies.** Update your AI agent's system prompt: "Answer in exactly one complete message. Do not split the answer into multiple messages." Burst control matters inbound too: when a customer fires off three messages in five seconds, parallel executions can each send — and bill — a reply, so the [WhatsApp Rapid-Message Debounce & Human Handoff Guard](/templates/whatsapp-rapid-message-debounce-handoff/) buffers the burst until only the newest execution answers.
 3. **Count your volume.** A single busy bot can exceed 1,000 replies/month fast. If you serve multiple clients, note the allowance is per phone number, not per account — each number gets its own 1,000.
 4. **Re-audit template usage.** Utility templates inside the window are now billable; route transactional notifications over the cheapest channel that works (and consider WhatsApp Flows for multi-step interactions instead of back-and-forth messages).
 5. **Keep entry points free where you can.** Click-to-WhatsApp ads and Page CTAs still open a 72-hour free window — worth knowing if you drive traffic that way.

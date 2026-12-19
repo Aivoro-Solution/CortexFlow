@@ -61,7 +61,7 @@ Run each migrated workflow once, end to end, today. Success looks like this: the
 
 The same issue flags that n8n's Anthropic node versions 1, 1.1, and 1.2 default to models that are already retired (`claude-2`, `claude-3-sonnet-20240229`, `claude-3-5-sonnet-20240620`). If any workflow still carries a node that old, it is not waiting for a deadline — it is already broken or one edit away from it. Replace those nodes with fresh ones on `claude-sonnet-5-5` in the same pass.
 
-One scope note: Anthropic's retirement dates apply to Anthropic-operated platforms (the Claude API and its managed variants). Partner-operated platforms such as Amazon Bedrock set their own schedules, so if your n8n credential reaches Claude through Bedrock rather than the Claude API directly, check that platform's model table for its own date.
+One scope note: Anthropic's retirement dates apply to Anthropic-operated platforms (the Claude API and its managed variants). Partner-operated platforms such as Amazon Bedrock set their own schedules, so if your n8n credential reaches Claude through Bedrock rather than the Claude API directly, check that platform's model table for its own date. The same retirement also broke n8n's own builder backend: if Build with AI answers with a [claude-sonnet-4-5 publisher-model 404](/blog/fix-n8n-build-with-ai-claude-404-text-to-workflow/), that is the builder still pinned to Sonnet 4.5 — not your workflow, and not something a credential change can fix.
 
 ## Prevent it next time
 

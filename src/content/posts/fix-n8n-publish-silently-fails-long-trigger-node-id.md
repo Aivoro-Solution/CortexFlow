@@ -59,7 +59,7 @@ Run this against your n8n container (replace `n8n` with your container name):
 docker logs n8n --since 1h 2>&1 | grep -i "value too long"
 ```
 
-You should see the Postgres error repeating — once per publish attempt, or far more often if the outbox retry loop is running. That line is the diagnosis: a publish insert is failing on column width, not on your workflow logic.
+You should see the Postgres error repeating — once per publish attempt, or far more often if the outbox retry loop is running. That line is the diagnosis: a publish insert is failing on column width, not on your workflow logic. Read the rejected statement before acting on it, though: the same `value too long` error naming `agent_chat_subscriptions` is [a Teams agent not replying because its threadId exceeds VARCHAR(255)](/blog/fix-n8n-teams-agent-threadid-varchar-255/), which is fixed by widening that column, not by shortening a node ID.
 
 Then check whether the trigger was ever registered. Connect to Postgres and look at the publication status table:
 
@@ -93,7 +93,7 @@ Node ids are not editable in the n8n editor, so this step goes through the workf
    ```
    The `--data @workflow-fixed.json` flag sends the edited JSON file as the request body; `<workflow-id>` is the id from the URL of the workflow in the editor. You should get HTTP 200 with the updated workflow back.
 
-Why the API instead of deleting and re-importing: the API update keeps the same workflow id, the same webhook registrations, and the same execution history. Re-importing as a new workflow also works, but it creates a new workflow id and you have to deactivate and delete the old one first to avoid two workflows fighting over the same webhook path.
+Why the API instead of deleting and re-importing: the API update keeps the same workflow id, the same webhook registrations, and the same execution history. Re-importing as a new workflow also works, but it creates a new workflow id and you have to deactivate and delete the old one first to avoid two workflows fighting over the same webhook path — and even unpublishing first can leave a stale registration behind, as in [409 “There is a conflict with one of the webhooks” after unpublishing the old copy](/blog/fix-n8n-webhook-409-conflict-unpublish-copy/).
 
 ## Step 3 - Clear the stuck publish-outbox record
 

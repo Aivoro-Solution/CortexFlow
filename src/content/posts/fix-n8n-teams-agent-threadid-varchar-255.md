@@ -43,7 +43,7 @@ ON CONFLICT DO NOTHING
 RETURNING "updatedAt", "createdAt";
 ```
 
-**The 200 is real, and it is also the trap.** The webhook layer accepted the message; the subscription write that lets the agent track and answer the thread is what failed. If your PostgreSQL log shows this INSERT, you have this bug — not a Teams, Azure Bot, or network problem.
+**The 200 is real, and it is also the trap.** The webhook layer accepted the message; the subscription write that lets the agent track and answer the thread is what failed. If your PostgreSQL log shows this INSERT, you have this bug — not a Teams, Azure Bot, or network problem. If no webhook arrives at all and the silence started a few days after activation, that points the other way, to [a Microsoft Teams Trigger stopping after a few days from silent Graph subscription expiry](/blog/fix-n8n-teams-trigger-silent-stop/).
 
 ## The root cause: a 255-character drawer for a longer ID
 
@@ -57,6 +57,7 @@ Two scope notes before the fix:
 
 - **SQLite instances are unaffected.** SQLite does not enforce VARCHAR length limits, so the same setup on SQLite accepts the long ID. If you see this exact error, you are on PostgreSQL.
 - **The fix needs database access**, so it applies to self-hosted PostgreSQL instances. On n8n Cloud you cannot change the schema; there, the fix has to arrive as an n8n migration (see "Prevent it next time").
+- **The same Postgres length-enforcement class bites elsewhere.** A `value too long` insert during publishing is a different table and a different fix: [publishing silently failing when a trigger node ID exceeds 36 characters](/blog/fix-n8n-publish-silently-fails-long-trigger-node-id/). The rejected STATEMENT in your PostgreSQL log tells you which bug you have.
 
 ![Fig 1 — The thread gauge: a Teams conversation ID is a strip longer than the 255-character slot gauged into the threadId drawer of agent_chat_subscriptions, so PostgreSQL rejects the insert after the webhook already answered 200. Turning the orange widening screw to 512 lets the strip pass.](/figures/fix-n8n-teams-agent-threadid-varchar-255-thread-gauge.svg)
 

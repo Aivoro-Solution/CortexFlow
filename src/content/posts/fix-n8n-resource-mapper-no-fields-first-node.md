@@ -83,13 +83,13 @@ Only parameters listed in the node's `loadOptionsDependsOn` trigger this. If the
 2. Map one field and run the node once against a test record; a successful execution proves the credential and API were fine all along.
 3. Add a second node of the same type: its fields should load immediately, which matches the first-node-only pattern.
 
-If the mapper is still empty after a reopen, you are not looking at this bug. Check the credential itself (test it in the credentials list), confirm the account behind it can see the resource you selected, and look at the provider's response — a 401 or 403 there is a real permissions problem, not a timing one.
+If the mapper is still empty after a reopen, you are not looking at this bug. Check the credential itself (test it in the credentials list), confirm the account behind it can see the resource you selected, and look at the provider's response — a 401 or 403 there is a real permissions problem, not a timing one. Two look-alikes are worth ruling out at this point: an error saying the workflow "does not have access to the credential" is the separate [credential access check failing on wrong-typed selector values](/blog/fix-n8n-credential-access-check-wrong-type-selector/), and if fields load but writes then fail with a bare 500 that blames permissions, check the payload shape — the [SharePoint node 500 error on multi-choice columns](/blog/fix-n8n-sharepoint-multi-choice-500-error/) is exactly that, Graph rejecting a value sent without its collection annotation.
 
 ## Prevent it next time
 
 Until a fixed n8n release ships, treat "empty mapper on a brand-new node" as a reload problem first and a credential problem second. The habit that saves the most time: **when a field list is empty but a credential is visibly selected, reopen the node before touching the credential.** Recreating credentials, re-authenticating OAuth, or widening API permissions cannot fix a request that was sent too early, and each of those changes can break other workflows that share the credential.
 
-The real fix belongs in n8n: reload the mapper when the node's credential is set or changed, the same way it reloads when a dependent parameter changes — or wait for credential auto-selection before the first fetch. That is exactly what issue #46885 asks for. Watch that issue (Linear GHC-9925) and upgrade when a release names it; after upgrading, a fresh first node should populate its fields without the reopen dance.
+The real fix belongs in n8n: reload the mapper when the node's credential is set or changed, the same way it reloads when a dependent parameter changes — or wait for credential auto-selection before the first fetch. This is one of a family of editor event-ordering bugs: [renaming a node rewrites references to similarly-named nodes](/blog/fix-n8n-rename-node-rewrites-similar-references/) is the same shape in the rename path, silent in the editor and only visible in the data. That is exactly what issue #46885 asks for. Watch that issue (Linear GHC-9925) and upgrade when a release names it; after upgrading, a fresh first node should populate its fields without the reopen dance.
 
 ## FAQ
 

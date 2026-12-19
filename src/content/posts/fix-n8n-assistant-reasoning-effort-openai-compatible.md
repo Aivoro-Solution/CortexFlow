@@ -109,7 +109,7 @@ The trade-off is real: the Assistant answers without a reasoning budget, which c
 
 - **Configure the Assistant model via environment variables, not the UI credential, whenever you use a custom endpoint.** The environment path is the documented one, and it is the only path that tries Responses first.
 - **Keep the base URL clean.** `N8N_INSTANCE_AI_MODEL_URL` takes the base URL with no `/responses` or `/chat/completions` suffix. Appending either one reintroduces routing confusion.
-- **Send one test message after every n8n upgrade or model change.** This failure hides until the first real message, so make that message a deliberate test instead of your first real request.
+- **Send one test message after every n8n upgrade or model change.** This failure hides until the first real message, so make that message a deliberate test instead of your first real request. Send a second message in the same conversation, too — [the 'item_reference' 400 on custom OpenAI endpoints](/blog/fix-n8n-item-reference-400-custom-openai-endpoint/) only appears when history is replayed on the next turn, so a single green first message does not clear a custom endpoint.
 - **Write down your setup path.** The UI gives no sign that it routes differently from the environment setup. One line in your runbook — model, endpoint, and "configured via env" — saves the next person this exact debugging session.
 
 ## Honest limits

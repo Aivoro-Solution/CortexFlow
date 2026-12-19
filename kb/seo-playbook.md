@@ -52,6 +52,16 @@ Win specific questions people actually type — exact errors, "X vs Y", "how muc
 - Keep one strong page per question cluster — do not spin a page per wording variant.
 - FAQ sections with `## FAQ` / `### question` format feed both FAQPage schema and AI answers; keep answers 40–60 words, self-contained.
 
+## 6b. ChatGPT search and Gemini (AI answer engines)
+
+Two different doors, both opened 2026-12-19:
+
+- **ChatGPT search** answers from OpenAI's own index (crawler: `OAI-SearchBot`) plus partner search providers — Bing above all. Eligibility: OAI-SearchBot + ChatGPT-User allowed in robots.txt (explicit groups set), page indexed in Bing, content in static HTML (AI crawlers do not run JavaScript — Astro static output qualifies). Discovery speed: IndexNow ping on every publish (`tools/indexnow-ping.py`, wired into all publish crons) + sitemap in Bing Webmaster Tools.
+- **Gemini (app) and Google AI Mode/Overviews** ground answers in the Google Search index. Gemini app additionally requires `Google-Extended` NOT disallowed (explicit Allow set); AI Mode/Overviews require indexed + snippet-eligible (no `nosnippet`). Ranking in Google is the floor; citation goes to pages with specific, cross-checkable claims.
+- What gets cited in both: the section-2 structure (direct answer, question H2s, 40–60 word chunks), original data/computed tables, fair comparisons, named sources with dates, and a clear brand entity (Organization schema with sameAs to dev.to/Substack/GitHub; `llms.txt` at site root describing the site for AI readers).
+- Measurement: GA4 source `chatgpt.com` (ChatGPT tags cited links `utm_source=chatgpt.com`); monthly spot-check of 10–15 money queries in ChatGPT and Gemini.
+- Off-site corroboration matters more here than in classic SEO: AI engines cross-check claims against sources they already trust (forums, Reddit, established publications). Our dev.to/Substack cross-posts and honest forum presence feed this; never fake it (Google spam policy covers AI-answer manipulation since May 2026).
+
 ## 7. Technical baseline (already in place — keep it that way)
 
 - Static Astro build, sitemap with real lastmod, canonical on every page, FAQPage + BreadcrumbList schema (since 2026-12-19), Article schema with author.

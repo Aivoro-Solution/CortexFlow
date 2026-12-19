@@ -1,7 +1,8 @@
 ---
 title: "n8n 3.0 Breaking Changes: What to Fix"
-description: "n8n 3.0 lands October 2026: removed nodes, mandatory Docker, tighter defaults. Complete breaking-changes checklist inside."
+description: "n8n 3.0 shipped and v3 is now the default: removed nodes, mandatory Docker, tighter defaults. The complete breaking-changes checklist, updated Dec 2026."
 date: 2026-10-01
+updated: 2026-12-19
 category: automation
 tags: ["n8n", "upgrade", "self-hosting", "Docker", "migration", "AI agents"]
 image: "/og/n8n-3-breaking-changes.webp"
@@ -10,9 +11,9 @@ featured: false
 ---
 
 
-n8n 3.0 arrives in October 2026, and it is the most disruptive n8n upgrade in years: legacy nodes get deleted, `npm` installs stop working, and several security defaults get tightened. Upgrade blindly and workflows will fail on first boot. By the end of this guide you will have a complete checklist of every confirmed breaking change and the exact fix for each — so you upgrade on your schedule instead of firefighting on n8n's.
+n8n 3.0 shipped in late 2026 — v3 became the default on December 1, and the current stable line is 3.6.x (3.7 is in beta as of mid-December). It remains the most disruptive n8n upgrade in years: legacy nodes are deleted, `npm` installs no longer work, and several security defaults are tightened. Upgrade blindly and workflows will fail on first boot. By the end of this guide you will have a complete checklist of every breaking change and the exact fix for each — so you upgrade on your schedule instead of firefighting on n8n's.
 
-One honest framing first: **n8n 3.0 is not released yet.** As of September 30, 2026, the latest stable is 2.41.4. Everything below comes from n8n's official [3.0 breaking changes document](https://docs.n8n.io/changelog/v30-breaking-changes), a living pre-release page n8n says it will keep updating. Treat this as the confirmed plan, not final release notes — and re-check that page before you pull the trigger.
+This guide is built from n8n's official [3.0 breaking changes document](https://docs.n8n.io/changelog/v30-breaking-changes) and updated for the shipped release. Two companions worth opening alongside it: our [n8n v3 upgrade checklist](/blog/n8n-v3-stable-default-upgrade-checklist-341/) for the production runbook, and the free [n8n v3 Migration Drift Auditor template](/templates/n8n-v3-migration-drift-auditor/), which scans your instance for removed node versions and silent trigger changes the built-in migration report misses. Still on an npm install? Start with the [npm-to-Docker migration guide](/blog/n8n-npm-to-docker-migration/) — Docker is now the only supported self-hosting method.
 
 A **breaking change** is anything that can stop existing setups from working: a removed node, a deleted config option, a new default. A **deprecation** is the warning phase before removal. n8n has been deprecating most of this list across the 2.x line; 3.0 is when warnings turn into errors.
 

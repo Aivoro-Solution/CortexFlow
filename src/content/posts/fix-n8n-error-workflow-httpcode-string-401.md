@@ -98,7 +98,7 @@ Then run the rest of the matrix that actually catches this class of bug: a real 
 
 ## Prevent it next time
 
-**Normalize untrusted types once at the boundary, then never compare raw fields again.** Any field that arrives from another system — an error object, a webhook payload, an API response — can carry numbers as strings, and strict comparisons will fail silently rather than loudly. One coercion node at the entry of the workflow removes the whole class. The same discipline applies to the receiving end of your alerts: assert every payload carries an execution id and a non-empty error message, and drop anything that does not, with one log line — a malformed payload becomes loud instead of silent.
+**Normalize untrusted types once at the boundary, then never compare raw fields again.** Any field that arrives from another system — an error object, a webhook payload, an API response — can carry numbers as strings, and strict comparisons will fail silently rather than loudly. One coercion node at the entry of the workflow removes the whole class. The same discipline applies to the receiving end of your alerts: assert every payload carries an execution id and a non-empty error message, and drop anything that does not, with one log line — a malformed payload becomes loud instead of silent. The instance-log side has its own version of this noise problem, where user mistakes and 4xx responses page you as errors — see [Fix n8n Error-Level Log Alerts Firing for User Mistakes and 4xx Responses](/blog/fix-n8n-error-log-alerts-user-errors/).
 
 ## FAQ
 
@@ -125,6 +125,6 @@ The measurement is from n8n 2.49.9 with an HTTP Request node. Other versions or 
 3. **Give `0` (no HTTP status) its own branch** so timeouts are not mislabeled as server errors, and route on code only, never message text.
 4. **Test with a real production failure, not sample data** — manual runs carry no `httpCode`, and on n8n 2.x the handler must be published to fire at all.
 
-Next step: open your existing error workflow, add the normalize node after the Error Trigger, and force one real 401 through it today — if the alert branch lights up, your dead-credential safety net is actually connected.
+Next step: open your existing error workflow, add the normalize node after the Error Trigger, and force one real 401 through it today — if the alert branch lights up, your dead-credential safety net is actually connected. When you force that test 401, use a credential whose keys genuinely fail: the WooCommerce credential test can report 401 for valid keys, as covered in [Fix n8n WooCommerce Credential Test Failing with 401 When Your Keys Actually Work](/blog/fix-n8n-woocommerce-credential-test-401/).
 
 Source: [community.n8n.io — What n8n 2.49.9 actually sends to an Error Workflow when a credential dies](https://community.n8n.io/t/what-n8n-2-49-9-actually-sends-to-an-error-workflow-when-a-credential-dies-i-measured-it-3-things-that-surprised-me/333693) (December 5, 2026; follow-up measurements December 8, 2026).

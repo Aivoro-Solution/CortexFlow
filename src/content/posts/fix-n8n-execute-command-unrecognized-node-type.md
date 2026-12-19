@@ -94,7 +94,7 @@ The same pattern is worth considering on self-hosted instances with multiple wor
 
 Three habits keep this class of failure from surprising you again:
 
-1. **Read the breaking-changes page before a major upgrade.** This change was documented in the v2.0 breaking changes before release; the error only looks mysterious if the upgrade happened without that page.
+1. **Read the breaking-changes page before a major upgrade.** This change was documented in the v2.0 breaking changes before release; the error only looks mysterious if the upgrade happened without that page. For the current major, our [n8n 3.0 breaking changes guide](/blog/n8n-3-breaking-changes/) is the checklist to run through before upgrading.
 2. **Set `NODES_EXCLUDE` explicitly instead of inheriting the default.** An explicit value in your compose file or service unit records which nodes you deliberately allow, so a future default change cannot silently remove a node your workflows need — or silently restore one you wanted off.
 3. **Pin your n8n version and upgrade deliberately.** A floating `latest` tag turns every restart into a potential breaking-change event. Pin, read the changelog, then move.
 
@@ -102,7 +102,7 @@ Three habits keep this class of failure from surprising you again:
 
 ### Why does the error say "unrecognized" when the node clearly exists?
 
-Because on your instance it does not — yet. Excluded nodes are never loaded at startup, so when n8n builds a workflow that references `n8n-nodes-base.executeCommand`, the type is absent from its registry and it reports the type as unrecognized. Removing the node from `NODES_EXCLUDE` and restarting loads it again.
+Because on your instance it does not — yet. Excluded nodes are never loaded at startup, so when n8n builds a workflow that references `n8n-nodes-base.executeCommand`, the type is absent from its registry and it reports the type as unrecognized. Removing the node from `NODES_EXCLUDE` and restarting loads it again. Do not confuse this with a built-in node whose class fails to load at all — the [FTP node "Class could not be found" failure on 1.123.105/106](/blog/fix-n8n-ftp-node-class-could-not-be-found/) is a packaging bug where the module throws during loading, and no environment variable fixes that one; only a version move does.
 
 ### Is `NODES_EXCLUDE="[]"` safe?
 

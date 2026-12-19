@@ -106,7 +106,7 @@ Then re-run the audit from Step 1. The `grep` should now return zero matches for
 Model retirements are not rare — OpenAI alone has retired three image models in 2026, with `gpt-image-2` already scheduled for February 10, 2027. Three habits make the next one a non-event:
 
 - **Pin the model explicitly in every node, and record the date.** A default you never chose is a dependency you never reviewed. When you set a model, note its shutdown date in the workflow's name or notes.
-- **Monitor retirements programmatically.** OpenAI's List Models endpoint (`GET /v1/models`) returns an optional `shutdown_date` field per model. A small scheduled workflow that fetches that list monthly and alerts you when a model you use gains a shutdown date turns a surprise into a ticket.
+- **Monitor retirements programmatically.** OpenAI's List Models endpoint (`GET /v1/models`) returns an optional `shutdown_date` field per model. A small scheduled workflow that fetches that list monthly and alerts you when a model you use gains a shutdown date turns a surprise into a ticket. Our [OpenAI Model Shutdown Auditor template](/templates/openai-model-shutdown-auditor/) covers the workflow side of that habit: it scans every workflow on your instance weekly for retiring OpenAI model IDs and logs each hit with its shutdown date and replacement.
 - **Check the deprecations page when you upgrade n8n.** A node upgrade can change defaults — and a default can already be retired by the time you adopt it. OpenAI's deprecations page is the source of truth; aggregator "shutdown" lists have repeatedly been wrong about dates.
 
 ## FAQ

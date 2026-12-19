@@ -47,13 +47,13 @@ The same week gave the "google ai studio" surge a second driver: on November 9, 
 
 ## Why this changes the n8n pattern
 
-The standard n8n approach to "should the agent do X?" is an LLM call with structured output: a Google Gemini or OpenAI node, a JSON schema, and a prompt that says "answer only yes or no." It works, but it has three costs that add up at volume. It generates output tokens for every decision, so you pay for decoding. It takes a second or more per decision, so a 10-check policy gate takes 10 seconds sequentially. And the answer is text — "Yes" with a capital Y, "yes." with a period, a JSON blob with an extra key — so you write parsing and repair code around it.
+The standard n8n approach to "should the agent do X?" is an LLM call with structured output: a Google Gemini or OpenAI node, a JSON schema, and a prompt that says "answer only yes or no." It works, but it has three costs that add up at volume. It generates output tokens for every decision, so you pay for decoding. It takes a second or more per decision, so a 10-check policy gate takes 10 seconds sequentially. And the answer is text — "Yes" with a capital Y, "yes." with a period, a JSON blob with an extra key — so you write parsing and repair code around it. If you want your own numbers before switching, our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) models what those per-decision LLM calls cost at your volume.
 
 The Decisions API removes all three. One request scores every check at once, in about 200 ms, for input tokens only, and returns numbers. That makes five things practical that were previously too slow or too expensive:
 
 1. **A deterministic router.** One call picks the queue, the model, or the tool — and returns the runner-up probabilities, so you can log how close the call was.
 2. **A policy gate.** Ask 20, 50, or 100 yes/no policy questions about one input in a single request, before the agent acts.
-3. **An approval check with a threshold.** High confidence plus a safe answer means proceed; anything else means ask a human. The threshold is a number in your workflow, not a vibe in a prompt.
+3. **An approval check with a threshold.** High confidence plus a safe answer means proceed; anything else means ask a human. The threshold is a number in your workflow, not a vibe in a prompt. When the answer is "ask a human", our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) handles the waiting — timeouts, late approvals and stale snapshots included.
 4. **A grader.** Score incoming work against a rubric — ticket severity, lead quality, draft readiness — and route on the score.
 5. **A cheap safety layer.** Google's own MCP-tool safety use is the template: score the tool call against adversarial-behavior questions before it executes.
 

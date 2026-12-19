@@ -142,7 +142,7 @@ Yes. Connect to `https://mcp.firecrawl.dev/v2/mcp` and you get the keyless free 
 
 ### Is the verified n8n node better than the MCP Client Tool?
 
-Neither is better in general. The node is deterministic: you pick the operation, the agent never improvises a scrape. The MCP route is flexible: the agent picks the right tool for a question you did not anticipate. Use the node for fixed pipelines (daily competitor price check), the MCP route for open-ended research (answer this question, whatever it takes).
+Neither is better in general. The node is deterministic: you pick the operation, the agent never improvises a scrape. The MCP route is flexible: the agent picks the right tool for a question you did not anticipate. Use the node for fixed pipelines (daily competitor price check), the MCP route for open-ended research (answer this question, whatever it takes). Our [Competitor Price Monitoring & Alerts](/templates/competitor-price-monitoring/) template is exactly that fixed pipeline: fetch the product pages, extract the prices, and alert you on Telegram when they change.
 
 ### How many credits does a research run cost?
 

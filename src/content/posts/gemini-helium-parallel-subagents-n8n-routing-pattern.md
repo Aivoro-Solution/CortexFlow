@@ -81,7 +81,7 @@ List every model call in your workflow and label it: *decide* (classify, route, 
 
 ### Step 2 - Set the thinking level per step, starting at minimal
 
-Wire Helium through n8n's Google Gemini Chat Model node (or an HTTP Request node against the Gemini API) with the thinking level chosen per step, not per workflow. Start routing and labeling at `minimal` — Google reintroduced that level specifically for latency-sensitive routing and high-volume workloads moving off older Flash models — and raise a step only when your own evals show it failing. Record the level beside every result in your run log. A workflow where every call runs at `high` because nobody chose is paying xhigh prices for minimal work.
+Wire Helium through n8n's Google Gemini Chat Model node (or an HTTP Request node against the Gemini API) with the thinking level chosen per step, not per workflow. Start routing and labeling at `minimal` — Google reintroduced that level specifically for latency-sensitive routing and high-volume workloads moving off older Flash models — and raise a step only when your own evals show it failing. Record the level beside every result in your run log. A workflow where every call runs at `high` because nobody chose is paying xhigh prices for minimal work. Our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) shows what that habit costs per month at your run volume.
 
 ### Step 3 - Fan out workers with a cap, a budget, and a merge rule
 

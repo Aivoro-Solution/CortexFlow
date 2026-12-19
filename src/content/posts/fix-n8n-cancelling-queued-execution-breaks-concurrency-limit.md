@@ -92,7 +92,7 @@ The reason a concurrency limit exists is usually a downstream constraint — an 
 
 - Make the workflow idempotent, so two executions running at once cannot double-charge, double-send, or double-write.
 - If the downstream API has its own rate limit, add a Wait or a throttle inside the workflow rather than relying on n8n's concurrency gate alone.
-- If you run in queue mode, remember the same variable also sets worker concurrency when it is anything other than `-1`, overriding the `--concurrency` flag — the overshoot applies there too.
+- If you run in queue mode, remember the same variable also sets worker concurrency when it is anything other than `-1`, overriding the `--concurrency` flag — the overshoot applies there too. Multi-main setups have their own execution-claim race to rule out separately: [multi-main parent executions stuck “waiting” or marked “crashed” by resume-attempt conflicts](/blog/fix-n8n-multi-main-resume-attempt-conflicts/).
 
 ### Step 4 - Check whether you are already affected
 
@@ -129,4 +129,4 @@ Raising the limit does not fix the bug; it just moves the ceiling. The overshoot
 3. **Do not cancel queued executions while slots are full** — let the queue drain; if you must remove one, deactivate the workflow first so the overshoot stays bounded.
 4. **The fix is PR #44724** — it removes the `resolveNext()` call from `remove()` and corrects the unit test that currently asserts the buggy behaviour. Upgrade to a release containing it, then re-run the two-minute reproduction to confirm the remaining execution stays queued.
 
-Next: if you rely on concurrency limits to protect a downstream API, audit the workflows behind that API for idempotency — the limit is a gate, not a guarantee, and this bug is a reminder that a gate can open from the wrong side. Related reading: our guide to [fixing n8n SplitInBatches loops that end early](/blog/fix-n8n-splitinbatches-loop-ends-early/), another case where an execution silently does less — or more — than the UI promises.
+Next: if you rely on concurrency limits to protect a downstream API, audit the workflows behind that API for idempotency — the limit is a gate, not a guarantee, and this bug is a reminder that a gate can open from the wrong side. Related reading: our guide to [fixing n8n SplitInBatches loops that end early](/blog/fix-n8n-splitinbatches-loop-ends-early/), another case where an execution silently does less — or more — than the UI promises, and [Merge nodes deadlocking inside a loop](/blog/fix-n8n-merge-nodes-deadlock-in-loop/), where a “Success” execution drops the rest of the loop body entirely.

@@ -87,7 +87,7 @@ For write operations, insert a clearly labeled test row through the fixed node, 
 
 ## Prevent it next time
 
-Make By ID (or From List) your default for Data Table nodes, and treat By Name as the exception for expression-driven lookups. When you do need By Name, enforce a naming rule for the project: no table name may appear as a substring of another table name, ignoring case. That means avoiding the natural copy names — `orders` plus `orders_copy` is exactly the collision shape. Name copies so neither contains the other, for example `orders_live` and `orders_archive`.
+Make By ID (or From List) your default for Data Table nodes, and treat By Name as the exception for expression-driven lookups. When you do need By Name, enforce a naming rule for the project: no table name may appear as a substring of another table name, ignoring case. That means avoiding the natural copy names — `orders` plus `orders_copy` is exactly the collision shape. Name copies so neither contains the other, for example `orders_live` and `orders_archive`. The same prefix-collision shape bites node names: [renaming a node silently rewrites references to similarly-named nodes](/blog/fix-n8n-rename-node-rewrites-similar-references/), so default pairs like `Code` and `Code1` deserve the same no-prefix rule.
 
 Finally, re-run the Step 4 marker check whenever a new table is added to a project whose workflows still use By Name. The bug needs only one new colliding name to come back. If your Data Table node instead fails loudly with a multiple-matches error, that is a different problem — see [Fix n8n Data Table "Multiple Matches Found" Errors](/blog/fix-n8n-data-table-multiple-matches-found/).
 

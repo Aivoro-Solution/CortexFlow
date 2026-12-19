@@ -11,10 +11,11 @@
 title: "Ruflo: The Open-Source Meta-Harness Running 100-Agent Coding Swarms"
 
 # Meta description for Google (~150-160 chars). Include the keyword + a reason to click.
-description: "Cognitum One's Ruflo (Oct 13, 2026) turns one coding assistant into a governed 100-agent swarm. What n8n builders should steal from its meta-harness playbook."
+description: "Ruflo on GitHub (ruvnet/ruflo) turns one coding assistant into a governed 100-agent swarm. What it is, how it works, and what n8n builders should steal."
 
 # Publish date (YYYY-MM-DD). Used for sorting + sitemap.
 date: 2026-10-14
+updated: 2026-12-19
 
 # Optional: set when you significantly update the post.
 # updated: 2026-10-15
@@ -39,6 +40,8 @@ image: "/og/ruflo-open-source-multi-agent-orchestration.webp"
 ---
 
 What if you gave an AI agent a *mission* instead of a *task* — and it came back with researched code, passing tests, a security review, and a record of what everything cost? On October 13, 2026, Cognitum One released the latest version of **Ruflo**, the open-source "meta-harness" that turns one coding assistant (Claude Code, OpenAI Codex, or any MCP client) into a coordinated swarm of 100+ specialized agents. It is MIT-licensed, has over 74,000 GitHub stars, and recorded 12.5 million npm downloads in the last year.
+
+**Ruflo at a glance:** open source on GitHub at [github.com/ruvnet/ruflo](https://github.com/ruvnet/ruflo), MIT-licensed core, works with Claude Code, OpenAI Codex, and other MCP clients. You give it a mission; it coordinates a swarm of specialized agents — research, build, test, security review — under one control plane with human approval gates. This guide explains what Ruflo is, how the meta-harness works, and which parts of the pattern n8n builders should steal.
 
 The interesting part is not the star count. It is the premise Ruflo is built on: **an agent is a model plus a harness**. The model reasons and writes; the harness supplies the tools, memory, workflows, sandboxes, and controls that let it do real work. That idea has direct consequences for how you build agents in n8n — and here is the full loop Ruflo's new release describes, what builders should steal, and where the approach breaks down.
 

@@ -197,7 +197,7 @@ docker compose exec postgres psql -U n8n -d n8n -c "SELECT version();"
 docker compose logs n8n --tail 30
 ```
 
-You should see `PostgreSQL 17.x` (or `18.x`), and n8n's logs should show a clean startup with no migration errors. Then verify in the editor:
+You should see `PostgreSQL 17.x` (or `18.x`), and n8n's logs should show a clean startup with no migration errors. If instead n8n dies on cold boots with a 503 and `Database is not ready!` in its logs, that is a startup-order race, not a restore problem — [fixing the 'Database is not ready' 503 on Docker first boot](/blog/fix-n8n-database-not-ready-docker-postgres/) covers the healthcheck that ends it. Then verify in the editor:
 
 1. **Workflows are listed** — open the editor and confirm your workflows and folders are all present.
 2. **Credentials decrypt** — open any credential (Google, OpenAI, Postgres) and confirm it shows as connected, not `unset` or erroring. If credentials fail here, the `.env` in use does not carry the original `N8N_ENCRYPTION_KEY` — restore the copy from Step 2 and restart n8n.
@@ -245,4 +245,4 @@ The database restored fine, but n8n is running with a different `N8N_ENCRYPTION_
 4. **Back up three things, not one** — the database dump, the `.env` with `N8N_ENCRYPTION_KEY`, and the Compose file. A database without its key is unreadable credentials.
 5. **Pin the Postgres tag and never bump a major version casually.** Minor upgrades are pull-and-restart; major upgrades are a migration with a runbook — this one.
 
-Next: if your n8n instance is still on SQLite, the same backup discipline applies in reverse — our [Postgres migration guide](/blog/fix-n8n-postgres-comma-query-parameter/) covers the Postgres node quirks you will meet once the database is in place. And if the restore ever leaves credentials unreadable, the [encryption-key recovery guide](/blog/fix-n8n-credentials-decrypt-encryption-key/) walks through that failure mode step by step.
+Next: if your n8n instance is still on SQLite, the same backup discipline applies in reverse — our [Postgres migration guide](/blog/fix-n8n-postgres-comma-query-parameter/) covers the Postgres node quirks you will meet once the database is in place. And if the restore ever leaves credentials unreadable, the [encryption-key recovery guide](/blog/fix-n8n-credentials-decrypt-encryption-key/) walks through that failure mode step by step. And if this upgrade dance pushes you toward managed Postgres instead, learn the Neon-specific trap first: [`pg_stat_ssl` reporting ssl=false on Neon even with SSL: Require set](/blog/fix-n8n-cloud-neon-postgres-ssl/) does not mean plaintext — Neon terminates TLS at its proxy.

@@ -4,7 +4,7 @@ description: "Relay.app shut down in September 2026. Compare the best alternativ
 date: 2026-10-04
 tool_a: "n8n"
 tool_b: "Relay.app alternatives"
-verdict: "Relay.app is gone — export what you can, then move to n8n if you're technical (free self-hosted, best AI-agent support) or Make if you want the closest visual-builder feel at $9/month."
+verdict: "Relay.app is gone — export what you can, then move to n8n if you're technical (free self-hosted, best AI-agent support) or Make if you want the closest visual-builder feel at $11/month."
 ---
 
 ## What happened to Relay.app?

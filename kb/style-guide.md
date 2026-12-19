@@ -271,6 +271,18 @@ Run through this for every article before it ships:
 - [ ] Internal template-link check done: one genuinely relevant contextual `/templates/<slug>/` link added beside its step, or consciously skipped because no published template fits.
 - [ ] Placeholders (if any) defined in an Example terminology section and used consistently.
 
+### SEO checks (standing — 2026-12-19, full playbook: `kb/seo-playbook.md`)
+
+- [ ] Primary query named in the searcher's words; demand evidence exists (GSC impressions / Trends signal / repeated forum question / autocomplete). No evidence → do not publish.
+- [ ] Direct answer in the first 2 sentences; H2s phrased as sub-questions, each section opening with a 40–60 word self-contained answer.
+- [ ] Description 120–160 characters, unique, point in the first 120.
+- [ ] At least one information-gain element the top results lack (tested fix, computed table, worked example, template).
+- [ ] ≥3 contextual internal outlinks in body copy (≥1 in the first third), descriptive anchors; comparison/tool/template pages linked where genuinely relevant.
+- [ ] 1–2 inbound links added from older related posts the same day (no new orphans).
+- [ ] FAQ section (`## FAQ` + `###` questions, 40–60 word answers) when the topic has real follow-up questions.
+- [ ] Descriptive alt text on every image; facts sourced and dated ("as of <month year>").
+- [ ] `updated` date changed only for substantive edits — never date-only freshness.
+
 ---
 
 ## 8. What We Borrowed From Where

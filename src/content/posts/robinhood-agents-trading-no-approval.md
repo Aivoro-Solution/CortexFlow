@@ -21,7 +21,7 @@ Setup is short: a customer names the agent, opens a separate agentic account, an
 
 Demand was already there before the simplification. Nearly 100,000 customers had opened agentic accounts by late July, holding more than $100 million in assets, per Robinhood's July earnings materials. That passed 150,000 customers by late September, and Robinhood's agents were already using the company's tools almost 30 million times a day — unaudited figures, but the direction of travel is unmistakable.
 
-To inform those trades, agents pull from dozens of market data sources plus the customer's own portfolio. Optional Agent Apps add paid data from 11 providers — including Nasdaq, Unusual Whales, and Quiver Quantitative, which tracks congressional stock trades — priced at $5 to $30 a month after a one-month free trial.
+To inform those trades, agents pull from dozens of market data sources plus the customer's own portfolio. Builders who want that analysis layer without handing an agent the buy button can start from our [AI Stock Analysis Reports](/templates/ai-stock-reports/) template — multi-agent weekly reports covering technicals, fundamentals, and news sentiment, with paper trades kept optional. Optional Agent Apps add paid data from 11 providers — including Nasdaq, Unusual Whales, and Quiver Quantitative, which tracks congressional stock trades — priced at $5 to $30 a month after a one-month free trial.
 
 A feature called Loops arrives next: it turns a strategy into a standing instruction that runs around the clock, like a morning market check that places a trade when set conditions are met. That's the closest thing here to a traditional automation — a scheduled workflow with an agent as the decision layer.
 

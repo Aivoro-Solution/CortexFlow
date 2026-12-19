@@ -85,13 +85,13 @@ One more community suggestion is worth mentioning with a caution: a forum reply 
 
 - **Audit v3-upgraded workflows for `$` inside brackets.** Any Microsoft SQL node query that references a Dynamics NAV / Business Central table — or any table whose name contains `$` followed by digits — will hit this until the fix ships. Search your workflow JSON for `[$` as a quick sweep.
 - **Watch PR #44132.** When it merges and lands in a release, bracketed identifiers will be skipped by the placeholder check and you can switch back to brackets if you prefer them. Until then, keep the double-quoted form.
-- **Pin your n8n version after an upgrade.** This bug arrived with the v3 upgrade, and it broke workflows that had run for months. Test upgraded nodes against a copy of each production workflow before pointing the live ones at the new version.
+- **Pin your n8n version after an upgrade.** This bug arrived with the v3 upgrade, and it broke workflows that had run for months. Test upgraded nodes against a copy of each production workflow before pointing the live ones at the new version — the [n8n 3.0 breaking changes guide](/blog/n8n-3-breaking-changes/) lists the other upgrade traps worth checking in the same pass.
 
 ## FAQ
 
 ### Does this affect other database nodes?
 
-No. This is specific to the Microsoft SQL node's `bindQueryParameters` placeholder check. Other database nodes have their own parameter handling, and the Postgres node, for example, uses a different placeholder style. If you see a similar `$N` error on another node, it is a different bug with a different cause.
+No. This is specific to the Microsoft SQL node's `bindQueryParameters` placeholder check. Other database nodes have their own parameter handling, and the Postgres node, for example, uses a different placeholder style — its known trap is [Postgres query parameters splitting on commas inside values](/blog/fix-n8n-postgres-comma-query-parameter/), which fails with a parameter-count error instead. Supabase's node fails differently again, silently: [Supabase Delete and Update filtering with the first item's match type](/blog/fix-n8n-supabase-first-item-match-type-filters/) in multi-item batches. If you see a similar `$N` error on another node, it is a different bug with a different cause.
 
 ### Can I just turn the placeholder check off?
 

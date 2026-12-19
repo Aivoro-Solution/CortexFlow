@@ -16,7 +16,7 @@ Your workflow sends one email to a whole list of recipients. The SMTP node runs 
 ## Prerequisites
 
 - A self-hosted or cloud n8n instance running **v2.30+** (the regression appeared after 2.29.2 — I verified this against the original bug report on n8n 2.33.4)
-- An SMTP credential that already works for single-recipient sends
+- An SMTP credential that already works for single-recipient sends (if the credential itself fails authentication on a NetEase mailbox, fix that first: [NetEase rejects mailbox passwords in favour of a 16-character authorization code](/blog/fix-n8n-email-trigger-netease-imap-connection/))
 - A recipient list coming from a database, Google Sheet, or API — anything that can hand you a nested array
 
 **Terminology used in this article:**
@@ -126,7 +126,7 @@ Fixes 1 and 2 send **one email to all recipients** — everyone sees everyone el
 2. Connect it to a **SplitInBatches** node (batch size 1), then to the **Send Email** node with **To Email** set to `={{ $json.email }}`.
 3. Close the loop back to SplitInBatches.
 
-You should see: one execution per recipient, each output showing `"accepted": ["real-address@example.com"]` — no brackets, no quotes, no rejections. This is also the most rate-limit-friendly pattern for large lists, since you can add a Wait node in the loop.
+You should see: one execution per recipient, each output showing `"accepted": ["real-address@example.com"]` — no brackets, no quotes, no rejections. This is also the most rate-limit-friendly pattern for large lists, since you can add a Wait node in the loop. If you are building that one-by-one pattern for outreach rather than repairing an existing send, the [Hyper-Personalized Cold Email Outreach template](/templates/cold-email-outreach-automation/) already loops lead-by-lead with pacing between sends.
 
 ## Step 6 - Verify: the 30-second envelope check
 

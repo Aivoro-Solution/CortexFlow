@@ -76,7 +76,7 @@ This is where most home-built agents fail: they nudge constantly and get muted w
 
 ### Step 4 - Background errands as sub-workflows with an Activity log
 
-Each errand type (price research, draft a reply, book a slot) is its own sub-workflow with typed inputs and one output: a result summary plus a status (`done`, `needs-approval`, `failed`). The main thread workflow calls the sub-workflow, writes a row to an Activity table when it starts and when it finishes, and posts the summary back to the thread. If a sub-workflow runs long, the thread stays responsive — the same "keep talking while it works" property Gemini Live advertises, minus the voice.
+Each errand type (price research, draft a reply, book a slot) is its own sub-workflow with typed inputs and one output: a result summary plus a status (`done`, `needs-approval`, `failed`). The main thread workflow calls the sub-workflow, writes a row to an Activity table when it starts and when it finishes, and posts the summary back to the thread. If a sub-workflow runs long, the thread stays responsive — the same "keep talking while it works" property Gemini Live advertises, minus the voice. Booking errands deserve extra care: save state before locking the slot, and offer alternatives on conflict instead of failing — the pattern our [Stateful Booking Bot](/templates/stateful-booking-bot-crm-sync/) template implements for Telegram, with CRM dedup so repeat bookers never create duplicate contacts.
 
 Keep web work in a lane you can revoke: a separate credential set for the errand sub-workflows, scoped to the fewest systems each errand needs. That is your version of Google's isolated VM — weaker than hardware isolation, but the blast radius is still the scoped credential, not your whole stack.
 

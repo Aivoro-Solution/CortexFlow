@@ -113,7 +113,7 @@ The fix makes your split-hostname design work again — now make sure that desig
 
 ### I get invalid_target but my MCP and UI share one hostname. Is this the same bug?
 
-No — this is a different failure of the same check. With a single hostname, `invalid_target` almost always means a trailing slash or scheme mismatch: `https://n8n.example.com/` (trailing slash) vs `https://n8n.example.com`. Check the `resource` value in your `/.well-known/oauth-protected-resource` output and make the client request match it character for character, or check that your reverse proxy isn't rewriting the scheme from `https` to `http`.
+No — this is a different failure of the same check. With a single hostname, `invalid_target` almost always means a trailing slash or scheme mismatch: `https://n8n.example.com/` (trailing slash) vs `https://n8n.example.com`. Check the `resource` value in your `/.well-known/oauth-protected-resource` output and make the client request match it character for character, or check that your reverse proxy isn't rewriting the scheme from `https` to `http`. A connect that dies before the consent screen because the authorization request is missing its PKCE challenge is a different OAuth failure again — see [Fix n8n Calendly OAuth2 Connect Failing Because Calendly Now Requires PKCE](/blog/fix-n8n-calendly-oauth2-pkce-connect-fails/).
 
 ### I'm stuck on a version before 2.31.0. Any workaround?
 

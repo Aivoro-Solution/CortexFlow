@@ -51,7 +51,7 @@ Honest limit on this article: the pattern below is verified from the three launc
 
 Muse's design has three moves worth stealing: connectors with per-service access levels, background work that reports back, and a hard approval stop before sends and purchases. Here is that shape in n8n, on infrastructure you control.
 
-**Prerequisites:** a self-hosted or Cloud n8n instance, one messaging channel you control (Telegram, email, or WhatsApp via the official Cloud API), and one low-stakes task to automate first — a daily briefing is ideal. Placeholders: `<your-instance>` is your n8n base URL; `<chat-id>` is where approvals land.
+**Prerequisites:** a self-hosted or Cloud n8n instance, one messaging channel you control (Telegram, email, or WhatsApp via the official Cloud API), and one low-stakes task to automate first — a daily briefing is ideal. Placeholders: `<your-instance>` is your n8n base URL; `<chat-id>` is where approvals land. If Telegram is your channel, the [Telegram Personal AI Assistant](/templates/telegram-ai-assistant/) template gives you the chat surface with per-chat memory — add the approval gate from Step 3 on top.
 
 ### Step 1 - Split reads from writes before you build anything
 
@@ -67,7 +67,7 @@ Do not hand one credential to the whole workflow. Create a separate n8n credenti
 
 ### Step 3 - Put a Wait-node approval gate in front of every write
 
-Build the write path as: prepare action → **Wait node** (resume on webhook) → send approval request to `<chat-id>` with the exact payload (recipient, amount, text) → human taps Approve or Reject → only then does the write node run. Timeout means reject, never approve.
+Build the write path as: prepare action → **Wait node** (resume on webhook) → send approval request to `<chat-id>` with the exact payload (recipient, amount, text) → human taps Approve or Reject → only then does the write node run. Timeout means reject, never approve. Making that timeout actually fail closed — a late Approve tap after expiry must not revive a stale action — is what our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) handles: it logs the pending approval before notifying, re-checks a snapshot hash of the payload before executing, blocks late yeses, and escalates to a backup approver.
 
 This is the step where the [AI Agent Safety Guard template](/templates/ai-agent-safety-guard/) earns its place: it puts idempotency keys, budget caps, rate limits and a kill switch in front of outbound actions, so an approved action still cannot double-send on a retry or run past a daily cap. Muse's gate stops the wrong action once; the template stops the right action from happening twice.
 

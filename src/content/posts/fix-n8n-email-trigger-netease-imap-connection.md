@@ -101,7 +101,7 @@ If Fixes 1–3 are all verified and the connection still fails — especially wi
 
 Send a brand-new email to the NetEase mailbox from another account, leave it unread, and watch the Executions tab. A working trigger fires within seconds on the IDLE push path. Then check the execution's output: the email should appear exactly once, with the sender and subject intact.
 
-If executions appear but arrive minutes late instead of instantly, that points at a dead IDLE connection rather than a NetEase problem — enable **Force Reconnect Every Minutes: 5** in the trigger node's options, as covered in the [IMAP trigger not-firing guide](/blog/fix-n8n-imap-trigger-not-firing/).
+If executions appear but arrive minutes late instead of instantly, that points at a dead IDLE connection rather than a NetEase problem — enable **Force Reconnect Every Minutes: 5** in the trigger node's options, as covered in the [IMAP trigger not-firing guide](/blog/fix-n8n-imap-trigger-not-firing/). If the trigger instead stops entirely after a brief mail-server outage and the workflow sits in Partial Publish, that is the connection-drop deactivation — [Email Trigger (IMAP) deactivated after a connection drop](/blog/fix-n8n-imap-trigger-deactivated-connection-closed/) — which needs re-activation, not new NetEase settings.
 
 ## Prevent it next time
 
@@ -114,7 +114,7 @@ If executions appear but arrive minutes late instead of instantly, that points a
 
 ### Does this also fix sending mail from n8n to a NetEase mailbox?
 
-The same two rules apply to SMTP: enable the service and use the authorization code as the password, with `smtp.163.com` (or `smtp.126.com` for 126 addresses) on port 465 with SSL/TLS. A `535 Authentication failed` on send is the same cause as on receive.
+The same two rules apply to SMTP: enable the service and use the authorization code as the password, with `smtp.163.com` (or `smtp.126.com` for 126 addresses) on port 465 with SSL/TLS. A `535 Authentication failed` on send is the same cause as on receive. If sending then fails only for multi-recipient lists with `EENVELOPE` 501 errors, that is a different SMTP bug — [nested recipient arrays mangled into malformed envelope addresses](/blog/fix-n8n-smtp-multi-recipient-regression/) — fixed by flattening and joining the list, not by changing the NetEase credential.
 
 ### I generated the code but n8n still says authentication failed. What now?
 

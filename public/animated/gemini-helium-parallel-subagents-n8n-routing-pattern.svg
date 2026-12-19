@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract routing motif: one coordinator dispatching work along five parallel lanes">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- coordinator wheel -->
+  <g>
+    <circle cx="150" cy="225" r="72" fill="none" stroke="#111111" stroke-width="5"/>
+    <circle cx="150" cy="225" r="44" fill="none" stroke="#111111" stroke-width="3"/>
+    <g stroke="#111111" stroke-width="5">
+      <line x1="150" y1="225" x2="150" y2="157"/>
+      <line x1="150" y1="225" x2="209" y2="259"/>
+      <line x1="150" y1="225" x2="91" y2="259"/>
+    </g>
+    <animateTransform attributeName="transform" type="rotate" from="0 150 225" to="360 150 225" dur="40s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="150" cy="225" r="16" fill="#FF4D00"/>
+  <!-- five parallel lanes -->
+  <g stroke="#111111" stroke-width="3" fill="none">
+    <path d="M222 170 H740"/>
+    <path d="M222 198 H740"/>
+    <path d="M222 225 H740"/>
+    <path d="M222 252 H740"/>
+    <path d="M222 280 H740"/>
+  </g>
+  <!-- worker cards travelling the lanes -->
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="3">
+    <rect x="0" y="-11" width="34" height="22" rx="3">
+      <animateMotion dur="12s" repeatCount="indefinite" path="M240 170 H720"/>
+    </rect>
+    <rect x="0" y="-11" width="34" height="22" rx="3">
+      <animateMotion dur="9s" begin="-3s" repeatCount="indefinite" path="M240 198 H720"/>
+    </rect>
+    <rect x="0" y="-11" width="34" height="22" rx="3">
+      <animateMotion dur="14s" begin="-6s" repeatCount="indefinite" path="M240 225 H720"/>
+    </rect>
+    <rect x="0" y="-11" width="34" height="22" rx="3">
+      <animateMotion dur="10s" begin="-2s" repeatCount="indefinite" path="M240 252 H720"/>
+    </rect>
+    <rect x="0" y="-11" width="34" height="22" rx="3">
+      <animateMotion dur="16s" begin="-9s" repeatCount="indefinite" path="M240 280 H720"/>
+    </rect>
+  </g>
+  <!-- thinking dial, needle sweeping slowly -->
+  <g>
+    <circle cx="640" cy="105" r="42" fill="none" stroke="#111111" stroke-width="4"/>
+    <g stroke="#111111" stroke-width="3">
+      <line x1="640" y1="70" x2="640" y2="80"/>
+      <line x1="673" y1="92" x2="665" y2="98"/>
+      <line x1="661" y1="133" x2="654" y2="127"/>
+      <line x1="619" y1="133" x2="626" y2="127"/>
+      <line x1="607" y1="92" x2="615" y2="98"/>
+    </g>
+    <circle cx="619" cy="133" r="5" fill="#FF4D00"/>
+    <g stroke="#111111" stroke-width="4">
+      <line x1="640" y1="105" x2="640" y2="76"/>
+      <animateTransform attributeName="transform" type="rotate" values="-50 640 105; 30 640 105; -50 640 105" dur="24s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="640" cy="105" r="5" fill="#111111"/>
+  </g>
+  <!-- gate at the lane ends -->
+  <g stroke="#111111" stroke-width="4">
+    <line x1="742" y1="150" x2="742" y2="300"/>
+  </g>
+  <rect x="730" y="212" width="24" height="26" fill="#FF4D00">
+    <animate attributeName="opacity" values="1;0.45;1" dur="8s" repeatCount="indefinite"/>
+  </rect>
+</svg>

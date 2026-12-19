@@ -26,7 +26,7 @@
 
 ## 2. The Eight House Rules
 
-1. **One question per post.** The title is the question or the thesis. The first three sentences state (a) the problem, (b) why it matters now, (c) exactly what the reader will have or know by the end.
+1. **One question per post.** The title is the question or the thesis. The first three sentences state (a) the problem, (b) why it matters now, (c) exactly what the reader will have or know by the end. **Title length: 60 characters maximum** (the site appends " | CortexFlow", and Google truncates past ~60) — keyword or exact error phrase first, no trailing clauses. Count the characters before publishing; if it does not fit, cut words, not meaning. (Rule added 2026-12-19 after GSC showed money-page titles truncating in results.)
 2. **Proof before promises.** Lead with a real build, a real failure, or real numbers — never with marketing adjectives. Every claim of "faster/cheaper/better" must carry its measurement.
 3. **Define before you use.** The first time a term appears (MCP, RAG, embedding, webhook), give it a one-line plain definition inline. Never assume the reader knows.
 4. **How-tos follow the skeleton:** outcome promise → prerequisites → placeholders → numbered steps → verify after each step → success state at the end.
@@ -176,6 +176,7 @@ Intro: who needs this decision, what you'll conclude up front.
 - **Diagrams/images:** one per major concept, max. Prefer a simple ASCII/text diagram or a real screenshot over a decorative stock image. Every image gets a caption explaining what to notice.
 - **Notes and warnings:** `> **Note:**` / `> **Warning:**` placed immediately beside the step they apply to. The Hetzner warning about `JWT_SECRET` ("without a fixed secret, all users are logged out whenever the container restarts") is the model: specific consequence, specific fix.
 - **Links:** link to primary sources (official docs, the repo, the RFC), not aggregator copies. Link the first mention of a tool. Don't link the same thing twice in one post.
+- **Internal template link check (standing):** before build, list `src/content/templates/` and compare the article's actual workflow against published templates. Add **one** contextual link to `/templates/<slug>/` only when that template genuinely helps the reader complete or safeguard the article's workflow; place it beside the relevant step, not in a generic footer. If no template is genuinely relevant, skip the link — never force one. Confirm the linked template source exists before publishing.
 - **Dates and versions:** anything that rots gets a date — "as of February 2026", "driver version 580 is current for Ubuntu 24.04". If a version might change, tell the reader where to check.
 
 ---
@@ -258,7 +259,7 @@ Why: self-contained takeaways (screenshotable), a concrete next step, and an hon
 
 Run through this for every article before it ships:
 
-- [ ] Title states the question or thesis; first 3 sentences give problem → why it matters → outcome.
+- [ ] Title states the question or thesis AND is ≤60 characters (counted); first 3 sentences give problem → why it matters → outcome.
 - [ ] One skeleton (How-To / Build Log / Opinionated Explainer / Comparison) — not a mix.
 - [ ] Every jargon term defined inline on first use.
 - [ ] Every code/config block: runnable, language-tagged, followed by a "why" and (for how-tos) a verification.
@@ -267,6 +268,7 @@ Run through this for every article before it ships:
 - [ ] Ends with Key Takeaways (3–5 bullets) + one next step.
 - [ ] No throat-clearing, no adjective-only claims, no bare dumps, no Unicode-styled text.
 - [ ] All versions/dates marked ("as of …"); link freshness checked.
+- [ ] Internal template-link check done: one genuinely relevant contextual `/templates/<slug>/` link added beside its step, or consciously skipped because no published template fits.
 - [ ] Placeholders (if any) defined in an Example terminology section and used consistently.
 
 ---
@@ -284,3 +286,22 @@ Run through this for every article before it ships:
 ---
 
 *Created 2026-09-30. Revisit after the first 5 published articles: check which rules survived contact with real writing and tighten this guide.*
+
+## Hero images (standing — 2026-09-30)
+- Every article gets one AI-generated hero image, topic-related, in the site's Workflow Canvas style: warm paper #FAFAF7 background, black ink #0C0C10 linework, one vivid orange #FF4D00 accent, abstract motif of the topic. Wide 16:9. NO text/words/letters/logos in the image (AI text renders badly; the HTML headline carries the title).
+- File: `~/workspace/blog/public/og/<slug>.webp`. Frontmatter: `image: "/og/<slug>.webp"`. The post template renders it as the hero inside the article and as og:image.
+
+## Article visuals — Anatomy skill (standing — 2026-10-21, Lalit: "ab se iski skill use karna article me visual banane ho to")
+- Jab bhi article ke ANDAR koi visual / diagram / explainer figure banana ho, **Anatomy skill hi default hai**: `~/workspace/custom-skills/local-anatomy/SKILL.md` (upstream: wheresryan22/anatomy, MIT). Pehle woh SKILL.md + `references/craft.md` padho, closest example kholo.
+- Core rule: **object hi explanation hai** — concept ko ek real isometric machine/instrument ke roop me banao (40–80 parts, four-tone shading, painter's order, framed card: Fig n + title + hint + live readout). Boxes-arrows-labels diagram, abstract slabs, wireframe — sab banned hain.
+- Blog ke liye hamesha **Figure tier + Light theme**: CortexFlow cream paper, ink #111, ek hi `lit` accent = signal orange #FF4D00. Numbers asli model se aayein (counts/rates/thresholds pehle collect karo).
+- Output: standalone SVG (styles embedded) → `public/figures/<slug>-<name>.svg`, article body me relevant H2 ke paas embed + compulsory caption (kya hai, kya notice karna hai). Pipes/cables hon to kit audit zero (`node build.mjs --audit`), line-ends check zero.
+- Ye niyam OG hero (webp, social ke liye) aur animated SMIL hero ko replace NAHI karta — Anatomy figure article ke andar ka explanatory visual hai, unse alag slot me lagta hai.
+
+## Animated hero — code-written SVG (standing — 2026-10-01; LottieFiles-docs approach FORGOTTEN per user)
+- Hero animations are hand-written animated SVGs, NOT Lottie. Forget the LottieFiles documentation read earlier — do not use it.
+- Author at `~/workspace/blog/public/animated/<slug>.svg`: pure SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`), every animation `repeatCount="indefinite"` (autoplay + loop, no JS player), `viewBox="0 0 800 450"`, self-contained (no external refs).
+- Movement SLOW: animation durations 6s minimum, rotations 30s+. Schematic style: white drawing sheet, fine grid, black ink linework, one signal-orange #FF4D00 accent, abstract motif of the topic, no text/words/letters.
+- The `[slug].astro` template inlines this SVG automatically when present (falls back to Lottie/webp otherwise) and pauses it under `prefers-reduced-motion`.
+- The 4 legacy Lottie heroes (public/lottie/*.json, pre-2026-10-01 articles) stay as-is unless the user asks to convert them.
+- Generate via media.generate_image with output_dir `workspace/blog/public/og`, rename the output to `<slug>.webp`, delete the .json sidecar.

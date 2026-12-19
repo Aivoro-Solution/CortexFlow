@@ -34,7 +34,7 @@ The bug needs three ingredients: a vector store node at version 1.1 or later (th
 | Chroma Vector Store | Clear Collection | `deleteCollection` before every batch |
 | In Memory Vector Store | Clear Store | buffer dropped on every `addDocuments` call |
 
-Three stores are **not** affected: Weaviate (fixed in PR #43518), Redis, and Azure AI Search already clear once per insert. If your ingest uses one of those, this post is a warning about the others, not a repair job.
+Three stores are **not** affected: Weaviate (fixed in PR #43518), Redis, and Azure AI Search already clear once per insert. If your ingest uses one of those, this post is a warning about the others, not a repair job. Qdrant is not part of this clear bug either, but Qdrant users on n8n 2.37–2.38 hit a different failure in the same era — the [Qdrant Vector Store "fetch failed" error caused by an outdated bundled client](/blog/fix-n8n-qdrant-fetch-failed/).
 
 ## The root cause: the clear lives in the per-batch function
 
@@ -80,7 +80,7 @@ If the count matches and the head-of-document query returns its chunk, the inser
 
 ## Prevent it next time
 
-Add a count check to every ingest workflow: after the insert, read the store's record count and compare it with the number of chunks sent, and fail loudly on a mismatch. Silent partial inserts are worse than failed ones — a failed run gets retried, a 50-of-450 run gets trusted. Keep the clear option off by default in shared templates and clear explicitly as a separate, visible step; that habit survives this bug and the next one like it. Watch [issue #45221](https://github.com/n8n-io/n8n/issues/45221) for the fix release — when the clear moves into `beforeInsert`, the clear option becomes safe to use as intended again, but the count check is worth keeping either way.
+Add a count check to every ingest workflow: after the insert, read the store's record count and compare it with the number of chunks sent, and fail loudly on a mismatch. Silent partial inserts are worse than failed ones — a failed run gets retried, a 50-of-450 run gets trusted. Keep the clear option off by default in shared templates and clear explicitly as a separate, visible step; that habit survives this bug and the next one like it. Pinecone users should watch for a second, unrelated retrieval failure as well: [Pinecone retrieval failing on document-schema indexes](/blog/fix-n8n-pinecone-document-schema-index/), where older n8n versions read new indexes through endpoints Pinecone now blocks. Watch [issue #45221](https://github.com/n8n-io/n8n/issues/45221) for the fix release — when the clear moves into `beforeInsert`, the clear option becomes safe to use as intended again, but the count check is worth keeping either way.
 
 ## Key Takeaways
 

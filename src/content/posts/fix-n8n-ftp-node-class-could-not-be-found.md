@@ -79,9 +79,9 @@ docker run --rm --entrypoint node docker.n8n.io/n8nio/n8n:1.123.106 \
 
 On 1.123.105/106 this prints the `TypeError: Cannot read properties of undefined (reading 'cache')` from `@icetee/ftp/lib/parser.js:8`. Run the same command with `n8nio/n8n:1.123.104` and the module loads without error. That pair of results is the whole diagnosis.
 
-On n8n Cloud you cannot run Docker, but you do not need to: if your instance shows 1.123.105 or 1.123.106 and FTP workflows fail with exactly this message, that is enough.
+On n8n Cloud you cannot run Docker, but you do not need to: if your instance shows 1.123.105 or 1.123.106 and FTP workflows fail with exactly this message, that is enough. If instead the error says "Unrecognized node type" and the node is missing from the editor panel entirely, the node was excluded at startup rather than failing to load — see ["Unrecognized node type: executeCommand" after the 2.0 upgrade](/blog/fix-n8n-execute-command-unrecognized-node-type/) for that mechanism and its one-variable fix.
 
-> **Warning:** Do not delete and recreate the FTP node, re-enter credentials, or rebuild the workflow. The node class itself cannot load, so no edit inside the workflow can fix it — you would only lose your configuration.
+> **Warning:** Do not delete and recreate the FTP node, re-enter credentials, or rebuild the workflow. The node class itself cannot load, so no edit inside the workflow can fix it — you would only lose your configuration. The same "node will not load" symptom has other causes for community packages — stale files in the nodes directory, for instance — covered in [n8n community node install and load errors](/blog/fix-n8n-community-node-install-errors/); those fixes apply to community nodes, not to this built-in one.
 
 ## Step 2 - Pick your version move
 
@@ -98,7 +98,7 @@ services:
 
 Then recreate the container (`docker compose up -d`). Your database, credentials, and workflows are untouched — this is a patch-level rollback within the same release line. This is the right move if you are on 1.x deliberately and want your schedules back today.
 
-**Option B — Move forward to 2.50.9 or 3.5.6.** Both load the FTP node correctly. This is the better long-term move, but a major-version jump deserves a backup and a test pass over your critical workflows first — do not treat it as a hotfix you rush through at midnight. If you were already planning the upgrade, this bug is a reason to schedule it now rather than later.
+**Option B — Move forward to 2.50.9 or 3.5.6.** Both load the FTP node correctly. This is the better long-term move, but a major-version jump deserves a backup and a test pass over your critical workflows first — do not treat it as a hotfix you rush through at midnight. If you take the 3.x route, work through the [n8n 3.0 breaking changes](/blog/n8n-3-breaking-changes/) before the move; removed legacy nodes and tighter defaults are the usual second surprise. If you were already planning the upgrade, this bug is a reason to schedule it now rather than later.
 
 On n8n Cloud, you cannot pin a version yourself. Check whether your workspace settings offer a version choice; if not, contact n8n support and reference issue #47301 / GHC-9939 — and until the instance moves, use the bridge in Step 3 for anything time-critical.
 

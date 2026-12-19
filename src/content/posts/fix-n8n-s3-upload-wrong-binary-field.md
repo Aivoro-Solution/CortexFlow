@@ -94,7 +94,7 @@ This only helps on real AWS. If your bucket is on MinIO, DigitalOcean Spaces, Wa
 
 ## Step 5 - Verify each object in the bucket is the right file
 
-Don't trust the green checkmark: the silent wrong-file case reports success. Verify at the destination, not in the editor.
+Don't trust the green checkmark: the silent wrong-file case reports success. Verify at the destination, not in the editor. Destination checks catch the inverse trap too — a [Google Drive copy that creates the file and still returns 403](/blog/fix-n8n-google-drive-copy-403-shared-drive/) — because in both cases the stored file, not the execution status, tells the truth.
 
 1. Re-run the two-item test from Step 1 with the fix in place.
 2. Download each object from the bucket (or list it with `aws s3 ls` / your provider's console) and confirm the content matches the file that item was supposed to carry — not item 1's file under both keys.

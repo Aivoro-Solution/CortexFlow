@@ -157,7 +157,7 @@ Migrate before the upgrade, not during it: stand up the official Docker Compose 
 
 ## What this checklist won't cover
 
-This is a single-node, Docker Compose view of the world — the setup most self-hosters run. It does not cover multi-main HA clusters, custom task-runner scaling, or execution loads above ~100k/day, where you need queue mode tuning and real SRE practices. I also did not test every fix against n8n 3.0 release candidates; verify timeout and node-removal behavior against the 3.0 breaking-changes doc before upgrading. If downtime costs you money and this list feels long, n8n Cloud exists precisely to make it someone else's checklist — that is a legitimate engineering decision, not a failure.
+This is a single-node, Docker Compose view of the world — the setup most self-hosters run. It does not cover multi-main HA clusters, custom task-runner scaling, or execution loads above ~100k/day, where you need queue mode tuning and real SRE practices. I also did not test every fix against n8n 3.0 release candidates; verify timeout and node-removal behavior against the 3.0 breaking-changes doc before upgrading. If downtime costs you money and this list feels long, n8n Cloud exists precisely to make it someone else's checklist — that is a legitimate engineering decision, not a failure. Price that decision before you make it: our [automation cost calculator](/tools/n8n-cost-calculator/) compares Cloud tiers against Zapier and Make at your execution volume.
 
 ## FAQ
 

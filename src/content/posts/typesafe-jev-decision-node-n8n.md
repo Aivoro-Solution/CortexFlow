@@ -24,7 +24,7 @@ That's the niche decision models are carving out: models purpose-built to answer
 Jev doesn't write. For a given input and question, it returns a probability distribution over your declared outcomes. TypeSafe AI's own examples frame the use cases well:
 
 - **Deal review:** "Does this deal need an exec review?" → yes 0.82 / no 0.18
-- **Ticket triage:** "Is this ticket critical, high, or low?" → critical 0.61 / high 0.33 / low 0.06
+- **[Ticket triage](/templates/support-ticket-triage-bot/):** "Is this ticket critical, high, or low?" → critical 0.61 / high 0.33 / low 0.06
 - **Intent routing:** "Is this message a complaint, a question, or spam?" → complaint 0.74 / question 0.21 / spam 0.05
 
 Two properties make this genuinely better than an LLM classifier for routine decisions. First, **latency and cost**: Jev is a small, purpose-built model, so each call is fast and cheap compared to a full LLM inference — the same economic argument that made Decider 2B interesting, minus the self-hosting. Second, **the output can't drift**: there is no generated text to parse, so there's no regex over prose, no "I would say this is sort of critical"-style answers, and no hallucinated categories. Your downstream If/Switch nodes branch on numbers, which is how branching should work.

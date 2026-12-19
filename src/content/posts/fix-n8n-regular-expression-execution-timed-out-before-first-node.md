@@ -51,7 +51,7 @@ Before changing anything, check three things:
 2. **The log stack goes through `safe-regex.ts` and `node-helpers.ts`.** Search your worker logs for `Regular expression execution timed out` and confirm the frames include `displayParameter` / `checkConditions` / `checkReadyForExecution`. The persisted execution error may only show the queue stack, so the container logs are the source of truth.
 3. **The workflow contains an affected model node with a fixed model ID.** An OpenAI Chat Model v1.2/v1.3 or OpenAI text/message v1.8 node whose model resource locator holds a static ID (list mode or ID mode) is the configuration the reporter identified across three real node setups.
 
-If all three hold, you have GH #44319. If the timeout instead comes from a regex inside your own Code node or a node parameter you wrote, fix that pattern — this workaround will not help, and should not.
+If all three hold, you have GH #44319. If the timeout instead comes from a regex inside your own Code node or a node parameter you wrote, fix that pattern — this workaround will not help, and should not. And if nodes do run but an expression reading a node's error output returns `null` in a production webhook, that is the separate [2.46 regression where error-output expressions return null across the VM isolate boundary](/blog/fix-n8n-error-output-expression-null-2-46-regression/).
 
 ## Step 2 - Skip the internal check with an ID-mode expression
 
@@ -82,7 +82,7 @@ Send a test webhook (or execute the workflow manually) and check two things. The
 ## Prevent it next time
 
 1. **Prefer expression IDs for model locators in production workflows** on affected node versions. It costs nothing at runtime and keeps static-ID preflight regex checks out of the execution path.
-2. **Keep worker CPU headroom in queue mode.** Wall-clock guards across the platform assume the process gets scheduled promptly; a throttled worker turns trivial checks into failures.
+2. **Keep worker CPU headroom in queue mode.** Wall-clock guards across the platform assume the process gets scheduled promptly; a throttled worker turns trivial checks into failures. The same expression-engine overhead can also show up as [alternating webhook latency spikes from VM isolate cold starts](/blog/fix-n8n-webhook-vm-isolate-latency/) rather than a timeout.
 3. **Log the stack, not just the status.** The persisted execution error dropped the useful frames. Shipping worker logs somewhere searchable is what made this bug diagnosable at all.
 
 ## FAQ

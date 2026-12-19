@@ -57,7 +57,7 @@ AI Agent node
 Telegram node — sends the answer back to the same chat
 ```
 
-The key insight: the AI Agent decides *on its own* when to search your documents. You don't write retrieval logic — you give the agent a tool ("search the knowledge base") and a system prompt ("answer only from retrieved context"), and the model calls the tool whenever the question needs facts.
+The key insight: the AI Agent decides *on its own* when to search your documents. You don't write retrieval logic — you give the agent a tool ("[search the knowledge base](/templates/rag-chatbot-company-documents/)") and a system prompt ("answer only from retrieved context"), and the model calls the tool whenever the question needs facts.
 
 ## Step 1 - Create the Supabase project and enable pgvector
 
@@ -172,7 +172,7 @@ The "say you don't know" instruction is doing real work: without it, models conf
 
 Without memory, "and what about the pro plan?" is a brand-new question with no context. Click the plus under the agent's *memory* slot and add a memory sub-node.
 
-**The choice, honestly:** n8n's built-in window memory (labeled Window Buffer / Simple Memory depending on your version — node names shift between releases) keeps the last N exchanges per session. It's the right default for a single-instance bot. Redis or Postgres chat memory survive restarts and work across queue-mode workers — upgrade when the bot matters enough that a restart wiping conversation history would be a real incident.
+**The choice, honestly:** n8n's built-in window memory (labeled Window Buffer / Simple Memory depending on your version — node names shift between releases) keeps the last N exchanges per session. It's the right default for a single-instance bot. Redis or Postgres chat memory survive restarts and work across queue-mode workers — upgrade when the bot matters enough that a restart wiping conversation history would be a real incident. Our [Telegram Personal AI Assistant](/templates/telegram-ai-assistant/) template uses this same per-chat memory pattern, so each conversation keeps its own thread.
 
 | Memory | Survives restart? | Use when |
 |---|---|---|

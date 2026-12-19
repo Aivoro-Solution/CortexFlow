@@ -106,7 +106,7 @@ Re-run the version check from Step 1 on every process — main, workers, webhook
 - **Track the bi-weekly cadence.** This update is part of n8n's regular security communication; the December 10 post links an email opt-in. Self-hosted means patching is your job — put the check on a schedule, not on a scare. Our [n8n Security Advisory Triage template](/templates/n8n-security-advisory-triage/) does exactly that: it checks new advisories daily, tells you whether your version is affected, and sends a Telegram alert when a high or critical CVE lands.
 - **Treat member rights as host rights until proven otherwise.** Both High flaws needed only member-level workflow or credential creation. Give those rights to people you would trust with the server, and remove them when projects end.
 - **Keep one branch current.** The 1.x line got only one of the two High fixes this round. Staying on an old branch quietly narrows what "patched" means.
-- **Audit on a schedule.** Re-run the export-and-grep from Step 3 monthly; it takes a minute and catches the field-path pattern whether or not a new advisory names it.
+- **Audit on a schedule.** Re-run the export-and-grep from Step 3 monthly; it takes a minute and catches the field-path pattern whether or not a new advisory names it. While you audit, check presence guards too: `hasField()` returns true for inherited prototype names on every item, as covered in [Fix n8n hasField() Returning True for toString and constructor](/blog/fix-n8n-hasfield-prototype-names-always-true/).
 
 ## FAQ
 
@@ -133,4 +133,4 @@ Only as a short-term mitigation — both advisories say so explicitly. Restricti
 3. **1.x is only half-covered:** no 1.x fix is named for the credential XSS, so credential-sharing instances should move to 2.50.9+.
 4. **Audit while you upgrade:** grep exported workflows for `__proto__`, `constructor`, `prototype` in transformation-node field paths, and do not open untrusted shared credentials until patched.
 
-Next: check your version now, upgrade on your branch, and re-run the version check on every worker before you call it done.
+Next: check your version now, upgrade on your branch, and re-run the version check on every worker before you call it done. The same December batch includes an unauthenticated flaw that freezes the whole instance — see [Fix n8n CVE-2026-149417: Unclaimed WebSocket Upgrades Exhaust File Descriptors](/blog/fix-n8n-cve-2026-149417-websocket-file-descriptor-exhaustion/).

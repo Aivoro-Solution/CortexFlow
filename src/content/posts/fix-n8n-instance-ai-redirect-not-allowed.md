@@ -84,7 +84,7 @@ After upgrading, repeat Step 1: ask Instance AI to read `https://directus.io/doc
 
 ## Prevent it next time
 
-Keep Instance AI instances on a current n8n release — this class of bug (a security prompt that cannot be answered) is exactly what point releases fix. When you share documentation links with the agent, prefer canonical URLs on the current domain over old ones that redirect. And if a fetch still fails after 2.50.0, read the exact message before changing anything: an HTTP downgrade rejection and an admin-blocked host are both intentional blocks, not this bug.
+Keep Instance AI instances on a current n8n release — this class of bug (a security prompt that cannot be answered) is exactly what point releases fix; our [n8n Security Advisory Triage template](/templates/n8n-security-advisory-triage/) watches new advisories so those releases reach you on schedule. When you share documentation links with the agent, prefer canonical URLs on the current domain over old ones that redirect. And if a fetch still fails after 2.50.0, read the exact message before changing anything: an HTTP downgrade rejection and an admin-blocked host are both intentional blocks, not this bug. A redirect error at OAuth connect time is a different problem again — see [Fix n8n Google OAuth2 Redirect URI Mismatch Error](/blog/fix-n8n-google-oauth2-redirect-uri-mismatch/) — and an MCP client that cannot register at all is [the MCP OAuth 'Couldn't Register' error in Claude.ai](/blog/fix-n8n-mcp-oauth-register-claude-ai/).
 
 ## Key Takeaways
 

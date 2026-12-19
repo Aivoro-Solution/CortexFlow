@@ -136,4 +136,4 @@ Nothing beyond what that user can already read. Work IQ retrieves on demand unde
 4. **Billing is usage-based:** MCP calls meter against Copilot Credits, so log spend per execution from day one.
 5. **The reusable lesson:** meaning (semantic model) plus process (business skills) plus per-user permissions beats raw database access for business agents.
 
-Next step: run the Step 3 negative test in a sandbox tenant this week. If the agent respects a permission boundary it was never told about, you have a foundation worth building on; if it does not, you found the bug before production did.
+Next step: run the Step 3 negative test in a sandbox tenant this week. If the agent respects a permission boundary it was never told about, you have a foundation worth building on; if it does not, you found the bug before production did. For the in-app side of Microsoft 365 — Claude's Word redlines, PowerPoint builds, and Outlook drafts — see [how to gate every Claude edit in n8n](/blog/claude-microsoft-365-update-n8n-review-gate-pattern/).

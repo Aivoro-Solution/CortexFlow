@@ -85,7 +85,7 @@ You should see: each MCP request carrying a credential for the person in the con
 
 ## Step 4 - Mirror the gate in n8n for non-conversational runs
 
-Crews, one-shot kickoffs, and scheduled runs get no approval pause — listed tools are simply refused there. Route those runs through n8n: the crew proposes the write, an n8n Wait node holds it for a human decision, and only the approved branch executes. This keeps one approval habit across both run types instead of two different safety stories.
+Crews, one-shot kickoffs, and scheduled runs get no approval pause — listed tools are simply refused there. Route those runs through n8n: the crew proposes the write, an n8n Wait node holds it for a human decision, and only the approved branch executes. This keeps one approval habit across both run types instead of two different safety stories. Build that n8n gate fail-closed from the start — our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) adds the pieces a bare Wait node lacks: the pending approval is logged before anyone is notified, a yes that arrives after the deadline is blocked instead of executed, the approved payload is re-checked against its snapshot, and a backup approver is escalated to when the first one goes quiet.
 
 You should see: no write path — conversational or scheduled — that reaches a real system without a recorded human yes.
 

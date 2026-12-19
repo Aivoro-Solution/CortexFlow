@@ -104,6 +104,8 @@ Here is what each part does:
 
 > **Note:** Use the same key type your Supabase credential uses. Switching to a service-role key in the HTTP node silently bypasses Row Level Security — a much bigger change than this bug fix.
 
+If you instead drop to the Postgres node for custom SQL against the same database, watch for its own parameter trap: [Postgres query parameters splitting on commas inside values](/blog/fix-n8n-postgres-comma-query-parameter/) turns one bind value into two. And keep the two-item test from Step 1 in your toolbox generally — it is the same test that exposes the Data Table lookup throwing ["Multiple matches found" only when a second item arrives](/blog/fix-n8n-data-table-multiple-matches-found/).
+
 ## Step 3 - Verify the fix with the same two items
 
 Re-run the Step 1 test through your chosen workaround:
@@ -117,7 +119,7 @@ All three checks passing means every item is now processed with its own paramete
 ## Prevent it next time
 
 - **Watch the fix.** Issue #48183 (Linear GHC-10000) and PR #46510 are the trackers. When the PR merges and lands in a release, upgrade and remove the workaround — batch-size-1 loops are safe to keep, but they cost speed you no longer need to spend.
-- **Audit the same pattern elsewhere.** This is a bug class, not a Supabase-only fault. The same first-item read was reported the same week in Notion v2 (#48185), Salesforce upsert (#48181), AWS DynamoDB (#48180), Elasticsearch (#48182) and Intercom (#48184), with fixes queued in PRs #46512, #46505 and #46506. If those nodes take expression-driven parameters from multi-item input, apply the same two-item test.
+- **Audit the same pattern elsewhere.** This is a bug class, not a Supabase-only fault. The same first-item read was reported the same week in Notion v2 (#48185), Salesforce upsert (#48181), AWS DynamoDB (#48180), Elasticsearch (#48182) and Intercom (#48184), with fixes queued in PRs #46512, #46505 and #46506. If those nodes take expression-driven parameters from multi-item input, apply the same two-item test. Database nodes carry their own parameter traps in the same audit — the [Microsoft SQL node mistaking $123 in a bracketed table name for a missing query parameter](/blog/fix-n8n-mssql-bracketed-identifier-dollar-sign/) is the SQL Server member of this family.
 - **Keep a two-item regression test.** Any workflow where a node's behavior depends on per-item expressions should be tested with at least two items that disagree. One-item tests structurally cannot catch this class of bug.
 
 What this post does not cover: the reporter found the bug by reading the node code and reproducing it with a unit test on master (3.7.0), not from a production incident, and the PR's four regression tests fail without the change and pass with it. The workarounds follow directly from the mechanism — one item per execution makes index 0 correct by construction — but if your instance behaves differently on the Step 1 test, trust your test over this article and report it on #48183.

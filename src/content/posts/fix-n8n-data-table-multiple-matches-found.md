@@ -55,7 +55,7 @@ Before rewiring anything, confirm the diagnosis — because "Multiple matches fo
 2. Click the Data Table "Get row(s)" node in the same execution and check its output: if it shows **one empty item `{}`** while the node received **two or more input items**, you have this bug.
 3. Confirm the pattern: re-run the workflow with a single item that has no match. It should succeed. Add a second non-matching item and re-run. It should fail with the same error.
 
-If the output shows multiple rows instead of one empty item, your error is coming from somewhere else — check the Merge node first, not the Data Table node.
+If the output shows multiple rows instead of one empty item, your error is coming from somewhere else — check the Merge node first, not the Data Table node. And if the Data Table node fails before returning anything at all with a not-readable error, the table reference itself is broken — see the [Data Table "not readable" error after moving a workflow](/blog/fix-n8n-data-table-not-readable/), a project-scope problem rather than a pairing one.
 
 ## Step 2 - Fix it with the If Row Exists split (recommended)
 
@@ -108,7 +108,7 @@ In practice, that means three habits:
 
 - **Prefer existence operations for branching.** If Row Exists / If Row Does Not Exist, or an If node on a field carried on `$json`, instead of Get-then-branch.
 - **Keep the original item alive.** Use Edit Fields or Set to attach the looked-up values to the item you already have, rather than replacing the item with the lookup's output.
-- **Never trust a single-item test for a lookup.** Any lookup that runs per item gets tested with zero matches, partial matches, and all matches — at two or more items — before it ships.
+- **Never trust a single-item test for a lookup.** Any lookup that runs per item gets tested with zero matches, partial matches, and all matches — at two or more items — before it ships. The same discipline catches the sibling trap in the Supabase node, where [Delete and Update filter with the first item's match type](/blog/fix-n8n-supabase-first-item-match-type-filters/) in multi-item batches: right with one item, wrong with two, and silent about it.
 
 The same habit also protects you from the related trap in [GitHub issue #39746](https://github.com/n8n-io/n8n/issues/39746): Always Output Data inside a Split In Batches loop still emits zero items in some paths, so the loop ends early with status "success". The fix there is structural too — pre-fetch before the loop — for the same reason: the node that changes the item count is the node that breaks the pairing.
 

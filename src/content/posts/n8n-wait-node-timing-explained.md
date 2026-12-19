@@ -94,7 +94,7 @@ Webhook Trigger → AI Agent (drafts proposal)
 
 Two things people get wrong here:
 
-- **No Limit Wait Time = zombie executions.** Always turn on "Limit Wait Time" so the wait expires into a fallback branch (notify the requester, escalate, cancel) instead of parking in your executions list forever.
+- **No Limit Wait Time = zombie executions.** Always turn on "Limit Wait Time" so the wait expires into a fallback branch (notify the requester, escalate, cancel) instead of parking in your executions list forever. For approval loops that guard real writes, go one step further and make expiry fail closed: our [Fail-Closed Human Approval Guard template](/templates/approval-timeout-fail-closed-guard/) logs each pending approval before notifying, blocks a late yes that arrives after the deadline, re-checks the payload snapshot before executing, and sweeps expired approvals hourly — so a forgotten resume link can never quietly approve a stale proposal.
 - **Waits under ~65 seconds never leave memory.** n8n only offloads a paused execution's data to the database for waits longer than about 65 seconds. Shorter waits sleep in-process. That means a server restart during a long wait is safe (the execution resumes from the DB), but a restart during a 30-second wait kills it. Design human-approval waits for hours, not seconds — they belong in the database anyway.
 
 **Verify:** Trigger the workflow, open the execution in the Executions tab — it should show status "Waiting". Click the resume link you received by email/Slack. The execution should continue and show "Completed". Then test the fallback: trigger again, don't click the link, wait for the limit to expire — the timeout branch should fire.

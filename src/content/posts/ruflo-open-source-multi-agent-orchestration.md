@@ -8,7 +8,7 @@
 # ============================================================
 
 # The <title> and H1 of the post. Include the target keyword near the front.
-title: "Ruflo: The Open-Source Meta-Harness Running 100-Agent Coding Swarms"
+title: "Ruflo: Open-Source Harness for 100-Agent Swarms"
 
 # Meta description for Google (~150-160 chars). Include the keyword + a reason to click.
 description: "Ruflo on GitHub (ruvnet/ruflo) turns one coding assistant into a governed 100-agent swarm. What it is, how it works, and what n8n builders should steal."

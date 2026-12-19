@@ -80,7 +80,7 @@ Verify it: run one parallelizable task at `<team-size>` 1, 3, and 10 with the sa
 
 ### Step 3 - Budget a third of your tokens for checking
 
-Add a checker stage that is not the worker: a second agent with a narrow rubric, plus deterministic tests wherever the output allows them (schema validation, link checks, unit tests, "does this file exist" gates). Anthropic spends about a third of output tokens on agents checking agents; treat that as a starting budget line, not waste. Route checker disagreements to a human with both versions attached — never let the worker grade its own homework silently.
+Add a checker stage that is not the worker: a second agent with a narrow rubric, plus deterministic tests wherever the output allows them (schema validation, link checks, unit tests, "does this file exist" gates). Anthropic spends about a third of output tokens on agents checking agents; treat that as a starting budget line, not waste. Our [AI agent cost estimator](/tools/ai-agent-cost-estimator/) puts a monthly figure on that budget line for your own team size and token profile. Route checker disagreements to a human with both versions attached — never let the worker grade its own homework silently.
 
 Verify it: seed one deliberately wrong output. The checker must catch it before the human gate. If it passes, your rubric is decoration.
 
@@ -92,7 +92,7 @@ Verify it: trigger the permission cap in a test run. The workflow should pause a
 
 ### Step 5 - Log receipts and null results like Anthropic's grant terms
 
-Every team run writes a receipt: task, team size, tokens spent on work versus checking, checker verdict, human decision, and final outcome — including the runs that produced nothing useful. Claude Conjectures requires funded labs to publish null results; your log deserves the same rule, because the nulls are where your scaling factor estimate comes from. Review the log monthly and re-size teams from evidence.
+Every team run writes a receipt: task, team size, tokens spent on work versus checking, checker verdict, human decision, and final outcome — including the runs that produced nothing useful. Claude Conjectures requires funded labs to publish null results; your log deserves the same rule, because the nulls are where your scaling factor estimate comes from. Review the log monthly and re-size teams from evidence. To turn those receipts into a payback number, run the hours saved against token and tooling costs in our [automation ROI calculator](/tools/automation-roi-calculator/).
 
 Verify it: pick any shipped output from last week. You should reach its receipt — who or what checked it, and what it cost — in under a minute.
 

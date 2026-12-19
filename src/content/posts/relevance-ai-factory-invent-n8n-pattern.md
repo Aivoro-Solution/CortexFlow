@@ -77,7 +77,7 @@ No station writes to the CRM or sends email until its output passes the check. I
 
 ### 5. Run both loops on a schedule
 
-Loop one, nightly: sample the day's runs, score them against the example set, and alert on any station that dipped below its bar. Propose the fix — prompt, examples, model, or routing — but ship it only after it passes the same check, with a person approving. Loop two, weekly: trace the CRM records your stations touched and check whether they produced the number from step 1. Bring one recommendation to whoever owns the process. When a new model ships, run it against each station's example set and switch only the stations where it passes; the factory gets cheaper or better without a rebuild.
+Loop one, nightly: sample the day's runs, score them against the example set, and alert on any station that dipped below its bar. That dip-check is the same job our [KPI Anomaly Watchdog](/templates/kpi-anomaly-watchdog/) template runs each morning — statistical baselines flag the anomaly, an AI agent explains it, and only the critical alerts page you immediately. Propose the fix — prompt, examples, model, or routing — but ship it only after it passes the same check, with a person approving. Loop two, weekly: trace the CRM records your stations touched and check whether they produced the number from step 1. Bring one recommendation to whoever owns the process. When a new model ships, run it against each station's example set and switch only the stations where it passes; the factory gets cheaper or better without a rebuild.
 
 ## Limits of this pattern
 

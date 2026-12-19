@@ -44,6 +44,8 @@ Why does it surface as `DOMMatrix` rather than a missing-module error? Because p
 - Terminal access to the Docker host with permission to pull/recreate containers.
 - About 10 minutes, and (for Fix 1) a stable internet connection to pull the new image.
 
+Still on an npm install instead of Docker? [Migrating n8n from npm to Docker](/blog/n8n-npm-to-docker-migration/) is the prerequisite move — Fixes 1 and 3 below assume you can pin and rebuild a Docker image.
+
 ## Fix 1 — Upgrade to a version that ships the canvas binding (recommended)
 
 This is the official end state: n8n's newer Docker images install `@napi-rs/canvas` at build time, and a community member verified the error gone on 1.100.1. On 2.x it's bundled by default.
@@ -142,7 +144,7 @@ If the error persists after upgrading, you almost certainly have a stale custom 
 
 - **Subscribe to the n8n releases page** ([github.com/n8n-io/n8n/releases](https://github.com/n8n-io/n8n/releases)) and skim the dependency-bump entries before upgrading production. This bug was announced as a routine `pdfjs-dist` bump.
 - **Keep one regression workflow**: a 3-node flow (read test PDF → extract text → assert output isn't empty). Run it after every n8n update. Five minutes of setup catches this entire class of failure.
-- **Watch for the same pattern elsewhere**: any n8n node whose underlying JS library assumes browser globals (`window`, `document`, `DOMMatrix`) can break the same way on Docker. When a node that "used to work" starts throwing `X is not defined` after an upgrade, check the library's changelog first — the answer is usually a version bump, not your workflow.
+- **Watch for the same pattern elsewhere**: any n8n node whose underlying JS library assumes browser globals (`window`, `document`, `DOMMatrix`) can break the same way on Docker. When a node that "used to work" starts throwing `X is not defined` after an upgrade, check the library's changelog first — the answer is usually a version bump, not your workflow. And if a PDF workflow kills the container outright under load instead of erroring in the node, that is a different Docker failure: [n8n out-of-memory crashes in Docker Compose](/blog/fix-n8n-oom-crash-docker-compose/) covers the heap limits and binary-data offloading that large PDFs eventually need.
 
 ## FAQ
 

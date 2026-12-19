@@ -37,7 +37,7 @@ or simply `No output generated. Check the stream for errors.` This one hits user
 
 ## Root cause 1: Agent Builder probes the Responses API first — and never falls back
 
-The OpenAI **Responses API** is OpenAI's newer, stateful agent API (route `/v1/responses`); most OpenAI-compatible providers only implement the older **Chat Completions API** (`/v1/chat/completions`). When Agent Builder talks to a custom OpenAI endpoint, it probes the Responses API first. If the provider rejects the request — for example rejecting the `get_environment` tool schema — that rejection does *not* trigger the fallback to Chat Completions. The agent just fails. This is confirmed behavior in community thread 321527 (October 2026), not a configuration mistake.
+The OpenAI **Responses API** is OpenAI's newer, stateful agent API (route `/v1/responses`); most OpenAI-compatible providers only implement the older **Chat Completions API** (`/v1/chat/completions`). When Agent Builder talks to a custom OpenAI endpoint, it probes the Responses API first. If the provider rejects the request — for example rejecting the `get_environment` tool schema — that rejection does *not* trigger the fallback to Chat Completions. The agent just fails. This is confirmed behavior in community thread 321527 (October 2026), not a configuration mistake. A related Responses-path trap shows up only after a first successful turn: [the 'item_reference' 400 on custom OpenAI endpoints](/blog/fix-n8n-item-reference-400-custom-openai-endpoint/), where conversation history is replayed as references to server-side storage the proxy never kept.
 
 ## Root cause 2: Agent Builder strips the provider prefix from your model ID
 

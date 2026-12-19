@@ -55,7 +55,7 @@ Do not guess. Confirm you have this bug and not a transport or auth problem:
 docker logs <your-n8n-container> --since 5m 2>&1 | grep -i "protocol version"
 ```
 
-You should see `Unsupported protocol version: 2025-11-25` with `"supported":["2026-07-28"]`. If instead you see 401/403, a connection refusal, or a TLS error, stop here — that is a different bug, and the fixes below will not help.
+You should see `Unsupported protocol version: 2025-11-25` with `"supported":["2026-07-28"]`. If instead you see 401/403, a connection refusal, or a TLS error, stop here — that is a different bug, and the fixes below will not help. If Claude.ai specifically refuses to register with your self-hosted n8n's MCP server, that is the OAuth discovery problem covered in [Fix n8n MCP OAuth 'Couldn't Register With n8n's Sign-in Service' Error](/blog/fix-n8n-mcp-oauth-register-claude-ai/).
 
 You can also probe the server directly. A modern server answers `server/discover` when the request declares the new version:
 

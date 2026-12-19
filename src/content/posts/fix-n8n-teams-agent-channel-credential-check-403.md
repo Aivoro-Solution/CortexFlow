@@ -89,7 +89,7 @@ For the permanent fix, watch [GitHub issue #44497](https://github.com/n8n-io/n8n
 ## Prevent it next time
 
 - **Read the network tab before the banner.** n8n's setup UI shows a generic connectivity message for a failed credential check; the actual status code and body (`403`, "missing a scope") point at permissions, not networking.
-- **Test setup flows as a member, not only as owner.** Global owners bypass project-scope checks through the short-circuit, so owner-only testing hides exactly this class of bug. Keep a `global:member` test account with its own project for channel and credential setup checks.
+- **Test setup flows as a member, not only as owner.** Global owners bypass project-scope checks through the short-circuit, so owner-only testing hides exactly this class of bug. Keep a `global:member` test account with its own project for channel and credential setup checks. A related post-upgrade credential block — where wrong-typed selector values had hidden credentials from the permission checker — is covered in [Fix n8n "does not have access to the credential" After Upgrading: Wrong-Typed Selector Values Are Now Checked](/blog/fix-n8n-credential-access-check-wrong-type-selector/).
 - **Check both routes after upgrading.** The credential-check POST and the file-access GET share the pattern; verify both as a project owner before declaring the issue closed on your instance.
 
 ## Key Takeaways

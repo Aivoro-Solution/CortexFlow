@@ -119,7 +119,7 @@ return {
 };
 ```
 
-`[...text]` splits the string into code points first, so `.slice()` can never cut a surrogate pair in half. The `wasTruncated` flag tells downstream nodes whether anything was lost, which the old `.slice(0, 100)` version never did.
+`[...text]` splits the string into code points first, so `.slice()` can never cut a surrogate pair in half. The `wasTruncated` flag tells downstream nodes whether anything was lost, which the old `.slice(0, 100)` version never did. Truncation is only one way n8n text handling can silently corrupt non-ASCII content — the HTTP Request node can also re-decode valid UTF-8 with the wrong encoding, as in the [GB18030 mojibake bug that turns UTF-8 accented text into garbled Chinese characters](/blog/fix-n8n-http-request-gb18030-mojibake/).
 
 ## Step 4 - Verify the fix works
 
@@ -175,4 +175,4 @@ Yes, in the same way. Any operation that indexes by code unit — `.slice()`, `.
 4. **Truncate by code point** with `[...text].slice(0, N).join("")`, never with `.slice()` on the raw string, or you will split emoji in half.
 5. **The issue (#44587) is still open with no fixed version** as of 2026-11-20 — keep the Code-node workaround until you upgrade to a release that contains the upstream fix, and re-run the probe after upgrading.
 
-Next: audit your own workflows for `.length()` on user-generated text — the emoji in your users' messages has been miscounting silently, and the fix is one Code node per measurement point.
+Next: audit your own workflows for `.length()` on user-generated text — the emoji in your users' messages has been miscounting silently, and the fix is one Code node per measurement point. For the broader pattern — green executions hiding wrong data — work through the [12-point checklist for self-hosted n8n failing silently](/blog/n8n-self-hosted-silent-failures-checklist/).

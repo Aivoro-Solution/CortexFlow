@@ -149,6 +149,8 @@ n8n logs a deprecation warning at startup on 2.x for each of these affecting you
 - **Webflow OAuth2: Legacy toggle defaults off.** Existing connected credentials keep working, but if you use the deprecated Webflow v1 Data API, turn **Legacy** back on before reconnecting.
 - **Always Output Data on multi-output nodes.** If/Switch nodes now emit an empty item only when *every* output is empty — previously each empty output emitted one, so branches could run when they should not have. Review flagged nodes.
 
+One 2.0-era default still catches people in 3.0: **Execute Command stays excluded by default.** `NODES_EXCLUDE` lists `n8n-nodes-base.executeCommand` (and Local File Trigger), so workflows using it fail before any node runs with ["Unrecognized node type: n8n-nodes-base.executeCommand"](/blog/fix-n8n-execute-command-unrecognized-node-type/) — re-enable it deliberately via `NODES_EXCLUDE` if you need the shell, and only then.
+
 Retired capabilities, briefly: **Chat Hub is off by default** (deleted in 4.0; re-enable via `N8N_ENABLED_MODULES` as borrowed time); **workflow import from URL** is removed from the editor (copy-paste, file import, CLI, and API remain); the **external-secrets project-roles setting** is removed (Enterprise — use custom project roles to restrict); the **Ask AI tab in the Code node** is removed.
 
 ## Step 8 - Roll back safely and verify

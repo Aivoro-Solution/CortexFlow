@@ -103,7 +103,7 @@ That is the whole fix. n8n compares each entry exactly against the request's `Or
 
 ### Step 3 - Save and reactivate the workflow
 
-Save the workflow. If it is already active, the change takes effect when the workflow is saved — but if the webhook URL is a production URL, deactivate and reactivate once to be certain the running version carries the new value.
+Save the workflow. If it is already active, the change takes effect when the workflow is saved — but if the webhook URL is a production URL, deactivate and reactivate once to be certain the running version carries the new value. If you are publishing a replacement copy on the same path and reactivation is refused, see [409 “There is a conflict with one of the webhooks” after unpublishing the old copy](/blog/fix-n8n-webhook-409-conflict-unpublish-copy/) — a stale registration can block the new workflow even after the old one is unpublished.
 
 ### Step 4 - Verify with curl
 
@@ -135,7 +135,7 @@ Setting Allowed Origins to `*` also sidesteps this bug — when the value is `*`
 - **Adopt a no-spaces convention for this field.** Any comma-separated list n8n splits without trimming is vulnerable to the same class of bug. When you paste origins from documentation or a teammate's message, strip the spaces first.
 - **Test every origin, not just the first.** A list with one working origin hides this bug completely. After adding an origin, run the `curl` check from Step 4 for that origin before you ship the integration.
 - **Watch for the upstream fix.** The proper fix is to trim each entry after splitting, in `webhook-request-handler.ts`. As of 2026-11-22 no fix has been merged — the issue is team-confirmed (Linear GHC-9835) with a regression test suggested, but no pull request yet. When a release containing the trim lands, the space-after-comma spelling will start working; until then, the no-spaces list is the workaround.
-- **Do not confuse this with the dynamic-paths bug.** A separate issue filed the same day, [#44775](https://github.com/n8n-io/n8n/issues/44775), reports that Allowed Origins is ignored entirely for webhooks with dynamic paths. That is a different bug with a different cause — if your webhook path contains a dynamic segment (for example `:id`) and no origin is ever matched, you are hitting #44775, not this one.
+- **Do not confuse this with the dynamic-paths bug.** A separate issue filed the same day, [#44775](https://github.com/n8n-io/n8n/issues/44775), reports that [Allowed Origins is ignored on dynamic webhook paths](/blog/fix-n8n-webhook-cors-ignored-dynamic-paths/). That is a different bug with a different cause — if your webhook path contains a dynamic segment (for example `:id`) and no origin is ever matched, you are hitting #44775, not this one.
 
 ## FAQ
 

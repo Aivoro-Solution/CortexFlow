@@ -1,0 +1,1613 @@
+{
+  "name": "Supplier Contact Route Verifier — No Paid Enrichment",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔎 SUPPLIER CONTACT ROUTE VERIFIER\n**What it does:** Every day it takes supplier contact routes you pasted from public trade directories (Candidates tab) → free pre-checks (DNS MX lookup for emails, live check for form URLs) → AI reviews only the evidence you supplied → deduped review queue in the Routes tab → Telegram digest. A second chain watches Gmail for delivery failures and suppresses bounced routes. **It never emails suppliers** — a human approves every contact.\n\n**You'll need:**\n- Google Sheets (two tabs: Candidates + Routes — exact headers in the guide)\n- OpenAI API key (platform.openai.com/api-keys) — model gpt-4o-mini\n- Telegram bot token + chat ID (@BotFather → /newbot)\n- Gmail account that receives bounce / delivery-failure mail\n- No paid enrichment service and no DNS signup (dns.google is free)\n\n**Status flow:** Candidates `NEW` → `PROCESSED` · Routes verification `UNVERIFIED / VERIFIED / STALE / INVALID` · queue `QUEUED_REVIEW → APPROVED_TO_CONTACT` (human sets this) · outreach `NOT_CONTACTED / SEND_UNKNOWN / SENT / REPLIED / BOUNCED / DO_NOT_CONTACT`",
+        "height": 340,
+        "width": 6400,
+        "color": 5
+      },
+      "id": "8e2de333-e1c9-45b5-aee1-ea854927a185",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Config + daily trigger\n`Daily Verify Trigger` runs once a day. `CONFIG — Verification` holds every editable value: sheet ID, tab names, `staleDays`, `maxPerRun`, DNS resolver, Telegram chat, zero-queue reporting.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "370571e5-8d1e-4c58-939a-fac10a7c1437",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Intake: normalize + deterministic key\nReads the Candidates tab → keeps `NEW` rows → normalizes the domain to its registrable form → builds `route_key = domain|route_type|route_value` → dedupes the batch and caps it at `maxPerRun`.",
+        "height": 420,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "dee863bf-d05a-4938-bca9-463ca23713d8",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Existing-route guard (no duplicate queue entries)\nReads the Routes tab → any `route_key` already there is counted as a prevented duplicate and dropped. A counts item always flows on, so the digest reports even when zero new routes continue.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "1a0303a9-631e-4ab1-98f8-700f6eedfe33",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Free pre-checks (no paid enrichment)\nEmails: DNS MX lookup via dns.google — no MX or null-MX = `INVALID_MX`. Forms: live URL check = `FORM_LIVE` / `FORM_DEAD`. Referrals: `MANUAL_REFERRAL`. MX proves the domain can receive mail — **not** that this mailbox accepts external senders.",
+        "height": 420,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "24e4c5a5-4952-48a7-82f3-a305c69bb692",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — AI evidence review\nThe AI judges **only** the fields you supplied (company, product URL, source URL, notes) — missing evidence stays `UNCLEAR` / `UNKNOWN`, never invented. Verdicts merge with the pre-check: `VERIFIED` needs a passed pre-check **and** a strong product match.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "a464e583-ad28-4df4-9db4-5edf81c5a4f3",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Persist: upsert Routes, mark Candidates processed\nRoutes are written with append-or-update on `route_key` (upsert discipline, never a second queue entry). Candidates flip `NEW` → `PROCESSED`. Nothing is sent to suppliers — verified and unverified routes wait in `QUEUED_REVIEW` for a human.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "6c2fb8b1-e2a1-4340-908d-f42e3a28c4f4",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5180,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 7 — Stale sweep\nVerified routes past `stale_after` flip to `STALE` and re-enter the review queue. Routes stuck in `SEND_UNKNOWN` are surfaced: a human checks Sent + delivery failures — **retry stays blocked**, the workflow never auto-retries an uncertain send.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "1c963f3d-07d7-49b5-b455-d55adf3ea6ff",
+      "name": "STICKY — STEP 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6160,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 8 — Review digest\nOne Telegram digest per run: candidates processed, duplicates prevented, queued for review (top companies), invalid dropped, routes gone stale, `SEND_UNKNOWN` waiting. Zero-activity runs still report when `notifyOnZeroQueue` is true.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "0dc4e697-abec-4a5e-8c4a-01a12dfd31be",
+      "name": "STICKY — STEP 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        7140,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## CHAIN B — Bounce feedback (Gmail watch)\nWatches for mailer-daemon / delivery-status mail. Permanent 5.x.x (5.1.1 user unknown, 5.7.1 internal list rejecting external senders) suppresses **that route only** and flags the company as needing an alternate route. Transient 4.x.x becomes `SEND_UNKNOWN` — never auto-retried.",
+        "height": 300,
+        "width": 2120,
+        "color": 4
+      },
+      "id": "c487f900-23d0-4638-a2f6-a18fff90ee75",
+      "name": "STICKY — CHAIN B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "3bc4a343-aad8-41e3-9088-50702b8a87dc",
+      "name": "Daily Verify Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ed470a4-327a-4cbb-8983-aa6c998a4ea7",
+              "name": "googleSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "2de50f68-3166-4e18-99df-fafbd738bf6a",
+              "name": "candidatesTab",
+              "type": "string",
+              "value": "Candidates"
+            },
+            {
+              "id": "13099bb7-796c-49d4-b10a-6bb10cf43e19",
+              "name": "routesTab",
+              "type": "string",
+              "value": "Routes"
+            },
+            {
+              "id": "ef88735d-23f6-4210-b09f-885367c42c23",
+              "name": "staleDays",
+              "type": "string",
+              "value": "90"
+            },
+            {
+              "id": "a6695469-093c-4a43-a911-d6d46de1efee",
+              "name": "maxPerRun",
+              "type": "string",
+              "value": "50"
+            },
+            {
+              "id": "94fceca4-7f25-48d2-93f1-52cb1345df97",
+              "name": "dnsResolverBase",
+              "type": "string",
+              "value": "https://dns.google/resolve"
+            },
+            {
+              "id": "b7bcf04a-8343-4373-b5ed-2af28d6beffd",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "1c7a26a8-7dca-4a08-b100-494026993399",
+              "name": "notifyOnZeroQueue",
+              "type": "string",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53015f7e-a7c7-4a5e-9c63-c247a44d09f2",
+      "name": "CONFIG — Verification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.candidatesTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "4da410fb-b4e8-44c0-9c1d-19f55d5eeef5",
+      "name": "Sheets — Read Candidates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 2 — Keep NEW candidates, normalize domains, build the deterministic route_key.\nconst cfg = $('CONFIG — Verification').first().json;\nconst maxPerRun = parseInt(cfg.maxPerRun || '50', 10);\nconst rows = $input.all().map(i => i.json).filter(r => r && (r.route_value || r.domain || r.company_name));\n\nfunction cleanHost(raw) {\n  let h = String(raw || '').trim().toLowerCase();\n  h = h.replace(/^https?:\\/\\//, '').replace(/^www\\./, '');\n  h = h.split('/')[0].split('?')[0].split('#')[0].split(':')[0];\n  return h.replace(/\\.$/, '');\n}\nfunction registrable(host) {\n  const parts = host.split('.').filter(Boolean);\n  if (parts.length <= 2) return host;\n  const twoPart = ['co.uk','com.au','co.in','com.br','co.jp','com.cn','co.nz','com.mx','co.za','com.sg','com.hk','co.kr','com.tr','co.id'];\n  const last2 = parts.slice(-2).join('.');\n  if (twoPart.includes(last2)) return parts.slice(-3).join('.');\n  return parts.slice(-2).join('.');\n}\nfunction simpleHash(s) {\n  let h = 0;\n  for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }\n  return Math.abs(h).toString(36);\n}\n\nconst seen = new Set();\nconst out = [];\nfor (const r of rows) {\n  const status = String(r.intake_status || '').trim().toUpperCase();\n  if (status !== '' && status !== 'NEW') continue;\n  const routeType = String(r.route_type || '').trim().toLowerCase();\n  if (!['email', 'form', 'referral'].includes(routeType)) continue;\n  let routeValue = String(r.route_value || '').trim();\n  if (!routeValue) continue;\n  if (routeType === 'email') routeValue = routeValue.toLowerCase();\n  let domain = registrable(cleanHost(r.domain || ''));\n  if (!domain && routeType === 'email' && routeValue.includes('@')) domain = registrable(cleanHost(routeValue.split('@')[1]));\n  if (!domain && r.product_url) domain = registrable(cleanHost(r.product_url));\n  if (!domain) continue;\n  const routeKey = domain + '|' + routeType + '|' + routeValue.toLowerCase();\n  if (seen.has(routeKey)) continue;\n  seen.add(routeKey);\n  out.push({ json: {\n    _flow: 'route',\n    stage_status: 'CHECKING',\n    candidate_id: String(r.candidate_id || '').trim() || ('auto-' + simpleHash(routeKey)),\n    company_name: String(r.company_name || '').trim(),\n    domain: domain,\n    product_url: String(r.product_url || '').trim(),\n    source_url: String(r.source_url || '').trim(),\n    packing_location_notes: String(r.packing_location_notes || '').trim(),\n    route_type: routeType,\n    route_value: routeValue,\n    notes: String(r.notes || '').trim(),\n    route_key: routeKey,\n  }});\n  if (out.length >= maxPerRun) break;\n}\nif (out.length === 0) return [{ json: { _flow: 'empty' } }];\nreturn out;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "02b20539-0d1c-4f27-a4cd-217c440822fe",
+      "name": "Code — Normalize & Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collapse to a single item so the Routes read runs exactly once.\nreturn [{ json: { trigger: 'routes_read' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8a548e6f-f5c3-48b9-a009-ca85f7c82cff",
+      "name": "Code — Prepare Routes Read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.routesTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "8c896435-8fd4-4d4a-b59e-2b8316a31683",
+      "name": "Sheets — Read Routes (Verify)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 3 — Drop route_keys that already exist in Routes (upsert discipline:\n// never a second queue entry). Always emit one counts item so the digest\n// can report duplicates prevented even when zero new routes continue.\nconst existing = new Set($input.all().map(i => String(i.json.route_key || '').trim()).filter(Boolean));\nconst candidates = $('Code — Normalize & Key').all().map(i => i.json).filter(r => r._flow === 'route');\nconst fresh = candidates.filter(r => !existing.has(r.route_key));\nconst items = fresh.map(r => ({ json: r }));\nitems.push({ json: {\n  _flow: 'counts',\n  candidates_processed: candidates.length,\n  duplicates_prevented: candidates.length - fresh.length,\n  new_count: fresh.length,\n}});\nreturn items;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8df3e230-b8ee-415e-af4d-7fe3d1c41d75",
+      "name": "Code — Split New vs Known",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "227efdcb-4cc7-41c7-ac21-c1f0a593879c",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "route",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "4fcb33e8-9865-44dc-8004-fc563303c00d",
+      "name": "IF — Is Route Item?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Guarantees the results merge always receives data on its first input,\n// even on runs where every candidate was a duplicate.\nreturn [{ json: { _flow: 'marker' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "a46fe452-4c74-4ac3-a6d7-eef19abb4c27",
+      "name": "Code — Run Marker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1f1fe1c6-7068-4408-bbf0-06b53d328a8f",
+              "leftValue": "={{ $json.route_type }}",
+              "rightValue": "email",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "bf690d50-b517-49c6-aa43-2d32d1364d87",
+      "name": "IF — Route Type Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('CONFIG — Verification').first().json.dnsResolverBase }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.domain }}"
+            },
+            {
+              "name": "type",
+              "value": "MX"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "f58d1b41-5377-43df-8db4-7712358adc35",
+      "name": "HTTP — DNS MX Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 4 (email) — Judge the MX answer. MX proves the domain can receive\n// mail, NOT that this mailbox accepts external senders (a published inbox\n// can still reject you with 5.7.1 — Chain B catches that).\nconst src = $('IF — Route Type Email?').item.json;\nconst resp = $json || {};\nlet precheck = 'INVALID_MX';\nlet note = 'No MX records found — domain cannot receive mail.';\nif (resp.error) {\n  precheck = 'DNS_ERROR';\n  note = 'DNS lookup failed (resolver/network) — treat as unverified, recheck next run.';\n} else {\n  const answers = Array.isArray(resp.Answer) ? resp.Answer : [];\n  const mx = answers.filter(a => a.type === 15);\n  const nullMx = mx.some(a => {\n    const parts = String(a.data || '').trim().split(/\\s+/);\n    const exchange = parts.length > 1 ? parts[1] : parts[0];\n    return exchange === '.';\n  });\n  if (mx.length > 0 && nullMx) {\n    precheck = 'INVALID_MX';\n    note = 'Null MX published — domain explicitly accepts no mail.';\n  } else if (mx.length > 0) {\n    precheck = 'MX_OK';\n    note = 'MX present. MX proves the domain can receive mail, not that this mailbox accepts external senders.';\n  }\n}\nreturn { json: { ...src, precheck_result: precheck, precheck_note: note } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "0750c99e-58a4-4d40-a900-a957881ecdb2",
+      "name": "Code — MX Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "414bcf5b-95e4-4ea0-840a-c301c457f84e",
+              "leftValue": "={{ $json.route_type }}",
+              "rightValue": "form",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "33b15577-b183-4026-a803-5b8afa568e7f",
+      "name": "IF — Route Type Form?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.route_value }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "2c3e79b5-68f0-4213-a1b1-5d571a11a6cf",
+      "name": "HTTP — Form URL Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 4 (form) — A reachable form URL (2xx/3xx after redirects) is FORM_LIVE.\n// Errors (4xx/5xx, DNS, timeout) are FORM_DEAD. This checks the page loads;\n// it does not submit the form.\nconst src = $('IF — Route Type Form?').item.json;\nlet precheck = 'FORM_LIVE';\nlet note = 'Form URL reachable.';\nif ($json && $json.error) {\n  precheck = 'FORM_DEAD';\n  note = 'Form URL check failed (HTTP error, DNS failure, or timeout).';\n} else if ($json && typeof $json.statusCode === 'number') {\n  if ($json.statusCode >= 200 && $json.statusCode < 400) { precheck = 'FORM_LIVE'; note = 'Form URL returned HTTP ' + $json.statusCode + '.'; }\n  else { precheck = 'FORM_DEAD'; note = 'Form URL returned HTTP ' + $json.statusCode + '.'; }\n}\nreturn { json: { ...src, precheck_result: precheck, precheck_note: note } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "41a22c94-bb85-448c-a2b9-2f2e9d50a168",
+      "name": "Code — Form Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 4 (referral) — No automated check exists for a referral route.\n// Email/form items already carry their precheck and pass through untouched.\nif ($json.route_type === 'referral') {\n  return { json: { ...$json, precheck_result: 'MANUAL_REFERRAL', precheck_note: 'Referral route — no automated check possible; a human must obtain the introduction.' } };\n}\nreturn { json: $json };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "adeea1cc-2e5e-4c86-b2cb-3de8a4e386f2",
+      "name": "Code — Referral Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the evidence reviewer for a supplier contact-route verification workflow. A human makes every final decision — you never approve contact and you never invent facts.\n\nRules:\n- Judge ONLY from the supplied fields (company, domain, product URL, source URL, packing-location notes, route type/value, notes, pre-check result). Never invent products, locations, or relationships.\n- product_match: STRONG only when the product URL or notes clearly show this company makes or sells the product category the buyer is sourcing; WEAK when the evidence points to a different business; UNCLEAR when the evidence is missing or too thin to tell.\n- packing_location: VERIFIED only when the packing-location notes explicitly state a packing/warehouse location; otherwise UNKNOWN.\n- route_bucket: SUPPLIER_EMAIL when the route is a company/supplier email inbox; FORM_ONLY when the only route is a web form; REFERRAL_NEEDED when the route is a referral or the evidence shows no direct supplier channel.\n- risk_flags: zero or more of ROLE_INBOX (generic sales/info/hello-style inbox), POSSIBLE_INTERNAL_LIST (notes or address suggest an internal or distribution list), PERSONAL_EMAIL (free-mail or personal address that does not match the company domain), NO_SOURCE_EVIDENCE (product URL and source URL both missing).\n- reviewer_summary: one or two sentences a human reviewer can act on. suggested_next_step: one short instruction (e.g. 'Review product page, then approve or reject in the sheet').\n- If evidence is missing, say UNCLEAR / UNKNOWN. Output ONLY via the structured output parser."
+        },
+        "text": "=Company: {{ $json.company_name }}\nDomain: {{ $json.domain }}\nProduct URL: {{ $json.product_url }}\nSource URL (directory listing): {{ $json.source_url }}\nPacking-location notes: {{ $json.packing_location_notes }}\nRoute type: {{ $json.route_type }}\nRoute value: {{ $json.route_value }}\nPre-check result: {{ $json.precheck_result }} — {{ $json.precheck_note }}\nBuyer notes: {{ $json.notes }}"
+      },
+      "id": "457faad5-e6d7-47e7-b945-7fca330a9dda",
+      "name": "AI Agent — Evidence Review",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        3600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "20ebc713-e4ba-4873-8d47-8b455783318e",
+      "name": "OpenAI Chat Model — Evidence Review",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3600,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"product_match\": \"STRONG / WEAK / UNCLEAR\",\n  \"packing_location\": \"VERIFIED / UNKNOWN\",\n  \"route_bucket\": \"SUPPLIER_EMAIL / FORM_ONLY / REFERRAL_NEEDED\",\n  \"risk_flags\": [\"zero or more of: ROLE_INBOX, POSSIBLE_INTERNAL_LIST, PERSONAL_EMAIL, NO_SOURCE_EVIDENCE\"],\n  \"reviewer_summary\": \"one or two sentences for the human reviewer\",\n  \"suggested_next_step\": \"one short next step for the reviewer\"\n}"
+      },
+      "id": "757356ed-65f3-46a7-b755-6deb8cf97601",
+      "name": "Structured Output Parser — Evidence Review",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3840,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 5/6 — Combine the free pre-check with the AI evidence review.\n// VERIFIED needs a passed pre-check AND a strong product match. Everything\n// else waits for human eyes. This workflow never sends anything to suppliers.\nconst src = $('Code — Referral Verdict').item.json;\nconst ai = $json.output || {};\nconst cfg = $('CONFIG — Verification').first().json;\nconst staleDays = parseInt(cfg.staleDays || '90', 10);\nconst today = new Date().toISOString().slice(0, 10);\nconst precheck = src.precheck_result || '';\nconst precheckFailed = (precheck === 'INVALID_MX' || precheck === 'FORM_DEAD');\nconst precheckPassed = (precheck === 'MX_OK' || precheck === 'FORM_LIVE');\nconst productMatch = String(ai.product_match || 'UNCLEAR').trim().toUpperCase();\n\nlet verificationStatus = 'UNVERIFIED';\nif (precheckFailed) verificationStatus = 'INVALID';\nelse if (precheckPassed && productMatch === 'STRONG') verificationStatus = 'VERIFIED';\n\nconst queueStatus = verificationStatus === 'INVALID' ? 'CLOSED_INVALID' : 'QUEUED_REVIEW';\nconst verifiedAt = verificationStatus === 'VERIFIED' ? today : '';\nlet staleAfter = '';\nif (verificationStatus === 'VERIFIED') {\n  const d = new Date(today + 'T00:00:00Z');\n  d.setUTCDate(d.getUTCDate() + staleDays);\n  staleAfter = d.toISOString().slice(0, 10);\n}\nconst flags = Array.isArray(ai.risk_flags) ? ai.risk_flags.join(', ') : String(ai.risk_flags || '');\nconst summary = String(ai.reviewer_summary || '').trim();\nconst nextStep = String(ai.suggested_next_step || '').trim();\n\nreturn { json: {\n  route_key: src.route_key,\n  candidate_id: src.candidate_id,\n  company_name: src.company_name,\n  domain: src.domain,\n  product_url: src.product_url,\n  source_url: src.source_url,\n  route_type: src.route_type,\n  route_value: src.route_value,\n  precheck_result: precheck,\n  product_match: productMatch,\n  packing_location: String(ai.packing_location || 'UNKNOWN').trim().toUpperCase(),\n  route_bucket: String(ai.route_bucket || '').trim().toUpperCase(),\n  risk_flags: flags,\n  reviewer_summary: (summary + (nextStep ? ' Next: ' + nextStep : '')).trim(),\n  verification_status: verificationStatus,\n  verified_at: verifiedAt,\n  stale_after: staleAfter,\n  queue_status: queueStatus,\n  outreach_status: 'NOT_CONTACTED',\n  suppression_reason: verificationStatus === 'INVALID' ? ('Pre-check failed: ' + precheck + '. ' + (src.precheck_note || '')) : '',\n  needs_alternate_route: verificationStatus === 'INVALID' ? 'true' : 'false',\n  last_checked_at: today,\n}};",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "e0bcab4e-5ac3-41ac-ab3d-0a6561bd1d43",
+      "name": "Code — Merge Verdicts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.routesTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "route_key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "route_key": "={{ $json.route_key }}",
+            "company_name": "={{ $json.company_name }}",
+            "domain": "={{ $json.domain }}",
+            "product_url": "={{ $json.product_url }}",
+            "source_url": "={{ $json.source_url }}",
+            "route_type": "={{ $json.route_type }}",
+            "route_value": "={{ $json.route_value }}",
+            "precheck_result": "={{ $json.precheck_result }}",
+            "product_match": "={{ $json.product_match }}",
+            "packing_location": "={{ $json.packing_location }}",
+            "route_bucket": "={{ $json.route_bucket }}",
+            "risk_flags": "={{ $json.risk_flags }}",
+            "reviewer_summary": "={{ $json.reviewer_summary }}",
+            "verification_status": "={{ $json.verification_status }}",
+            "verified_at": "={{ $json.verified_at }}",
+            "stale_after": "={{ $json.stale_after }}",
+            "queue_status": "={{ $json.queue_status }}",
+            "outreach_status": "={{ $json.outreach_status }}",
+            "suppression_reason": "={{ $json.suppression_reason }}",
+            "needs_alternate_route": "={{ $json.needs_alternate_route }}",
+            "last_checked_at": "={{ $json.last_checked_at }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "580faa28-bf49-47b0-8cea-4cadd9ff00c3",
+      "name": "Sheets — Upsert Routes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.candidatesTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "candidate_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "candidate_id": "={{ $('Code — Merge Verdicts').item.json.candidate_id }}",
+            "intake_status": "PROCESSED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "fb7f2706-fdbe-409f-b005-d2ea8188b718",
+      "name": "Sheets — Mark Candidates Processed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "id": "61c93c88-64e2-4201-a65f-be0c80e4d37c",
+      "name": "Merge — Collect Verify Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 7 prep — Collapse all run results into one item and pre-compute the\n// digest aggregates, so the stale sweep reads Routes exactly once.\nconst items = $input.all().map(i => i.json);\nconst counts = items.find(i => i._flow === 'counts') || {};\nlet verdicts = [];\ntry { verdicts = $('Code — Merge Verdicts').all().map(i => i.json); } catch (e) { verdicts = []; }\nconst queued = verdicts.filter(v => v.queue_status === 'QUEUED_REVIEW');\nconst invalid = verdicts.filter(v => v.queue_status === 'CLOSED_INVALID');\nreturn [{ json: {\n  _flow: 'sweep_trigger',\n  candidates_processed: counts.candidates_processed || 0,\n  duplicates_prevented: counts.duplicates_prevented || 0,\n  new_count: counts.new_count || 0,\n  queued_count: queued.length,\n  verified_count: verdicts.filter(v => v.verification_status === 'VERIFIED').length,\n  invalid_count: invalid.length,\n  queued_top: queued.slice(0, 5).map(q => (q.company_name || q.domain) + ' (' + q.route_type + ')').join('; '),\n}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "07f24cb0-bca7-4f2e-bfc8-0c3baf0373f7",
+      "name": "Code — Collapse For Sweep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.routesTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d51f91ce-1547-40a7-8bd3-487e640a6156",
+      "name": "Sheets — Read Routes (Sweep)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5040,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 7/8 — Flip expired VERIFIED routes to STALE, surface SEND_UNKNOWN\n// rows waiting on a human Sent-folder check, and build the review digest.\n// The digest item is always emitted; IF — Send Digest? decides delivery.\nconst cfg = $('CONFIG — Verification').first().json;\nconst agg = $('Code — Collapse For Sweep').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.route_key);\nconst today = new Date().toISOString().slice(0, 10);\n\nconst staleRows = rows.filter(r =>\n  String(r.verification_status || '').trim().toUpperCase() === 'VERIFIED' &&\n  String(r.stale_after || '').trim() !== '' &&\n  String(r.stale_after).slice(0, 10) < today);\nconst sendUnknown = rows.filter(r =>\n  String(r.outreach_status || '').trim().toUpperCase() === 'SEND_UNKNOWN' &&\n  String(r.last_checked_at || '').slice(0, 10) < today);\nconst needsAlternate = rows.filter(r => String(r.needs_alternate_route || '').trim().toLowerCase() === 'true');\n\nconst items = staleRows.map(r => ({ json: {\n  _flow: 'stale_update',\n  route_key: r.route_key,\n  verification_status: 'STALE',\n  queue_status: 'QUEUED_REVIEW',\n  last_checked_at: today,\n}}));\n\nconst lines = [\n  '🔎 <b>Supplier route review digest — ' + today + '</b>',\n  '',\n  '• Candidates processed: ' + (agg.candidates_processed || 0) + ' (' + (agg.new_count || 0) + ' new, ' + (agg.duplicates_prevented || 0) + ' duplicates prevented)',\n  '• Queued for review: ' + (agg.queued_count || 0) + ' (' + (agg.verified_count || 0) + ' verified)',\n];\nif (agg.queued_top) lines.push('• Top queued: ' + agg.queued_top);\nlines.push('• Invalid dropped: ' + (agg.invalid_count || 0));\nlines.push('• Routes gone stale: ' + staleRows.length + (staleRows.length ? ' — re-verify before trusting: ' + staleRows.slice(0, 5).map(r => r.company_name || r.domain).join(', ') : ''));\nlines.push('• SEND_UNKNOWN waiting: ' + sendUnknown.length + (sendUnknown.length ? ' — human Sent-folder check required, retry blocked: ' + sendUnknown.slice(0, 5).map(r => (r.company_name || r.domain) + ' <' + r.route_value + '>').join('; ') : ''));\nif (needsAlternate.length) lines.push('• Alternate route needed: ' + needsAlternate.slice(0, 5).map(r => 'find a form/referral route for ' + (r.company_name || r.domain)).join('; '));\nlines.push('', 'Nothing was sent to suppliers. Approve routes in the Routes tab by setting queue_status to APPROVED_TO_CONTACT.');\n\nconst activity = (agg.candidates_processed || 0) + staleRows.length + sendUnknown.length;\nconst notifyOnZero = String(cfg.notifyOnZeroQueue || 'true').trim().toLowerCase() === 'true';\nitems.push({ json: {\n  _flow: 'digest',\n  digest_message: lines.join('\\n'),\n  send_digest: activity > 0 || notifyOnZero,\n  stale_count: staleRows.length,\n  send_unknown_count: sendUnknown.length,\n}});\nreturn items;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e14e8e22-7413-4bae-8f28-cff117b53fd6",
+      "name": "Code — Stale Sweep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1d5d46d8-85d3-4598-99e4-c660058aeedd",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "stale_update",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "bff203e9-ead0-4868-93ca-c481daad47ff",
+      "name": "IF — Is Stale Update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Verification').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Verification').first().json.routesTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "route_key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "route_key": "={{ $json.route_key }}",
+            "verification_status": "={{ $json.verification_status }}",
+            "queue_status": "={{ $json.queue_status }}",
+            "last_checked_at": "={{ $json.last_checked_at }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "1122154d-2d21-4aac-8a56-2117b6ae0d37",
+      "name": "Sheets — Update Stale Routes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5760,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a37acb51-2f76-4b4d-874a-d0a7c4581229",
+              "leftValue": "={{ $json.send_digest }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.boolean.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "33a3492d-9277-4fc6-b992-52a54b13af3a",
+      "name": "IF — Send Digest?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Verification').first().json.telegramChatId }}",
+        "text": "={{ $json.digest_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "04925c99-d20a-4adf-8ed7-68e99f59d539",
+      "name": "Telegram — Review Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6000,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "(from:mailer-daemon OR from:postmaster OR subject:undeliverable OR subject:\"Delivery Status Notification\")"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail API"
+        }
+      },
+      "id": "86fbfabc-eb91-4716-ad7f-51827a1c3c70",
+      "name": "Gmail — Bounce Watch",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af174651-833d-4aac-bdc3-8e8b02cc85d4",
+              "name": "googleSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "9945824d-4977-47b9-b514-f14ba33d9e3a",
+              "name": "routesTab",
+              "type": "string",
+              "value": "Routes"
+            },
+            {
+              "id": "a00d25d7-7538-4432-9b92-dc89fb63116a",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2405ccba-1356-41f1-9a34-dd5e8added45",
+      "name": "CONFIG — Bounce Watch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collapse to a single item so the Routes read runs exactly once per poll.\nreturn [{ json: { trigger: 'bounce_match' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "60b33ebe-9601-455f-b448-9ec524a50939",
+      "name": "Code — Prepare Bounce Match",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Bounce Watch').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Bounce Watch').first().json.routesTab }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "0a79ea82-37c5-497c-9454-71307db92df6",
+      "name": "Sheets — Read Routes (Bounce)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        1000
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// CHAIN B — Parse delivery-failure mail, match the failed recipient to a\n// Routes row, and decide suppression. Permanent 5.x.x suppresses THAT ROUTE\n// ONLY (5.7.1 usually means an internal list rejecting external senders) and\n// flags the company as needing an alternate route. Transient 4.x.x becomes\n// SEND_UNKNOWN: a human checks Sent + delivery failures before any retry.\nconst routes = $input.all().map(i => i.json).filter(r => r && r.route_key);\nconst msgs = $('Gmail — Bounce Watch').all().map(i => i.json);\nconst today = new Date().toISOString().slice(0, 10);\nconst items = [];\n\nfunction messageText(m) {\n  let t = [m.subject || '', m.text || '', m.snippet || '', m.html || '', m.body || ''].join('\\n');\n  if (m.payload) {\n    try { t += '\\n' + JSON.stringify(m.payload).slice(0, 8000); } catch (e) {}\n  }\n  return t;\n}\nfunction extractCode(text) {\n  let m = text.match(/\\b([45]\\.\\d+\\.\\d+)\\b/);\n  if (m) return m[1];\n  m = text.match(/\\bSMTP;?\\s*(\\d{3})\\b/i);\n  if (m) return m[1];\n  return '';\n}\nfunction extractRecipient(text) {\n  const patterns = [\n    /Final-Recipient:\\s*rfc822;\\s*<?([^\\s<>]+@[^\\s<>]+)>?/i,\n    /wasn't delivered to\\s+<?([^\\s<>]+@[^\\s<>]+)>?/i,\n    /delivery to the following recipient failed[^:]*:\\s*<?([^\\s<>]+@[^\\s<>]+)>?/i,\n    /recipient[^:]*:\\s*<?([^\\s<>]+@[^\\s<>]+)>?/i,\n  ];\n  for (const p of patterns) {\n    const m = text.match(p);\n    if (m) return m[1].replace(/[.,;]+$/, '').toLowerCase();\n  }\n  const all = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g) || [];\n  const cleaned = all.map(a => a.toLowerCase()).filter(a =>\n    !a.includes('mailer-daemon') && !a.includes('postmaster') && !a.includes('noreply') && !a.includes('no-reply'));\n  const matched = cleaned.find(a => routes.some(r => String(r.route_value || '').trim().toLowerCase() === a));\n  return matched || cleaned[0] || '';\n}\n\nfor (const m of msgs) {\n  const text = messageText(m);\n  const code = extractCode(text);\n  const recipient = extractRecipient(text);\n  if (!code && !recipient) continue;\n  if (!recipient) {\n    items.push({ json: { matched: false, alert_message: '📬 <b>Bounce mail needs a manual look</b>\\n\\nA delivery-failure message arrived but no failed recipient could be parsed (SMTP code: ' + (code || 'none found') + '). Check the Gmail inbox and update the Routes tab by hand if a supplier route is affected.' } });\n    continue;\n  }\n  const route = routes.find(r => String(r.route_type || '').trim().toLowerCase() === 'email' && String(r.route_value || '').trim().toLowerCase() === recipient);\n  if (!route) {\n    items.push({ json: { matched: false, alert_message: '📬 <b>Unmatched bounce</b>\\n\\nFailed recipient: <code>' + recipient + '</code>\\nSMTP code: ' + (code || 'none parsed') + '\\nNo Routes row matches this address — nothing was suppressed. If this was a supplier send, add or correct the route in the Routes tab.' } });\n    continue;\n  }\n  const permanent = code.startsWith('5');\n  const transient = code.startsWith('4');\n  if (permanent) {\n    let reason = 'Hard bounce ' + code + ' permanent failure on ' + today + ' — route suppressed.';\n    if (code === '5.1.1') reason = 'Hard bounce 5.1.1 user unknown on ' + today + ' — address does not exist; route suppressed.';\n    if (code === '5.7.1') reason = 'Hard bounce 5.7.1 policy rejection on ' + today + ' — likely an internal distribution list that rejects external senders; this route only suppressed.';\n    items.push({ json: {\n      matched: true,\n      route_key: route.route_key,\n      verification_status: 'INVALID',\n      queue_status: 'SUPPRESSED',\n      outreach_status: 'BOUNCED',\n      suppression_reason: reason,\n      needs_alternate_route: 'true',\n      last_checked_at: today,\n      alert_message: '🚫 <b>Supplier route suppressed</b>\\n\\nCompany: ' + (route.company_name || route.domain) + '\\nRoute: <code>' + recipient + '</code>\\nSMTP: ' + code + '\\n' + reason + '\\n\\nOnly this route was suppressed — the company was not. Next step: find a form/referral route for ' + (route.company_name || route.domain) + ' and add it as a new candidate.',\n    }});\n  } else if (transient) {\n    items.push({ json: {\n      matched: true,\n      route_key: route.route_key,\n      verification_status: String(route.verification_status || 'UNVERIFIED'),\n      queue_status: 'QUEUED_REVIEW',\n      outreach_status: 'SEND_UNKNOWN',\n      suppression_reason: String(route.suppression_reason || ''),\n      needs_alternate_route: String(route.needs_alternate_route || 'false'),\n      last_checked_at: today,\n      alert_message: '⏳ <b>Uncertain send — SEND_UNKNOWN</b>\\n\\nCompany: ' + (route.company_name || route.domain) + '\\nRoute: <code>' + recipient + '</code>\\nSMTP: ' + code + ' (transient)\\n\\nDo not retry yet. Check your Sent folder and delivery failures first: if the original message went through, set outreach_status to SENT in the Routes tab; if it failed, a human decides the next step. Retry is blocked until then.',\n    }});\n  } else {\n    items.push({ json: { matched: false, alert_message: '📬 <b>Bounce mail needs a manual look</b>\\n\\nFailed recipient: <code>' + recipient + '</code> matches ' + (route.company_name || route.domain) + ', but no SMTP status code could be parsed. Nothing was changed — check the message in Gmail and update the Routes tab by hand.' } });\n  }\n}\nreturn items;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b0965029-f9f3-4dc9-abc6-e78d6fa8579f",
+      "name": "Code — Parse Bounce",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b064d7ec-eccf-4e5d-ae23-e616dbb0fb84",
+              "leftValue": "={{ $json.matched }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.boolean.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "c97d57ad-3127-419d-84e2-f96acc785833",
+      "name": "IF — Bounce Matched?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Bounce Watch').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Bounce Watch').first().json.routesTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "route_key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "route_key": "={{ $json.route_key }}",
+            "verification_status": "={{ $json.verification_status }}",
+            "queue_status": "={{ $json.queue_status }}",
+            "outreach_status": "={{ $json.outreach_status }}",
+            "suppression_reason": "={{ $json.suppression_reason }}",
+            "needs_alternate_route": "={{ $json.needs_alternate_route }}",
+            "last_checked_at": "={{ $json.last_checked_at }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "d8df55e2-de69-4f08-a507-49cb8f30a809",
+      "name": "Sheets — Update Route (Bounce)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Bounce Watch').first().json.telegramChatId }}",
+        "text": "={{ $json.alert_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "5f3e8c0d-a409-4c71-b20a-c06d3a0bb83e",
+      "name": "Telegram — Bounce Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        1000
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Verify Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Verification": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Candidates": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize & Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize & Key": {
+      "main": [
+        [
+          {
+            "node": "Code — Prepare Routes Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Prepare Routes Read": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Routes (Verify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Routes (Verify)": {
+      "main": [
+        [
+          {
+            "node": "Code — Split New vs Known",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Split New vs Known": {
+      "main": [
+        [
+          {
+            "node": "IF — Is Route Item?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Is Route Item?": {
+      "main": [
+        [
+          {
+            "node": "IF — Route Type Email?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — Collect Verify Results",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Code — Run Marker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Run Marker": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Verify Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Route Type Email?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — DNS MX Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Route Type Form?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — DNS MX Lookup": {
+      "main": [
+        [
+          {
+            "node": "Code — MX Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — MX Verdict": {
+      "main": [
+        [
+          {
+            "node": "IF — Route Type Form?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Route Type Form?": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Form URL Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Referral Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Form URL Check": {
+      "main": [
+        [
+          {
+            "node": "Code — Form Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Form Verdict": {
+      "main": [
+        [
+          {
+            "node": "Code — Referral Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Referral Verdict": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Evidence Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Evidence Review": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge Verdicts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Evidence Review": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Evidence Review",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Evidence Review": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Evidence Review",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge Verdicts": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Upsert Routes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Upsert Routes": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Mark Candidates Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Mark Candidates Processed": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Verify Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — Collect Verify Results": {
+      "main": [
+        [
+          {
+            "node": "Code — Collapse For Sweep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Collapse For Sweep": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Routes (Sweep)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Routes (Sweep)": {
+      "main": [
+        [
+          {
+            "node": "Code — Stale Sweep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Stale Sweep": {
+      "main": [
+        [
+          {
+            "node": "IF — Is Stale Update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Is Stale Update?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Stale Routes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Send Digest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Send Digest?": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Review Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Gmail — Bounce Watch": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Bounce Watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Bounce Watch": {
+      "main": [
+        [
+          {
+            "node": "Code — Prepare Bounce Match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Prepare Bounce Match": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Routes (Bounce)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Routes (Bounce)": {
+      "main": [
+        [
+          {
+            "node": "Code — Parse Bounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Parse Bounce": {
+      "main": [
+        [
+          {
+            "node": "IF — Bounce Matched?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Bounce Matched?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Route (Bounce)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram — Bounce Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Route (Bounce)": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Bounce Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

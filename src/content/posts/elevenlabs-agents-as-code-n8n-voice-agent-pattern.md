@@ -115,4 +115,4 @@ Through webhook tools. The agent definition points a tool at an n8n Webhook node
 4. **Schema changes reach live clients instantly.** Ship incompatible tool changes under a new tool name, and retire the old one after clients move.
 5. **Let the agent talk and n8n act.** Webhook tools into n8n, writes behind an approval gate, and test calls you actually listen to — validation checks structure, not sound.
 
-Next step: take one existing dashboard agent, pull it into a git project with `agents.pull()`, and run validation in CI for a week before you push anything. That tells you whether your team's changes are frequent enough to earn the code workflow.
+Next step: take one existing dashboard agent, pull it into a git project with `agents.pull()`, and run validation in CI for a week before you push anything. That tells you whether your team's changes are frequent enough to earn the code workflow. For the input side of the same problem — a spoken instruction that can start work — see [how Claude Quick Write's voice tasks get gated in n8n](/blog/claude-quick-write-voice-tasks-n8n-approval-gate-pattern/).

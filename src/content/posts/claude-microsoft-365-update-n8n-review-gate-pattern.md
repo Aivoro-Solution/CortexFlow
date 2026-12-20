@@ -131,4 +131,4 @@ No — n8n cannot read Claude's in-app sidebar or clear its redline list. The wo
 4. **Approve slide one before the parallel build.** The first slide is the style guide for the deck; a flaw there multiplies.
 5. **Telemetry is content.** The OpenTelemetry stream carries prompts and tool data unredacted — set Purview exclusions first and treat the collector as a document store.
 
-Next step: pick one recurring Microsoft 365 flow — contract redlines or meeting follow-ups — and rebuild it on the table above, with the approval gate named before the first Claude edit is made. If the flow has no named approver, that is the first thing to fix.
+Next step: pick one recurring Microsoft 365 flow — contract redlines or meeting follow-ups — and rebuild it on the table above, with the approval gate named before the first Claude edit is made. If the flow has no named approver, that is the first thing to fix. The same gate-first design now runs Anthropic's proactive agent too: [Claude Duet switched on for Team plans on December 17](/blog/claude-duet-team-default-on-n8n-approval-gate-pattern/), and its four-tier approval model is the fuller version of the pattern above.

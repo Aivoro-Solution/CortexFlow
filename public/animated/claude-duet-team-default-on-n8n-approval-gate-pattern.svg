@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <rect x="60" y="300" width="680" height="10" fill="none" stroke="#111111" stroke-width="3"/>
+  <rect x="60" y="326" width="680" height="4" fill="#111111"/>
+  <g stroke="#111111" stroke-width="2">
+    <line x1="100" y1="310" x2="100" y2="326"/><line x1="180" y1="310" x2="180" y2="326"/>
+    <line x1="260" y1="310" x2="260" y2="326"/><line x1="340" y1="310" x2="340" y2="326"/>
+    <line x1="420" y1="310" x2="420" y2="326"/><line x1="500" y1="310" x2="500" y2="326"/>
+    <line x1="580" y1="310" x2="580" y2="326"/><line x1="660" y1="310" x2="660" y2="326"/>
+  </g>
+  <!-- check-in drum -->
+  <g>
+    <circle cx="150" cy="180" r="62" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <circle cx="150" cy="180" r="48" fill="none" stroke="#111111" stroke-width="1.5"/>
+    <g stroke="#111111" stroke-width="2">
+      <line x1="150" y1="122" x2="150" y2="134"/><line x1="150" y1="226" x2="150" y2="238"/>
+      <line x1="92" y1="180" x2="104" y2="180"/><line x1="196" y1="180" x2="208" y2="180"/>
+      <line x1="109" y1="139" x2="118" y2="148"/><line x1="182" y1="212" x2="191" y2="221"/>
+      <line x1="191" y1="139" x2="182" y2="148"/><line x1="118" y1="212" x2="109" y2="221"/>
+    </g>
+    <circle cx="198" cy="132" r="6" fill="#FF4D00"/>
+    <g>
+      <line x1="150" y1="180" x2="150" y2="138" stroke="#111111" stroke-width="4"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 150 180" to="360 150 180" dur="48s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="150" cy="180" r="7" fill="#111111"/>
+    <rect x="132" y="242" width="36" height="58" fill="none" stroke="#111111" stroke-width="3"/>
+  </g>
+  <!-- classifier arch -->
+  <g stroke="#111111" stroke-width="4" fill="none">
+    <line x1="330" y1="300" x2="330" y2="170"/>
+    <line x1="410" y1="300" x2="410" y2="170"/>
+    <line x1="322" y1="170" x2="418" y2="170"/>
+  </g>
+  <rect x="352" y="170" width="36" height="26" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+  <circle cx="370" cy="210" r="5" fill="#FF4D00">
+    <animate attributeName="opacity" values="1;0.25;1" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <!-- gate + stamp -->
+  <g>
+    <rect x="520" y="120" width="120" height="16" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+    <line x1="532" y1="136" x2="532" y2="300" stroke="#111111" stroke-width="4"/>
+    <line x1="628" y1="136" x2="628" y2="300" stroke="#111111" stroke-width="4"/>
+    <g>
+      <rect x="556" y="150" width="48" height="34" fill="#FFFDF5" stroke="#111111" stroke-width="4"/>
+      <line x1="580" y1="136" x2="580" y2="150" stroke="#111111" stroke-width="3"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 26;0 26;0 0" keyTimes="0;0.45;0.6;1" dur="12s" repeatCount="indefinite"/>
+    </g>
+    <rect x="518" y="252" width="124" height="12" fill="#111111"/>
+  </g>
+  <!-- moving cards -->
+  <g>
+    <rect x="-70" y="264" width="58" height="36" fill="#FFFDF5" stroke="#111111" stroke-width="3">
+      <animateTransform attributeName="transform" type="translate" values="0 0;760 0" dur="36s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <g>
+    <rect x="-70" y="264" width="58" height="36" fill="#FFFDF5" stroke="#111111" stroke-width="3">
+      <animateTransform attributeName="transform" type="translate" values="0 0;760 0" dur="36s" begin="-12s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <!-- stopped send card at the gate -->
+  <g>
+    <rect x="458" y="264" width="58" height="36" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <line x1="468" y1="276" x2="506" y2="276" stroke="#111111" stroke-width="2"/>
+    <line x1="468" y1="288" x2="496" y2="288" stroke="#111111" stroke-width="2"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;3 0;0 0" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <!-- passed card -->
+  <g>
+    <rect x="660" y="264" width="58" height="36" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <circle cx="689" cy="282" r="9" fill="none" stroke="#111111" stroke-width="2.5"/>
+    <circle cx="689" cy="282" r="2.5" fill="#111111"/>
+  </g>
+  <!-- blocked cage -->
+  <g stroke="#111111" stroke-width="3" fill="none">
+    <rect x="668" y="356" width="96" height="64"/>
+    <line x1="688" y1="356" x2="688" y2="420"/><line x1="708" y1="356" x2="708" y2="420"/>
+    <line x1="728" y1="356" x2="728" y2="420"/><line x1="748" y1="356" x2="748" y2="420"/>
+  </g>
+  <rect x="694" y="382" width="44" height="26" fill="#FFFDF5" stroke="#111111" stroke-width="2.5"/>
+  <rect x="708" y="344" width="16" height="14" fill="#FFFDF5" stroke="#111111" stroke-width="2.5"/>
+</svg>

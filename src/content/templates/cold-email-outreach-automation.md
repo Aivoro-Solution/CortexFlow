@@ -47,3 +47,4 @@ Compliance note: only email people you have permission to contact, always includ
 - **Rewrite the email** — edit the template in *Compose Email* to match your voice and offer (keep the unsubscribe link in place).
 - **Personalize deeper** — add more lead columns (for example `industry` or `pain_point`) and reference them in the *Write First Line (AI)* prompt.
 - **Catch replies fast** — add a Gmail Trigger chain that flags replies in Slack, so your team responds within hours instead of days.
+- **Verify addresses before you send** — a published inbox is not a verified one: internal lists can reject external senders with a 5.7.1 bounce. Run new contacts through our [supplier contact route verifier](/templates/supplier-contact-route-verifier/) first — free MX and form checks, a deduped review queue, and bounce suppression — so dead routes never reach this workflow's send step.

@@ -114,4 +114,4 @@ Every model change. The goldilocks zone of structure moves from generation to ge
 3. **Boundaries stay, patches get re-tested.** Approvals, hard caps, final checks, and boundary-enforcing tools are controls; "double-check" and forced delegation are patches.
 4. **Audit on every model change.** Inventory each rule's original weakness, remove one patch at a time, and keep the change only if score holds and cost drops.
 
-Next: pick your busiest n8n agent, run Step 1 on its system message today, and test removing the first rule whose reason nobody remembers.
+Next: pick your busiest n8n agent, run Step 1 on its system message today, and test removing the first rule whose reason nobody remembers. For the approval side of the same audit — which checks are boundaries and which are fatigue-generating patches — see [how Claude Duet's four approval tiers sort actions](/blog/claude-duet-team-default-on-n8n-approval-gate-pattern/) before adding another prompt to your harness.

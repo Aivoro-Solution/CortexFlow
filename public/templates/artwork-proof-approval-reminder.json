@@ -1,0 +1,2058 @@
+{
+  "name": "Artwork Proof Approval Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎨 ARTWORK PROOF APPROVAL REMINDER\n**What it does:** Every day it reads your Orders sheet (one row per custom artwork order) → sweeps claimed-but-unsent reminders older than 1 hour into `CLAIM_STUCK` for a human check → picks orders still waiting for proof approval whose last reminder was at least 2 days ago → **claims the row first** (run ID written before anything is sent, then re-read and verified) → checks a dedupe key (`order_no::r<revision>::rem<n>`) against the Reminder_Log tab → an AI drafts one polite reminder email (it never decides to send) → sends via Gmail → only on an accepted send does it log the dedupe key, store the provider message ID, and increment the reminder count. After 3 reminders the order is flagged `NEEDS_HUMAN`. A webhook chain records approve / request-changes decisions and stops reminders for superseded revisions.\n\n**You'll need:**\n- Google Sheets (two tabs: Orders + Reminder_Log — exact headers in the guide)\n- Gmail account that sends the reminders\n- OpenAI API key (platform.openai.com/api-keys) — model gpt-4o-mini\n- Telegram bot token + chat ID (@BotFather → /newbot)\n- A way to call the status webhook (your proof page buttons, a form, or another workflow)\n\n**Status flow:** `WAITING_APPROVAL` → `CLAIMED` → `REMINDED` → (next round) `WAITING_APPROVAL`… · side states `APPROVED`, `REVISION_REQUESTED`, `NEEDS_HUMAN`, `CLAIM_STUCK`",
+        "height": 380,
+        "width": 6400,
+        "color": 5
+      },
+      "id": "145798ba-97ed-4cb8-9f9e-07b292320c43",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Daily trigger + config\n`Daily Reminder Trigger` runs once a day at 09:00 (`Run Reminders Now (Manual)` runs the same path on demand). `CONFIG — Reminders` holds every editable value: sheet ID, tab names, `reminderIntervalDays` (2), `maxReminders` (3), `claimStaleHours` (1), `maxPerRun`, sender/business name, the status-webhook URL used in email links, Telegram chat.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "ea35dbb4-c948-46e8-9f54-a3f29038f564",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Sweep stuck claims, select due reminders\nReads Orders. Rows stuck in `CLAIMED` for over `claimStaleHours` with no provider message ID become `CLAIM_STUCK` — listed for a human, **never blind re-sent**. Rows `WAITING_APPROVAL`/`REMINDED` whose last reminder (or proof-sent date) is at least `reminderIntervalDays` old are due; rows at the reminder cap become `NEEDS_HUMAN`. Each due row gets its dedupe key `order_no::r<revision>::rem<n>` and this run's ID. A summary item always flows on, so the digest reports even on zero-activity days.",
+        "height": 420,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "765889bf-86b0-4bb9-bbbd-989dad730e89",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Claim first, then verify ownership\nGoogle Sheets has no lock, so the workflow **claims before it sends**: `Sheets — Claim Reminder` writes `status=CLAIMED`, `reminder_claimed_at` and `claim_run_id`. The sheet is then re-read and `Code — Verify Claim Ownership` keeps only rows still carrying **this run's ID** and still `CLAIMED` — if a customer approved in the meantime (Chain B), the row drops out here. Losing a claim is counted, never forced.",
+        "height": 420,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "b7bccf13-6818-4960-9e9e-b9e63e86185c",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — Dedupe gate (Reminder_Log)\nReads the Reminder_Log tab and blocks any dedupe key already logged — that exact reminder (this order, this revision, this reminder number) was already sent. Blocked rows have their claim cleared and return to `WAITING_APPROVAL` untouched. Deterministic code owns this gate; the AI never sees a duplicate.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "d4702178-8363-4525-bf31-b96bfe2e0da1",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — AI drafts the email (never decides to send)\n`AI Agent — Draft Reminder Email` (gpt-4o-mini, structured output: `subject`, `body`, `tone_notes`) writes one polite, personalized reminder using only the order fields supplied. `Code — Merge Draft & Final Gate` re-checks email, dedupe key, claim and reminder cap deterministically — a failed gate clears the claim and nothing is sent.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "c4d543d4-a7a6-4969-9fed-a3d1ee8c5a8e",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — Send, then log only on accepted\n`Gmail — Send Reminder Email` sends the draft. `Code — Verify Send Result` counts only a returned provider message ID as sent: accepted sends append the dedupe key to Reminder_Log and flip the order to `REMINDED` (count +1, claim cleared, message ID stored). An unknown result parks the row in `CLAIM_STUCK` — check your Sent folder before touching it; the workflow never auto-retries an uncertain send.",
+        "height": 420,
+        "width": 1240,
+        "color": 4
+      },
+      "id": "8b4c3236-a47e-4d01-9f4d-e8fe48a1e29d",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5180,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 7 — Run digest\nOne Telegram digest per run: orders scanned, reminders sent, duplicates blocked, claims lost, gate-blocked, send-unknown, stuck claims, needs-human. Zero-activity runs still report when `notifyOnZero` is true — a quiet day must be distinguishable from a broken run.",
+        "height": 420,
+        "width": 980,
+        "color": 4
+      },
+      "id": "d65a5c9e-5034-48e9-a907-5564f659c09d",
+      "name": "STICKY — STEP 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6420,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## CHAIN B — Proof status webhook (approve / request changes)\n`Webhook — Proof Status Update` (POST `proof-status`) receives `{order_no, revision, action, approver}`. Decisions for a superseded revision are ignored as stale; approvals record approver + version + timestamp and stop all reminders; a revision request clears the claim and resets the reminder round so the new proof starts fresh once you set the new revision, proof link and `WAITING_APPROVAL`.",
+        "height": 300,
+        "width": 2120,
+        "color": 4
+      },
+      "id": "10586a36-721f-4020-b571-52b76603b30d",
+      "name": "STICKY — CHAIN B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "ffea6b2c-d278-4a2c-acf0-fec84bc5a3e5",
+      "name": "Daily Reminder Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "07456b8a-a773-43f1-af4f-1dfd9da2c56c",
+      "name": "Run Reminders Now (Manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04cb1bfe-44e0-4ca5-8e42-13bd67a0f08e",
+              "name": "googleSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "27728353-6276-43fd-8439-0e9836bad8f9",
+              "name": "ordersTab",
+              "type": "string",
+              "value": "Orders"
+            },
+            {
+              "id": "edc09eb7-06a0-4573-971f-7c927a94b858",
+              "name": "reminderLogTab",
+              "type": "string",
+              "value": "Reminder_Log"
+            },
+            {
+              "id": "3518983d-e433-4b04-8718-43c8c9740fac",
+              "name": "reminderIntervalDays",
+              "type": "string",
+              "value": "2"
+            },
+            {
+              "id": "cb0c0750-7b13-43c1-b5bd-388644286b10",
+              "name": "maxReminders",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "5971febd-0d42-43f0-926d-62144212fb58",
+              "name": "claimStaleHours",
+              "type": "string",
+              "value": "1"
+            },
+            {
+              "id": "1a27945f-a66c-46c2-ad26-64c4c86023b5",
+              "name": "maxPerRun",
+              "type": "string",
+              "value": "25"
+            },
+            {
+              "id": "c330a5d1-f779-44eb-a9d4-bd11efc3b847",
+              "name": "senderName",
+              "type": "string",
+              "value": "PASTE_YOUR_SENDER_NAME"
+            },
+            {
+              "id": "6bb064a3-7bb7-4bd0-8757-16080f00f4de",
+              "name": "businessName",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "6d882db0-bb63-4d3c-8faf-c350033b4770",
+              "name": "statusWebhookUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_N8N_BASE_URL/webhook/proof-status"
+            },
+            {
+              "id": "91ab1cca-1f2a-49cd-87a3-eac57dde1bf8",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "e8be5ad9-31eb-455a-8f44-1e6ebc998cb9",
+              "name": "notifyOnZero",
+              "type": "string",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1b18ed67-a2b6-4d48-a8a7-2b47c7026b56",
+      "name": "CONFIG — Reminders",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 1 — Emit one marker item per run so the final digest always fires,\n// even when zero orders are due. The run ID is the claim ownership token.\nconst now = new Date();\nconst runId = 'run-' + now.toISOString().replace(/[:.]/g, '-') + '-' + Math.random().toString(36).slice(2, 8);\nreturn [{ json: { _flow: 'marker', run_id: runId, started_at: now.toISOString() } }];"
+      },
+      "id": "aee66dbc-c95c-47e4-a9b6-a3172e4257c3",
+      "name": "Code — Run Marker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {}
+      },
+      "id": "b2294c34-7567-4d03-b50d-bb5aed9e1e39",
+      "name": "Sheets — Read Orders (Run)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 2 — Sweep stuck claims first, then select due reminders.\n// Deterministic: this code (not the AI) decides who gets reminded.\nconst cfg = $('CONFIG — Reminders').first().json;\nlet runId = '';\ntry { runId = $('Code — Run Marker').first().json.run_id; } catch (e) { runId = 'run-' + Date.now(); }\nconst intervalDays = parseFloat(cfg.reminderIntervalDays || '2');\nconst maxReminders = parseInt(cfg.maxReminders || '3', 10);\nconst staleHours = parseFloat(cfg.claimStaleHours || '1');\nconst maxPerRun = parseInt(cfg.maxPerRun || '25', 10);\nconst now = new Date();\nconst DAY = 86400000, HOUR = 3600000;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.order_no);\n\nconst out = [];\nlet stuck = 0, due = 0, needsHuman = 0, inFlight = 0, scanned = 0;\nfor (const r of rows) {\n  scanned++;\n  const status = String(r.status || '').trim().toUpperCase();\n  const count = parseInt(r.reminder_count || '0', 10) || 0;\n  const revision = parseInt(r.revision || '1', 10) || 1;\n  // Stuck claim sweep: claimed long ago, no provider message ID recorded.\n  if (status === 'CLAIMED') {\n    const claimedAt = r.reminder_claimed_at ? new Date(r.reminder_claimed_at) : null;\n    const ageH = claimedAt ? (now - claimedAt) / HOUR : Infinity;\n    if (ageH >= staleHours && !String(r.provider_message_id || '').trim()) {\n      stuck++;\n      out.push({ json: { ...r, _flow: 'stuck', run_id: runId, stuck_age_hours: Math.round(ageH * 10) / 10 } });\n    } else { inFlight++; }\n    continue;\n  }\n  if (status !== 'WAITING_APPROVAL' && status !== 'REMINDED') continue;\n  if (count >= maxReminders) {\n    needsHuman++;\n    out.push({ json: { ...r, _flow: 'needs_human', run_id: runId, reminder_count_num: count } });\n    continue;\n  }\n  const base = r.last_reminder_date ? new Date(r.last_reminder_date) : (r.proof_sent_at ? new Date(r.proof_sent_at) : null);\n  if (!base || isNaN(base)) continue; // no proof-sent date: not remindable yet\n  const ageDays = (now - base) / DAY;\n  if (ageDays < intervalDays) continue;\n  if (due >= maxPerRun) continue;\n  due++;\n  const reminderNumber = count + 1;\n  out.push({ json: { ...r, _flow: 'due', run_id: runId, revision_num: revision, reminder_count_num: count,\n    reminder_number: reminderNumber, dedupe_key: r.order_no + '::r' + revision + '::rem' + reminderNumber,\n    days_waiting: Math.round(ageDays * 10) / 10 } });\n}\nout.push({ json: { _flow: 'summary', run_id: runId, scanned, stuck_count: stuck, due_count: due,\n  needs_human_count: needsHuman, in_flight_count: inFlight, run_date: now.toISOString().slice(0, 10) } });\nreturn out;"
+      },
+      "id": "175048ac-00d4-43ef-8108-3edeed97be35",
+      "name": "Code — Sweep Stuck Claims & Select Due",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f4cd5826-8e66-4d62-8280-8250f411403a",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "stuck",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "88136032-965e-45bc-a30d-278ab4d7f132",
+      "name": "IF — Is Stuck Claim?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "CLAIM_STUCK",
+            "notes": "=Claimed at {{ $json.reminder_claimed_at }} (run {{ $json.claim_run_id }}) with no provider message ID after {{ $json.stuck_age_hours }}h. Check the Sent folder before touching this row — do not blind re-send. Flagged {{ $now.toISO() }}."
+          }
+        }
+      },
+      "id": "eba2334c-6c81-4198-b4b5-34ef006235ad",
+      "name": "Sheets — Mark CLAIM_STUCK",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        180
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c5f6f309-b824-4736-8cf4-529048211aae",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "due",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "34c943f8-0955-4dcd-a7c0-583410bfe8e5",
+      "name": "IF — Is Due Reminder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "CLAIMED",
+            "reminder_claimed_at": "={{ $now.toISO() }}",
+            "claim_run_id": "={{ $json.run_id }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "notes": "=Claimed by {{ $json.run_id }} at {{ $now.toISO() }} BEFORE sending reminder {{ $json.reminder_number }} (key {{ $json.dedupe_key }})."
+          }
+        }
+      },
+      "id": "ab9ce686-6dbc-4a07-aa5d-620a843ed5a5",
+      "name": "Sheets — Claim Reminder",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        380
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {}
+      },
+      "id": "7b6d173f-9ad4-41fd-ba29-72537d330f7e",
+      "name": "Sheets — Read Orders (Claim Verify)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        380
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 3 — Re-read after claiming: keep only rows still carrying THIS run's ID\n// and still CLAIMED. A customer approval landing mid-run (Chain B) drops the row here.\nconst dueItems = $('Code — Sweep Stuck Claims & Select Due').all().map(i => i.json).filter(j => j._flow === 'due');\nconst rows = $input.all().map(i => i.json).filter(r => r && r.order_no);\nconst byOrder = {};\nfor (const r of rows) byOrder[r.order_no] = r;\nconst out = [];\nfor (const d of dueItems) {\n  const row = byOrder[d.order_no];\n  const stillMine = row && String(row.status || '').toUpperCase() === 'CLAIMED' && String(row.claim_run_id || '') === d.run_id;\n  if (stillMine) {\n    out.push({ json: { ...d, _flow: 'verified', customer_email: row.customer_email || d.customer_email, proof_link: row.proof_link || d.proof_link } });\n  } else {\n    out.push({ json: { ...d, _flow: 'claim_lost', current_status: row ? String(row.status || '') : 'ROW_NOT_FOUND' } });\n  }\n}\nreturn out;"
+      },
+      "id": "ac07bf62-f5e5-4876-8bfc-7b5e10f14000",
+      "name": "Code — Verify Claim Ownership",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ab0079ee-f2a4-4fd7-bcde-83bb058550d4",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "verified",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "d933bd7c-2b11-4ebd-8559-03488c04eca9",
+      "name": "IF — Claim Verified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.reminderLogTab }}"
+        },
+        "options": {}
+      },
+      "id": "a6ae3557-5f47-42b4-9562-c339f3fb4f9a",
+      "name": "Sheets — Read Reminder_Log (Dedupe)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        380
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 4 — Block any dedupe key already in Reminder_Log: that exact reminder\n// (order + revision + reminder number) was already sent. Code owns this gate.\nconst verified = $('Code — Verify Claim Ownership').all().map(i => i.json).filter(j => j._flow === 'verified');\nconst logRows = $input.all().map(i => i.json).filter(r => r && r.dedupe_key);\nconst sentKeys = new Set(logRows.map(r => String(r.dedupe_key).trim()));\nconst out = [];\nfor (const v of verified) {\n  if (sentKeys.has(String(v.dedupe_key).trim())) {\n    out.push({ json: { ...v, _flow: 'duplicate_blocked' } });\n  } else {\n    out.push({ json: { ...v, _flow: 'send' } });\n  }\n}\nreturn out;"
+      },
+      "id": "4e367db0-9992-464b-b498-535d952649a7",
+      "name": "Code — Dedupe Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b8f414ec-5b43-41a0-88d7-a39d0cd2b142",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "duplicate_blocked",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "96db1b3e-41c9-4fcd-ba67-100c2d0717a1",
+      "name": "IF — Duplicate Key?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "WAITING_APPROVAL",
+            "reminder_claimed_at": "",
+            "claim_run_id": "",
+            "notes": "=Duplicate blocked {{ $now.toISO() }}: key {{ $json.dedupe_key }} already in Reminder_Log. Claim cleared, nothing sent."
+          }
+        }
+      },
+      "id": "bd85008c-c9d3-45dd-a2d7-9690ec392549",
+      "name": "Sheets — Clear Claim (Duplicate)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        260
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Order number: {{ $json.order_no }}\nCustomer name: {{ $json.customer_name }}\nArtwork proof link: {{ $json.proof_link }}\nProof revision: r{{ $json.revision_num }}\nReminder number: {{ $json.reminder_number }} of {{ $('CONFIG — Reminders').first().json.maxReminders }}\nDays waiting for approval: {{ $json.days_waiting }}\nApprove link: {{ $('CONFIG — Reminders').first().json.statusWebhookUrl }}?order_no={{ $json.order_no }}&revision={{ $json.revision_num }}&action=approve\nRequest-changes link: {{ $('CONFIG — Reminders').first().json.statusWebhookUrl }}?order_no={{ $json.order_no }}&revision={{ $json.revision_num }}&action=request_changes\nSender name: {{ $('CONFIG — Reminders').first().json.senderName }}\nBusiness name: {{ $('CONFIG — Reminders').first().json.businessName }}",
+        "options": {
+          "systemMessage": "=You draft ONE polite reminder email for a custom artwork order whose proof is waiting for customer approval. You only write text — you never decide whether an email is sent, and you never invent facts.\n\nRules:\n- Use ONLY the supplied fields. Never invent prices, dates, deadlines, discounts or production promises.\n- subject: short, includes the order number, no ALL-CAPS, no urgency tricks.\n- body: plain text, warm and brief (under 120 words). Greet the customer by name if supplied. Reference the order number, the proof revision, and how long the proof has been waiting. Include the proof link exactly as supplied, then the approve link and the request-changes link exactly as supplied, each on its own line with a short label. Say clearly that production starts after approval, and that requesting changes is welcome. If this is reminder 2 or later, acknowledge the earlier note gently without guilt-tripping. Sign off with the sender name and business name exactly as supplied.\n- tone_notes: one short sentence describing the tone choices you made, for the shop owner's records.\n- Output ONLY via the structured output parser."
+        }
+      },
+      "id": "308780b9-8539-4376-8e0a-a2dd973fb656",
+      "name": "AI Agent — Draft Reminder Email",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "bab53cf7-46ff-43af-a613-a7fe8959d626",
+      "name": "OpenAI Chat Model — Reminder Draft",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        680
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"subject\": \"short email subject including the order number\",\n  \"body\": \"plain-text email body under 120 words with proof, approve and request-changes links\",\n  \"tone_notes\": \"one sentence on the tone choices, for the owner's records\"\n}"
+      },
+      "id": "d2e2309d-af3d-484f-bf08-f0a56f9d0f33",
+      "name": "Structured Output Parser — Reminder Draft",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 5 — Merge the AI draft onto the order and re-run every deterministic\n// gate. The AI drafted text only; this code decides whether sending may proceed.\nconst cfg = $('CONFIG — Reminders').first().json;\nconst maxReminders = parseInt(cfg.maxReminders || '3', 10);\nconst sendItems = $('Code — Dedupe Gate').all().map(i => i.json).filter(j => j._flow === 'send');\nconst drafts = $input.all().map(i => i.json);\nconst out = [];\ndrafts.forEach((d, idx) => {\n  const src = sendItems[idx] || {};\n  const o = (d && d.output) || {};\n  const problems = [];\n  if (!src.order_no) problems.push('missing order_no');\n  if (!String(src.customer_email || '').includes('@')) problems.push('missing customer_email');\n  if (!src.dedupe_key) problems.push('missing dedupe_key');\n  if ((src.reminder_number || 0) > maxReminders) problems.push('reminder cap exceeded');\n  if (!o.subject || !o.body) problems.push('empty AI draft');\n  if (problems.length) {\n    out.push({ json: { ...src, _flow: 'gate_blocked', gate_problems: problems.join('; ') } });\n  } else {\n    out.push({ json: { ...src, _flow: 'send_ready', subject: o.subject, body: o.body, tone_notes: o.tone_notes || '' } });\n  }\n});\nreturn out;"
+      },
+      "id": "47be98ac-8203-4081-b5e0-b0cc38d998d2",
+      "name": "Code — Merge Draft & Final Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4252603b-58f4-4871-9198-f8b0a23d5d38",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "send_ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "e55a8879-9399-4503-b2ff-c0f67607b83a",
+      "name": "IF — Gate Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "WAITING_APPROVAL",
+            "reminder_claimed_at": "",
+            "claim_run_id": "",
+            "notes": "=Final gate blocked the send {{ $now.toISO() }}: {{ $json.gate_problems }}. Claim cleared, nothing sent."
+          }
+        }
+      },
+      "id": "b46459cf-a40c-4a5d-b3ee-8b8a1249d81e",
+      "name": "Sheets — Clear Claim (Gate Blocked)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        340
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "emailType": "text",
+        "sendTo": "={{ $json.customer_email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "d0a083e9-5887-4686-b0fa-d8f8700cdd8a",
+      "name": "Gmail — Send Reminder Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4080,
+        540
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 6 — Only a returned provider message ID counts as sent. Anything else\n// is SEND_UNKNOWN: the row parks in CLAIM_STUCK for a human Sent-folder check.\nconst ready = $('Code — Merge Draft & Final Gate').all().map(i => i.json).filter(j => j._flow === 'send_ready');\nconst results = $input.all().map(i => i.json);\nconst out = [];\nresults.forEach((r, idx) => {\n  const src = ready[idx] || {};\n  const msgId = (r && (r.id || r.messageId)) || '';\n  if (msgId) {\n    out.push({ json: { ...src, _flow: 'sent', provider_message_id: String(msgId), sent_at: new Date().toISOString() } });\n  } else {\n    out.push({ json: { ...src, _flow: 'send_failed', send_error: (r && (r.message || r.error)) ? String(r.message || r.error).slice(0, 300) : 'no provider message ID returned' } });\n  }\n});\nreturn out;"
+      },
+      "id": "0f17fd60-b0b4-4c18-b36c-cbc1a63631e8",
+      "name": "Code — Verify Send Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d7607f97-6be0-4442-9aa7-4e5669a743d3",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "54259024-f092-46ca-afdd-5ca5ef7f44c0",
+      "name": "IF — Send Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4560,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.reminderLogTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "order_no": "={{ $json.order_no }}",
+            "revision": "={{ $json.revision_num }}",
+            "reminder_number": "={{ $json.reminder_number }}",
+            "sent_at": "={{ $json.sent_at }}",
+            "provider_message_id": "={{ $json.provider_message_id }}",
+            "run_id": "={{ $json.run_id }}",
+            "customer_email": "={{ $json.customer_email }}"
+          }
+        }
+      },
+      "id": "9d573c36-e780-47f8-a480-478203c324d3",
+      "name": "Sheets — Append Reminder_Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4800,
+        440
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "REMINDED",
+            "last_reminder_date": "={{ $json.sent_at }}",
+            "reminder_count": "={{ $json.reminder_number }}",
+            "reminder_claimed_at": "",
+            "claim_run_id": "",
+            "provider_message_id": "={{ $json.provider_message_id }}",
+            "notes": "=Reminder {{ $json.reminder_number }} sent {{ $json.sent_at }} (key {{ $json.dedupe_key }}, provider ID {{ $json.provider_message_id }}). Tone: {{ $json.tone_notes }}"
+          }
+        }
+      },
+      "id": "80b43a08-71e9-4366-865f-75a51d2db202",
+      "name": "Sheets — Update REMINDED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5040,
+        440
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "CLAIM_STUCK",
+            "reminder_claimed_at": "",
+            "claim_run_id": "",
+            "notes": "=Send result unknown {{ $now.toISO() }} ({{ $json.send_error }}). The email may or may not have gone out — check the Sent folder for order {{ $json.order_no }} before resetting this row. Never blind re-send."
+          }
+        }
+      },
+      "id": "ccf858fa-5b3c-4005-a31c-44bdbb375d16",
+      "name": "Sheets — Mark CLAIM_STUCK (Send Unknown)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4800,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "18ab2cc5-6011-4b43-90c9-9c81fed1e835",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "needs_human",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "682b77c0-f3d7-416b-a0b3-85b5e5b1270a",
+      "name": "IF — Is Cap Reached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminders').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminders').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $json.order_no }}",
+            "status": "NEEDS_HUMAN",
+            "notes": "=Reminder cap reached ({{ $json.reminder_count_num }} sent). Flagged for a human {{ $now.toISO() }} — call or message the customer personally; automated reminders stop here."
+          }
+        }
+      },
+      "id": "7e38f543-ca10-4eae-b1a7-552d5aca22a1",
+      "name": "Sheets — Mark NEEDS_HUMAN",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "id": "d768d0bc-a3eb-454f-abcd-c82c0b23173c",
+      "name": "Merge — Collect Run Outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        5280,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 7 — Build the run digest from deterministic outcome counts.\n// Zero-activity runs still report: silence must never look like success.\nconst cfg = $('CONFIG — Reminders').first().json;\nconst items = $input.all().map(i => i.json);\nconst summary = items.find(i => i._flow === 'summary') || {};\nfunction countFrom(nodeName, flow) {\n  try { return $(nodeName).all().map(i => i.json).filter(j => j._flow === flow).length; } catch (e) { return 0; }\n}\nconst sent = countFrom('Code — Verify Send Result', 'sent');\nconst sendUnknown = countFrom('Code — Verify Send Result', 'send_failed');\nconst dupBlocked = countFrom('Code — Dedupe Gate', 'duplicate_blocked');\nconst gateBlocked = countFrom('Code — Merge Draft & Final Gate', 'gate_blocked');\nconst claimLost = countFrom('Code — Verify Claim Ownership', 'claim_lost');\nconst stuck = summary.stuck_count || 0;\nconst needsHuman = summary.needs_human_count || 0;\nconst scanned = summary.scanned || 0;\nconst due = summary.due_count || 0;\nconst activity = sent + sendUnknown + dupBlocked + gateBlocked + claimLost + stuck + needsHuman;\nconst lines = [\n  '<b>🎨 Artwork proof reminders — ' + (summary.run_date || '') + '</b>',\n  'Orders scanned: ' + scanned + ' · due this run: ' + due,\n  '✅ Reminders sent: ' + sent,\n  '🛑 Duplicates blocked: ' + dupBlocked + ' · claims lost mid-run: ' + claimLost + ' · gate-blocked: ' + gateBlocked,\n  '⚠️ Send result unknown (check Sent folder): ' + sendUnknown,\n  '🧷 Stuck claims flagged CLAIM_STUCK: ' + stuck,\n  '🙋 Needs a human (reminder cap reached): ' + needsHuman\n];\nif (stuck > 0 || sendUnknown > 0) lines.push('Rows in CLAIM_STUCK need a manual Sent-folder check — the workflow will not re-send them.');\nif (needsHuman > 0) lines.push('NEEDS_HUMAN orders: contact those customers personally; automated reminders have stopped.');\nreturn [{ json: { digest_message: lines.join('\\n'), send_digest: String(cfg.notifyOnZero || 'true') === 'true' || activity > 0,\n  sent, send_unknown: sendUnknown, duplicates_blocked: dupBlocked, stuck_claims: stuck, needs_human: needsHuman } }];"
+      },
+      "id": "34d49106-3a54-4cdc-b014-b9f8641afcc4",
+      "name": "Code — Build Run Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5520,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Reminders').first().json.telegramChatId }}",
+        "text": "={{ $json.digest_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "24d5a902-6834-42e1-bda8-c6ce511f6511",
+      "name": "Telegram — Run Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5760,
+        460
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proof-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b6798ab5-cd89-42ca-ac12-9c5a85b52f0f",
+      "name": "Webhook — Proof Status Update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "49acd72b-a11c-43a5-bb2c-6b437353e9a6",
+              "name": "googleSheetId",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID"
+            },
+            {
+              "id": "35350e6b-3f97-486a-adb1-615660e67b40",
+              "name": "ordersTab",
+              "type": "string",
+              "value": "Orders"
+            },
+            {
+              "id": "8db343a4-773c-40a5-9aa5-1a661ff699b8",
+              "name": "reminderLogTab",
+              "type": "string",
+              "value": "Reminder_Log"
+            },
+            {
+              "id": "0d6ffb12-8c9d-4fe7-b650-00022eba4685",
+              "name": "reminderIntervalDays",
+              "type": "string",
+              "value": "2"
+            },
+            {
+              "id": "fff40257-7630-4a65-bb19-203de8d2fdc6",
+              "name": "maxReminders",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "14a34c20-a61c-417a-b152-e026c0d69153",
+              "name": "claimStaleHours",
+              "type": "string",
+              "value": "1"
+            },
+            {
+              "id": "e17d181d-6c0f-4ace-ad46-03e4efad83f7",
+              "name": "maxPerRun",
+              "type": "string",
+              "value": "25"
+            },
+            {
+              "id": "43512f10-5ba5-4d75-a0d2-11521fc1b95b",
+              "name": "senderName",
+              "type": "string",
+              "value": "PASTE_YOUR_SENDER_NAME"
+            },
+            {
+              "id": "90e44de2-2097-42e3-943e-1a5b1d887391",
+              "name": "businessName",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "3d9f8832-3328-4e07-b7b3-4035658702bf",
+              "name": "statusWebhookUrl",
+              "type": "string",
+              "value": "PASTE_YOUR_N8N_BASE_URL/webhook/proof-status"
+            },
+            {
+              "id": "3f0c866b-06f4-41df-9af8-0019c513441f",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "c3ba018d-912d-4784-a414-25e1f7479878",
+              "name": "notifyOnZero",
+              "type": "string",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72700fdd-7e7d-4e7f-adb3-fc29ffad3ef2",
+      "name": "CONFIG — Status Intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// CHAIN B — Validate the status payload. Anything ambiguous is rejected:\n// a malformed callback must never approve artwork by accident.\nconst body = ($json && ($json.body || $json)) || {};\nconst orderNo = String(body.order_no || '').trim();\nconst revision = parseInt(body.revision || '', 10);\nconst action = String(body.action || '').trim().toLowerCase();\nconst approver = String(body.approver || '').trim();\nconst problems = [];\nif (!orderNo) problems.push('order_no is required');\nif (!revision || revision < 1) problems.push('revision must be a positive number');\nif (!['approve', 'request_changes'].includes(action)) problems.push('action must be approve or request_changes');\nif (!approver) problems.push('approver is required');\nif (problems.length) {\n  return [{ json: { _flow: 'invalid', problems: problems.join('; '), order_no: orderNo } }];\n}\nreturn [{ json: { _flow: 'valid', order_no: orderNo, revision, action, approver,\n  revision_notes: String(body.notes || '').slice(0, 1000), received_at: new Date().toISOString() } }];"
+      },
+      "id": "82db9d38-acd2-40a0-8c82-70a66e936773",
+      "name": "Code — Validate Status Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d3abaf28-5605-42d0-a277-fc8c7cc03702",
+              "leftValue": "={{ $json._flow }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "348f5296-f528-4b45-97aa-debae2cf790b",
+      "name": "IF — Valid Status Update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.problems }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "23127020-3071-4c3d-a52e-c60fd052a005",
+      "name": "Respond — Invalid Status Update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Status Intake').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Status Intake').first().json.ordersTab }}"
+        },
+        "options": {}
+      },
+      "id": "90335a73-dc10-4361-baa8-d9a0cbcabe26",
+      "name": "Sheets — Read Orders (Status)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        1060
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// CHAIN B — Apply the decision against the CURRENT row. Decisions naming a\n// superseded revision are stale and ignored; final states never reopen.\nconst payload = $('Code — Validate Status Update').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.order_no);\nconst row = rows.find(r => String(r.order_no) === payload.order_no);\nconst now = new Date().toISOString();\nfunction ignore(verdict, reason) {\n  return [{ json: { _flow: 'ignore', verdict, order_no: payload.order_no, action: payload.action,\n    notice_message: '<b>🎨 Proof status ignored</b>\\nOrder ' + payload.order_no + ' · ' + payload.action + ' by ' + payload.approver + '\\nReason: ' + reason,\n    response_message: reason } }];\n}\nif (!row) return ignore('not_found', 'order_no not found in Orders sheet');\nconst rowRevision = parseInt(row.revision || '1', 10) || 1;\nconst status = String(row.status || '').toUpperCase();\nif (rowRevision !== payload.revision) return ignore('stale_revision', 'decision was for revision r' + payload.revision + ' but the current proof is r' + rowRevision + ' — superseded decisions change nothing');\nif (status === 'APPROVED') return ignore('already_approved', 'order already approved by ' + (row.approved_by || 'unknown') + ' at ' + (row.approved_at || 'unknown'));\nif (payload.action === 'approve') {\n  return [{ json: { _flow: 'apply', verdict: 'approved', order_no: payload.order_no, action: 'approve',\n    new_status: 'APPROVED', approved_by: payload.approver, approved_at: now, approved_revision: payload.revision,\n    revision_requested_by: row.revision_requested_by || '', revision_requested_at: row.revision_requested_at || '',\n    revision_notes: row.revision_notes || '', reminder_count: row.reminder_count || '0', last_reminder_date: row.last_reminder_date || '',\n    notes: 'Approved by ' + payload.approver + ' for revision r' + payload.revision + ' at ' + now + '. Reminders stopped.',\n    notice_message: '<b>✅ Proof approved</b>\\nOrder ' + payload.order_no + ' · revision r' + payload.revision + '\\nApproved by ' + payload.approver + ' — safe to start production.',\n    response_message: 'Approval recorded for order ' + payload.order_no + ' revision r' + payload.revision } }];\n}\nreturn [{ json: { _flow: 'apply', verdict: 'revision_requested', order_no: payload.order_no, action: 'request_changes',\n  new_status: 'REVISION_REQUESTED', approved_by: row.approved_by || '', approved_at: row.approved_at || '',\n  approved_revision: row.approved_revision || '', revision_requested_by: payload.approver, revision_requested_at: now,\n  revision_notes: payload.revision_notes, reminder_count: '0', last_reminder_date: '',\n  notes: 'Changes requested by ' + payload.approver + ' on revision r' + payload.revision + ' at ' + now + '. Reminder round reset — send the new proof, bump revision, set status WAITING_APPROVAL.',\n  notice_message: '<b>✏️ Changes requested</b>\\nOrder ' + payload.order_no + ' · revision r' + payload.revision + '\\nRequested by ' + payload.approver + (payload.revision_notes ? '\\nNotes: ' + payload.revision_notes : '') + '\\nReminders for this revision have stopped.',\n  response_message: 'Change request recorded for order ' + payload.order_no + ' revision r' + payload.revision } }];"
+      },
+      "id": "37ef7f88-0d73-47a4-b68a-27986c729dbb",
+      "name": "Code — Apply Status Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Status Intake').first().json.telegramChatId }}",
+        "text": "={{ $json.notice_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "7d9db337-e6b4-4eaf-aa9e-07b736c54808",
+      "name": "Telegram — Status Update Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1060
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8f9e32a9-534f-4095-9d94-c1ead2373579",
+              "leftValue": "={{ $('Code — Apply Status Decision').first().json._flow }}",
+              "rightValue": "apply",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.string.equals"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "2b4b1be6-97b3-4db4-a050-097a46eaa221",
+      "name": "IF — Apply Update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Status Intake').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Status Intake').first().json.ordersTab }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "order_no"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "order_no": "={{ $('Code — Apply Status Decision').first().json.order_no }}",
+            "status": "={{ $('Code — Apply Status Decision').first().json.new_status }}",
+            "approved_by": "={{ $('Code — Apply Status Decision').first().json.approved_by }}",
+            "approved_at": "={{ $('Code — Apply Status Decision').first().json.approved_at }}",
+            "approved_revision": "={{ $('Code — Apply Status Decision').first().json.approved_revision }}",
+            "revision_requested_by": "={{ $('Code — Apply Status Decision').first().json.revision_requested_by }}",
+            "revision_requested_at": "={{ $('Code — Apply Status Decision').first().json.revision_requested_at }}",
+            "revision_notes": "={{ $('Code — Apply Status Decision').first().json.revision_notes }}",
+            "reminder_count": "={{ $('Code — Apply Status Decision').first().json.reminder_count }}",
+            "last_reminder_date": "={{ $('Code — Apply Status Decision').first().json.last_reminder_date }}",
+            "reminder_claimed_at": "",
+            "claim_run_id": "",
+            "notes": "={{ $('Code — Apply Status Decision').first().json.notes }}"
+          }
+        }
+      },
+      "id": "26b6dd54-42dd-4349-93df-8c65477edc8b",
+      "name": "Sheets — Update Order Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        1060
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: $('Code — Apply Status Decision').first().json._flow === 'apply', verdict: $('Code — Apply Status Decision').first().json.verdict, message: $('Code — Apply Status Decision').first().json.response_message }) }}",
+        "options": {}
+      },
+      "id": "d6040ba0-ab85-4af3-b13e-319ab9d83fa8",
+      "name": "Respond — Status Recorded",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        1060
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Reminder Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Reminders Now (Manual)": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Reminders": {
+      "main": [
+        [
+          {
+            "node": "Code — Run Marker",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sheets — Read Orders (Run)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Orders (Run)": {
+      "main": [
+        [
+          {
+            "node": "Code — Sweep Stuck Claims & Select Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Sweep Stuck Claims & Select Due": {
+      "main": [
+        [
+          {
+            "node": "IF — Is Stuck Claim?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Is Stuck Claim?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Mark CLAIM_STUCK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Is Due Reminder?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Mark CLAIM_STUCK": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Is Due Reminder?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Claim Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF — Is Cap Reached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Claim Reminder": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Orders (Claim Verify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Orders (Claim Verify)": {
+      "main": [
+        [
+          {
+            "node": "Code — Verify Claim Ownership",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Verify Claim Ownership": {
+      "main": [
+        [
+          {
+            "node": "IF — Claim Verified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Claim Verified?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Reminder_Log (Dedupe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Reminder_Log (Dedupe)": {
+      "main": [
+        [
+          {
+            "node": "Code — Dedupe Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Dedupe Gate": {
+      "main": [
+        [
+          {
+            "node": "IF — Duplicate Key?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Duplicate Key?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Clear Claim (Duplicate)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent — Draft Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Clear Claim (Duplicate)": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Reminder Draft": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Draft Reminder Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Reminder Draft": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Draft Reminder Email",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Draft Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge Draft & Final Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge Draft & Final Gate": {
+      "main": [
+        [
+          {
+            "node": "IF — Gate Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Gate Passed?": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Clear Claim (Gate Blocked)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Clear Claim (Gate Blocked)": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "Code — Verify Send Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Verify Send Result": {
+      "main": [
+        [
+          {
+            "node": "IF — Send Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Send Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Append Reminder_Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Mark CLAIM_STUCK (Send Unknown)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append Reminder_Log": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update REMINDED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update REMINDED": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Mark CLAIM_STUCK (Send Unknown)": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Is Cap Reached?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Mark NEEDS_HUMAN",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Sheets — Mark NEEDS_HUMAN": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Run Marker": {
+      "main": [
+        [
+          {
+            "node": "Merge — Collect Run Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — Collect Run Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Run Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Run Digest": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Run Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook — Proof Status Update": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Status Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Status Intake": {
+      "main": [
+        [
+          {
+            "node": "Code — Validate Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Validate Status Update": {
+      "main": [
+        [
+          {
+            "node": "IF — Valid Status Update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Valid Status Update?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Orders (Status)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond — Invalid Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Orders (Status)": {
+      "main": [
+        [
+          {
+            "node": "Code — Apply Status Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Apply Status Decision": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Status Update Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram — Status Update Notice": {
+      "main": [
+        [
+          {
+            "node": "IF — Apply Update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Apply Update?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond — Status Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Order Status": {
+      "main": [
+        [
+          {
+            "node": "Respond — Status Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

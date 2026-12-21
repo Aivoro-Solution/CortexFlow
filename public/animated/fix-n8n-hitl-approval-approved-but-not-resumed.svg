@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#FFFDF5"/>
+<g stroke="#111" stroke-width="0.5" opacity="0.12">
+<path d="M0 50H800M0 100H800M0 150H800M0 200H800M0 250H800M0 300H800M0 350H800M0 400H800M50 0V450M100 0V450M150 0V450M200 0V450M250 0V450M300 0V450M350 0V450M400 0V450M450 0V450M500 0V450M550 0V450M600 0V450M650 0V450M700 0V450M750 0V450"/>
+</g>
+<g fill="none" stroke="#111" stroke-width="4">
+<rect x="90" y="300" width="520" height="26"/>
+<rect x="600" y="180" width="110" height="146"/>
+</g>
+<g>
+<rect x="130" y="262" width="90" height="38" fill="#fff" stroke="#111" stroke-width="3"/>
+<rect x="270" y="262" width="90" height="38" fill="#fff" stroke="#111" stroke-width="3"/>
+<rect x="410" y="262" width="90" height="38" fill="#fff" stroke="#111" stroke-width="3"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="9s" repeatCount="indefinite"/>
+</g>
+<g>
+<rect x="380" y="90" width="120" height="28" fill="#111"/>
+<rect x="428" y="118" width="24" height="70" fill="#111"/>
+<rect x="398" y="188" width="84" height="26" fill="#FF4D00" stroke="#111" stroke-width="3"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 34;0 0" dur="7s" repeatCount="indefinite"/>
+</g>
+<circle cx="655" cy="235" r="26" fill="none" stroke="#111" stroke-width="4"/>
+<circle cx="655" cy="235" r="7" fill="#FF4D00">
+<animate attributeName="r" values="7;11;7" dur="6s" repeatCount="indefinite"/>
+</circle>
+<g stroke="#111" stroke-width="3">
+<path d="M500 235 H600" stroke-dasharray="8 6">
+<animate attributeName="stroke-dashoffset" values="0;-56" dur="8s" repeatCount="indefinite"/>
+</path>
+</g>
+<g transform="translate(655 235)">
+<path d="M-18 0 H18 M0 -18 V18" stroke="#111" stroke-width="3">
+<animateTransform attributeName="transform" type="rotate" values="0;360" dur="36s" repeatCount="indefinite"/>
+</path>
+</g>
+</svg>

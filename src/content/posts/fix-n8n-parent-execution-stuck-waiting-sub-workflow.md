@@ -131,6 +131,8 @@ No. Most runs finish outside the sweep's inspection window and resume normally �
 
 Only if the child row survives long enough. Pruning deletes rows older than `EXECUTIONS_DATA_MAX_AGE`; the race needs the row to exist when the sweep inspects the parent, which is within a minute of the child finishing. A short max age (hours, not minutes) is fine. What breaks the fallback is `saveDataSuccessExecution: "none"` on the child, which deletes the row immediately — pruning settings do not help there.
 
+Related: if an approval message says approved but the run never continues, see [HITL approvals that say approved without resuming](/blog/fix-n8n-hitl-approval-approved-but-not-resumed/) — the chat message is edited before the resume claim succeeds.
+
 ## Key Takeaways
 
 1. **A parent stuck on `waiting` after a successful child is a WaitTracker race, not a slow child** — the child-completion path and the 60-second sweep each assume the other will resume the parent.

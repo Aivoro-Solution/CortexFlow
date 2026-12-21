@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Animated schematic: a card rides a conveyor into a sealed sandbox cell under a slowly turning clock, then waits at an orange gate">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-width="0.6" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- conveyor -->
+  <g stroke="#111111" stroke-width="3" fill="none">
+    <line x1="60" y1="330" x2="470" y2="330"/>
+    <line x1="60" y1="352" x2="470" y2="352"/>
+    <line x1="90" y1="352" x2="90" y2="392"/>
+    <line x1="440" y1="352" x2="440" y2="392"/>
+    <line x1="70" y1="392" x2="460" y2="392"/>
+  </g>
+  <g fill="none" stroke="#111111" stroke-width="2.5">
+    <circle cx="120" cy="341" r="8"/>
+    <circle cx="200" cy="341" r="8"/>
+    <circle cx="280" cy="341" r="8"/>
+    <circle cx="360" cy="341" r="8"/>
+    <circle cx="430" cy="341" r="8"/>
+  </g>
+  <!-- sandbox cell -->
+  <g stroke="#111111" stroke-width="3.5" fill="none">
+    <rect x="470" y="150" width="250" height="202"/>
+    <line x1="470" y1="196" x2="720" y2="196"/>
+  </g>
+  <!-- gear inside cell, slow rotation -->
+  <g transform="translate(595 272)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/>
+      <g fill="none" stroke="#111111" stroke-width="3">
+        <circle r="34"/>
+        <circle r="12"/>
+        <path d="M0 -46 V-34 M0 34 V46 M-46 0 H-34 M34 0 H46 M-33 -33 L-24 -24 M24 24 L33 33 M33 -33 L24 -24 M-24 24 L-33 33"/>
+      </g>
+    </g>
+  </g>
+  <!-- file stack inside cell -->
+  <g stroke="#111111" stroke-width="2.5" fill="#FFFDF5">
+    <rect x="640" y="296" width="56" height="14"/>
+    <rect x="646" y="282" width="56" height="14"/>
+    <rect x="652" y="268" width="56" height="14"/>
+  </g>
+  <!-- clock on cell roof -->
+  <g transform="translate(595 104)">
+    <circle r="34" fill="#FFFDF5" stroke="#111111" stroke-width="3.5"/>
+    <g stroke="#111111" stroke-width="2">
+      <line x1="0" y1="-34" x2="0" y2="-27"/>
+      <line x1="34" y1="0" x2="27" y2="0"/>
+      <line x1="0" y1="34" x2="0" y2="27"/>
+      <line x1="-34" y1="0" x2="-27" y2="0"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/>
+      <line x1="0" y1="0" x2="0" y2="-24" stroke="#111111" stroke-width="3.5"/>
+    </g>
+    <line x1="0" y1="0" x2="14" y2="8" stroke="#111111" stroke-width="3"/>
+    <circle r="3.5" fill="#111111"/>
+    <line x1="-16" y1="40" x2="16" y2="40" stroke="#111111" stroke-width="3"/>
+  </g>
+  <!-- travelling task card -->
+  <g>
+    <rect x="0" y="0" width="64" height="40" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <line x1="10" y1="14" x2="44" y2="14" stroke="#111111" stroke-width="2"/>
+    <line x1="10" y1="24" x2="34" y2="24" stroke="#111111" stroke-width="2"/>
+    <animateTransform attributeName="transform" type="translate" values="80 288; 396 288; 396 288; 80 288" keyTimes="0;0.45;0.8;1" dur="16s" repeatCount="indefinite"/>
+  </g>
+  <!-- orange gate, rises slowly then lowers -->
+  <g>
+    <rect x="458" y="252" width="12" height="100" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <circle cx="464" cy="252" r="9" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 0 -26; 0 -26; 0 0" keyTimes="0;0.5;0.62;0.8;1" dur="16s" repeatCount="indefinite"/>
+  </g>
+  <!-- egress valve on cell wall -->
+  <g stroke="#111111" stroke-width="2.5" fill="none">
+    <circle cx="720" cy="240" r="11"/>
+    <line x1="709" y1="240" x2="731" y2="240"/>
+    <line x1="720" y1="229" x2="720" y2="251"/>
+  </g>
+  <!-- slow pulse ring at the gate -->
+  <circle cx="464" cy="302" r="10" fill="none" stroke="#FF4D00" stroke-width="2.5">
+    <animate attributeName="r" values="10;26" dur="6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.8;0" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <!-- corner registration marks -->
+  <g stroke="#111111" stroke-width="2">
+    <path d="M24 44 V24 H44" fill="none"/>
+    <path d="M776 44 V24 H756" fill="none"/>
+    <path d="M24 406 V426 H44" fill="none"/>
+    <path d="M776 406 V426 H756" fill="none"/>
+  </g>
+</svg>

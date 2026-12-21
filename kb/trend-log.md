@@ -1,3 +1,64 @@
+## 2026-12-21 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:28 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; NFL/NBA/soccer dominated (only non-sports: "antti niemi", "dinghy").
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow", "Claude", "ChatGPT", "Gemini") + "AI agent" Worldwide 7d + "n8n" US 30d: renders labeled, never merged. One reCAPTCHA cleared (n8n 7d); "AI automation" Classic Oops twice — New Explore Past-week render read separately.
+
+### Rising / breakout queries found
+- **"n8n" US 7d (Render 2, post-CAPTCHA):** **google ai studio Breakout**, n8n cloud login/docker compose/ai agent tutorial/pricing/github/academy Breakout, retool Breakout. **US 30d:** n8n academy Breakout #1, n8n docker compose Breakout #2, jobs/cloud pricing/github/pricing/login Breakout.
+- **"AI agent" US 7d:** skydive/skydive ai/alphabet gemini ai agent/ai coding agent malware Breakout, new gemini ai agent google +500%, what is an agent in ai +200%. Worldwide: skydive/google ai agent/alphabet gemini ai agent Breakout.
+- **"Claude" US 7d:** skydive cluster Breakout x7, claude opus 4.6 Breakout, claude code vs codex +500%, claude code +190%. **"Gemini" US 7d:** skydive/gemini 3.5/gemini ai agent Breakout, gemini 3 flash +1,900%, gemini coding +1,400%. **"ChatGPT" US 7d:** skydive cluster Breakout x10.
+- **"MCP server" US 7d:** context7 mcp server +190%, codex +120%, what is an mcp server in ai +50% (travel/food noise above). **"chatbot"/"AI automation"/"AI workflow":** skydive + consumer/noise only.
+
+### PICKED — PUBLISHED 2026-12-21 (morning run)
+- **"google ai studio" (Breakout rising query for "n8n", Google Trends Explore US past 7 days)** → `google-ai-studio-managed-agents-n8n-sandbox-pattern.md` — "Google AI Studio Managed Agents: Wire Into n8n Safely" (53 chars). No prior Managed Agents article; Dec 17, 2026 preview expansion is the freshest dated developer event in the scan (flagged runner-up Dec 18–19, still Breakout). Verified official Google May 19, 2026 launch post + dev.to Dec 18 docs/pricing read + TechOrCoffee Dec 19 read directly — one Interactions API call (antigravity-preview-09-2026, environment=remote) provisions hosted Linux sandbox, environment_id reuse, /v1beta/triggers cron 600s timeout + auto-pause after 5 failures, egress-proxy secrets, Gemini 4 Hydrogen $1.50/$7.50, compute unbilled in preview, task estimates $0.30–~$5, ~5s provisioning, 15-min idle snapshot, 7-day retention. Catches central — preview schemas may change, post-preview compute price/CPU-RAM/regions unpublished, budget cap overshoots by one step, no structured outputs yet; pattern-verified not live-tested.
+
+### Skipped
+- skydive cluster (all seeds) — published Dec 15; game/app-like variants, no fresher dated development. "ai coding agent malware" Breakout — published Dec 16. "alphabet gemini ai agent"/"new gemini ai agent google" — Gemini Agent published Dec 16, Helium Dec 19; same story, no new Dec 20–21 event.
+- "claude opus 4.6" Breakout — Feb 5, 2026 model, now legacy/superseded; no December event. "claude code vs codex" +500% — comparison intent real, but no dated Dec 20–21 release verified stronger than pick; three Claude posts Dec 19–20 already. "gemini 3.5" Breakout — 3.5 Pro still unreleased per Google pages checked Dec 6; 3.5 Flash is May 2026.
+- "n8n academy" Breakout (#1 30d) — Academy launched June 2026; Dec 16 security-incident reopening is real but thin vs pick; certification exam still "coming soon". "n8n docker compose" Breakout — evergreen, no dated event; existing docker/self-host posts cover it. "context7 mcp server" +190% — modest signal, no dated release verified. Noise: sushi/pizza/flights/cake/paris/who/toys; gemini stock forecast (finance intent).
+
+## 2026-12-20 — EVENING run (~16:50 IST / 11:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 11:21–11:28 UTC, rows 1–50, two renders): no AI/tech/automation/n8n/chatbot/MCP entries; sports/entertainment dominated. Two reCAPTCHAs cleared (MCP server, n8n 30d reload).
+- **Explore single-seed Classic, US 7d** ("AI agent" x2 renders, "n8n", "MCP server", "chatbot" x2, "AI automation", "AI workflow", "ChatGPT", "Claude", "Gemini") + "AI agent" Worldwide 7d + "n8n" US 30d: renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"Claude" US 7d:** claude conjectures/conjectures biology/claude corps salary/skydive cluster Breakout, **claude quick write +3,100%**, claude widgets +2,800%, **anthropic new voice tools claude +2,350%**, claude voice +500%, claude voice agent +300%, claude duet +350% (morning pick). Claude seed chart peaks at 100 on Dec 20 — the only seed peaking today.
+- **"Gemini" US 7d:** gemini decision 2 model Breakout, gemini decision2 +4,950%, helium cluster Breakout (morning-adjacent), gemini live duplex 1 Breakout, gemini titanium +900%.
+- **"AI agent" US 7d:** skydive/alphabet acquires ai coding agent/ai coding agent malware Breakout, newlane +4,700%, grokbot +250%. Worldwide: skydive/freefall/alphabet gemini Breakout, malware +900%, meta muse +800%, grokbot +250%; topic Hermes Agent Breakout.
+- **"ChatGPT" US 7d:** skydive cluster + openai chatgpt ui compiler Breakout, chatgpt usage limits +500%, astra cluster +250–500%. **"n8n" US 30d:** obsidian/grokbot/n8n docker compose/n8n nod agent Breakout, docker compose +2,000%, n8n self hosted +500%. **"n8n" US 7d / "MCP server" / "chatbot" / "AI automation" / "AI workflow":** noise + blender mcp +50%, tidio chatbot +250%.
+- Morning runner-ups re-checked: alpha vantage mcp server, chatgpt 5.2 cluster, gemini 3 flash, opus/sonnet 4.5, apify, eleven labs — all absent from evening Rising lists.
+
+### PICKED — PUBLISHED 2026-12-20 (evening run)
+- **"claude quick write" (+3,100% rising #7 for "Claude", Google Trends Explore US past 7 days; with "anthropic new voice tools claude" +2,350% #9 and "claude voice agent" +300%)** → `claude-quick-write-voice-tasks-n8n-approval-gate-pattern.md` — "Claude Quick Write Types by Voice — Gate Tasks in n8n" (53 chars). Distinct from morning Duet pick; no prior Quick Write article; Dec 17, 2026 launch still rising with the Claude chart peaking Dec 20. Verified official Anthropic Dec 17 post + MacRumors Dec 17 + Jiazhuang Dec 18 (compiled from official blog/changelog/TechCrunch/CNBC) read directly — hold-to-listen dictation in almost any app, tidy-up rewrites, second-shortcut drafting, dictation 23→60 languages, voice mode 15→50, voice tasks (slides/docs/sheets) Pro/Max/Ultra/Team, live translation beta, Quick Write beta Free/Pro/Max/Ultra not Team/Enterprise, no terminals/password fields, audio not stored but text saved. Catches central — tidy-up can silently change numbers/names, no accuracy numbers published, non-English beta, always-allow screen read, no confirmation step described for voice tasks; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial/blog only) skipped; AI hero + animated SVG + Anatomy voice-press figure (98 solids, line-ends 0/430, readout "DEC 17, 2026 · 60 DICTATION · 50 VOICE · 2 SHORTCUTS · 0 AUDIO STORED"). Template link `/templates/ai-agent-safety-guard/` Step 3 verified live; inbound links from Duet + ElevenLabs agents-as-code posts. Live: https://cortexflow.tech/blog/claude-quick-write-voice-tasks-n8n-approval-gate-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 703. IndexNow ping timed out (non-fatal).
+
+### Skipped
+- "claude duet" +350% — published this morning; never twice in a day. skydive/ai coding agent malware/new gemini/meta muse/gemini helium/claude microsoft 365/astra — published Dec 15–19, no fresher dated development.
+- "claude conjectures" Breakout x2 — covered inside Dec 18 Jack Clark article (Nature/Reuters, $100M, none confirmed); no new Dec 19–20 development verified. "claude widgets" +2,800% — Dec 14 feature, same Claude batch, Quick Write cluster stronger + Dec 17 dated.
+- "gemini live duplex 1" Breakout — Dec 16 launch real (full-duplex API model); runner-up, Claude voice cluster stronger + peaks today. "gemini decision 2" Breakout/+4,950% — covered inside Dec 19 Helium article as routing tier.
+- "grokbot" (+250% x2 seeds, Breakout n8n 30d) — Dec 18 1.13.1 real; strong cross-seed runner-up, weaker quantified signal than pick. "alphabet acquires ai coding agent" Breakout — Mechanize reports conflict (talks vs closed, Sep–Dec dates); no clean dated Dec 19–20 event verified. "newlane" +4,700% — Riley Walz degree story Dec 14/18; self-reported single account, weaker builder angle. "n8n docker compose" Breakout (30d) — evergreen, no dated event; existing docker/self-host posts cover it. Noise: sushi/pizza/paris/macbook/shark pet; chatbot consumer cluster.
+
+## 2026-12-20 — MORNING run (~08:50 IST / 03:20 UTC)
+
+### Checked
+- **Trending Now, US** (past 24h, live browser 03:20–03:26 UTC, top 25): no AI/tech/automation/n8n/chatbot/MCP entries; sports dominated, only tech-adjacent "roblox 2026 wrapped" #24 10K+ +600%. Four reCAPTCHAs cleared (AI agent, MCP server, chatbot, n8n 30d).
+- **Explore single-seed Classic, US 7d** ("AI agent", "n8n", "MCP server", "chatbot", "AI automation", "AI workflow" x2 renders, "ChatGPT", "Claude", "Gemini") + "AI agent" Worldwide 7d + "n8n" US 30d: renders labeled, never merged.
+
+### Rising / breakout queries found
+- **"n8n" US 7d:** **claude duet Breakout #1**, who Breakout (noise), black friday +300%. **US 30d:** n8n agent/chat/automation/ai Breakout, apify Breakout, claude duet Breakout.
+- **"Claude" US 7d:** opus 4.5/sonnet 4.5 cluster Breakout x8, claude duet Breakout, claude code Breakout.
+- **"ChatGPT" US 7d:** chatgpt 5.2 pricing/api cluster Breakout x9, chatgpt ads Breakout. **"Gemini" US 7d:** gemini 3 flash Breakout, gemini ai agent/google gemini agent Breakout.
+- **"AI agent" US 7d:** skydive ai/skydive/alphabet gemini/ai coding agent malware Breakout, new gemini +800%, best ai agents +400%. Worldwide: gemini ai agent/n8n ai agent/agentic ai Breakout.
+- **"MCP server" US 7d:** alpha vantage mcp server Breakout, eleven labs Breakout, codex +100%. **"chatbot"/"AI automation"/"AI workflow":** consumer/noise only.
+
+### PICKED — PUBLISHED 2026-12-20 (morning run)
+- **"claude duet" (Breakout #1 rising query for "n8n", Google Trends Explore US past 7 days; also Breakout for "Claude" US 7d and "n8n" US 30d)** → `claude-duet-team-default-on-n8n-approval-gate-pattern.md` — "Claude Duet Is On by Default — Gate It in n8n". No prior Duet article; Dec 17, 2026 Team default-on is the freshest dated event in the scan (GA Dec 10). Verified The AI Engineering + AI Frontier Post + NYC Data Science Academy read directly (all from Anthropic's Dec 10 post/help center: preview Oct 21 → out of preview Dec 10, 153 countries, Team default-on Dec 17, Opus 5.5 default, 4 approval tiers, 2 outside-model checks, shared 5h/weekly limits, background counts to weekly not 5h, scheduled tasks run without fresh approval, ~1/3 fewer asks, browser hand-back reads unsubmitted input, disconnect ≠ forget, EEA/UK/CH excluded, no Windows app). Catches central — allowance burn unquantified by Anthropic, judgment unbenchmarked, connector count 6,000+→15,000+ across dates; pattern-verified not live-tested. No license-verified stock images (2 queries, commercial/AI only) skipped; AI hero + animated SVG + Anatomy checkin-press figure (91 solids, line-ends 0/384, readout "DEC 17, 2026 · 4 APPROVAL TIERS · 2 AUTOMATED CHECKS · 153 COUNTRIES"). Template link `/templates/approval-timeout-fail-closed-guard/` Step 3 verified live; inbound links from Claude M365 + unhobbling posts. Live: https://cortexflow.tech/blog/claude-duet-team-default-on-n8n-approval-gate-pattern/ (HTTP 200; hero + figure 200). Telegram Published Blog msg 701. IndexNow ping timed out (non-fatal).
+
+### Skipped
+- skydive/ai coding agent malware/new gemini — published Dec 15/16/16, no fresher dated development. "chatgpt 5.2 pricing" Breakout cluster — GPT-5.2 released Dec 2025, prices unchanged ($1.75/$14 verified Dec 7–19), no dated Dec 19-20 event. "gemini 3 flash" Breakout — released Dec 17, 2025; one-year replay explains the spike, no new 2026 development. "opus 4.5/sonnet 4.5" Breakouts — late-Nov models, no dated event stronger than Dec 17 switch-on. "alpha vantage mcp server" Breakout — last commit Dec 2, no fresher dated event; runner-up. "apify"/"eleven labs" Breakouts — already covered/co-search. Noise: who/sushi/flights/maldives/laptop; chatbot consumer cluster.
+
 ## 2026-12-19 — EVENING run (~16:50 IST / 11:20 UTC)
 
 ### Checked

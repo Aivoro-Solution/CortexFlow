@@ -118,6 +118,8 @@ No. Both gaps need two processes racing on the same execution row. Single-main i
 
 Because the claim is a cross-process compare-and-set on a shared database row. On one main, local contention is retried (that is what PR #44765 adds); across mains, the `local: false` conflict path in #44778 is not retried, and the leader's sweep and a follower's resume can collide on the same counter.
 
+Related: if an approval message says approved but the run never continues, see [HITL approvals that say approved without resuming](/blog/fix-n8n-hitl-approval-approved-but-not-resumed/) — the chat message is edited before the resume claim succeeds.
+
 ## Key Takeaways
 
 1. **Two gaps, one counter:** `claimResumeAttempt` returns one `conflict` for "row left waiting" and "counter changed while still waiting", and the second case abandons a parent nobody owns (GH #44778, GHC-9836).

@@ -93,6 +93,8 @@ Pin exact versions, and make checking for advisories a habit with a date on it r
 
 One honest limit: this guide is based on the published advisories and the community post as of December 31, 2026. It does not tell you whether anyone exploited these flaws on your instance — only your own logs, member list and package inventory can speak to that, and an instance with only trusted members was at far lower risk than a shared one.
 
+A day later, an eighth December flaw was disclosed: [CVE-2026-159204, where four AI nodes leak host headers](/blog/fix-n8n-cve-2026-159204-host-headers-leak/) — the same fixed versions above close it.
+
 ## FAQ
 
 ### I am on n8n Cloud. Do I need to do anything?

@@ -1,0 +1,911 @@
+{
+  "name": "B2B Hiring Signal Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📡 B2B HIRING SIGNAL MONITOR\n**What it does:** Every morning it checks the public ATS job boards (Greenhouse / Lever / Ashby) of your target accounts → keeps only new \"tell-role\" postings (RevOps, SDR, Head of Sales…) → dedupes against Google Sheets → AI scores the buying signal per company → Telegram alert only when the score clears your threshold.\n\n**You'll need:**\n- Your target-account list with each company's ATS board slug (public boards need NO API key)\n- Google Sheets OAuth2 credential (created inside n8n)\n- OpenAI API key (platform.openai.com)\n- Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` → `SCORED` → `ALERTED` (below-threshold signals stay `SCORED` — logged, no alert). Quiet days send nothing: no empty Telegram spam.\n\n⚠️ Board slug ≠ domain (e.g. a company on datadoghq.com may use slug `datadog`). Verify each board links back to the company before trusting a signal.",
+        "height": 240,
+        "width": 5200,
+        "color": 5
+      },
+      "id": "958c3052-4c56-495b-bd01-d2e1994834e9",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Config + fetch public ATS boards\nDaily schedule → `CONFIG — Target Accounts & Alerts` (edit everything there) → split accounts → one HTTP request per public board. Greenhouse, Lever and Ashby public board APIs need no API key.",
+        "height": 440,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "9403e30e-182e-4fe5-acfd-af75fa2c90ff",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Normalize + tell-role filter\nOne Code node maps the 3 ATS schemas to one shape, keeps tell-role keyword matches inside the lookback window, and counts per company: total open roles, tell-roles on board, same-function surge. Note: Greenhouse `updated_at` is a freshness hint, not a posted date — dedupe (STEP 3) is the source of truth.",
+        "height": 440,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "3168d0f7-1404-462e-bb44-92004c4f18e6",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Dedupe + log NEW\nRead the sheet's existing `job_key` values (hash of company+title+URL) → only unseen postings proceed → appended with status `NEW`. A re-posted or edited job never alerts twice.",
+        "height": 440,
+        "width": 980,
+        "color": 4
+      },
+      "id": "377254de-b3ab-4a7e-9fa4-1e2fb9159348",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2120,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — AI signal scoring per company\nNew tell-roles are grouped by company → AI Agent (Structured Output Parser) scores signal strength 0–100, classifies SURGE / FIRST_HIRE / BACKFILL_RISK / WEAK, names who to contact (never the recruiter) and drafts a one-line outreach angle from the postings only → sheet flips to `SCORED`.",
+        "height": 440,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "0eef3a69-accd-4dbe-ae27-4185d24f8a5a",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Threshold gate + Telegram alert\nScore ≥ `min_signal_score` → rows flip to `ALERTED` and one Telegram message per company goes out (new tell-roles, score, angle, job links). Below threshold: logged only. Branches merge, and the final filter drops non-alerts — a zero-signal day sends nothing.",
+        "height": 440,
+        "width": 1180,
+        "color": 4
+      },
+      "id": "7c7f3689-2332-4c39-8860-e25b2be6659a",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4280,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "d6f0fe78-0774-42c6-b192-8dc78117091a",
+      "name": "Daily 8AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d587fad1-cb35-46e5-97e8-5531421a02f0",
+              "name": "target_accounts_json",
+              "type": "string",
+              "value": "[\n {\n  \"company\": \"EXAMPLE \\u2014 Replace Me (Greenhouse)\",\n  \"domain\": \"example.com\",\n  \"expected_domain\": \"example.com\",\n  \"ats\": \"greenhouse\",\n  \"board_slug\": \"PASTE_GREENHOUSE_BOARD_SLUG\"\n },\n {\n  \"company\": \"EXAMPLE \\u2014 Replace Me (Lever)\",\n  \"domain\": \"example.org\",\n  \"expected_domain\": \"example.org\",\n  \"ats\": \"lever\",\n  \"board_slug\": \"PASTE_LEVER_BOARD_SLUG\"\n },\n {\n  \"company\": \"EXAMPLE \\u2014 Replace Me (Ashby)\",\n  \"domain\": \"example.net\",\n  \"expected_domain\": \"example.net\",\n  \"ats\": \"ashby\",\n  \"board_slug\": \"PASTE_ASHBY_BOARD_SLUG\"\n }\n]"
+            },
+            {
+              "id": "7aa7843d-7f35-48af-802c-c21bd319d3db",
+              "name": "tell_role_keywords",
+              "type": "string",
+              "value": "revops, revenue operations, sales operations, sdr, sales development, account executive, head of sales, vp sales, chief revenue officer, demand generation, growth marketing, customer success manager"
+            },
+            {
+              "id": "1bcd089a-58dc-42fa-a34f-18e67ba9f8c0",
+              "name": "lookback_days",
+              "type": "string",
+              "value": "14"
+            },
+            {
+              "id": "2f4be248-140a-48f1-80f0-0222f31e7366",
+              "name": "min_signal_score",
+              "type": "string",
+              "value": "60"
+            },
+            {
+              "id": "23ab76d3-8029-4029-9bde-46ad04639af5",
+              "name": "your_offer_summary",
+              "type": "string",
+              "value": "PASTE_YOUR_OFFER_SUMMARY (one line: what you sell and who buys it — the AI uses this to draft the outreach angle)"
+            },
+            {
+              "id": "269e4c4f-e7f4-44ff-b8cf-88ee8cc2a25c",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "18957bf8-7c37-43d2-be2a-82b08ab0fbcd",
+              "name": "sheet_name",
+              "type": "string",
+              "value": "Hiring_Signals"
+            },
+            {
+              "id": "ea52faab-5d38-43a6-b0f3-09634c408720",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6fa067b7-c574-41d1-b9b6-1bb4489e8b11",
+      "name": "CONFIG — Target Accounts & Alerts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the target-account list and build each public ATS board URL.\n// Public Greenhouse / Lever / Ashby boards need NO API key.\n// Board slug is NOT the domain (datadoghq.com -> slug \"datadog\"):\n// verify each board links back to the company domain before trusting it.\nconst cfg = $('CONFIG — Target Accounts & Alerts').first().json;\nlet accounts;\ntry { accounts = JSON.parse(cfg.target_accounts_json); }\ncatch (e) { throw new Error('target_accounts_json is not valid JSON: ' + e.message); }\nif (!Array.isArray(accounts) || !accounts.length) {\n  throw new Error('target_accounts_json must be a non-empty JSON array');\n}\nconst urlFor = (ats, slug) => {\n  const s = encodeURIComponent(String(slug || '').trim());\n  if (ats === 'greenhouse') return 'https://boards-api.greenhouse.io/v1/boards/' + s + '/jobs?content=false';\n  if (ats === 'lever') return 'https://api.lever.co/v0/postings/' + s + '?mode=json';\n  if (ats === 'ashby') return 'https://api.ashbyhq.com/posting-api/job-board/' + s;\n  return '';\n};\nreturn accounts.map(a => {\n  const ats = String(a.ats || '').toLowerCase().trim();\n  const ats_url = urlFor(ats, a.board_slug);\n  return { json: {\n    company: a.company || '',\n    domain: a.domain || '',\n    expected_domain: a.expected_domain || a.domain || '',\n    ats,\n    board_slug: a.board_slug || '',\n    ats_url,\n    config_error: ats_url ? '' : 'Unknown ats \"' + ats + '\" — use greenhouse, lever or ashby',\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "168d8144-c4af-45fb-8664-204ae51f3310",
+      "name": "Code — Split Target Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.ats_url }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "a6357cbc-020b-40f7-916b-c074078d4eed",
+      "name": "HTTP — Fetch Public ATS Board",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Greenhouse / Lever / Ashby job schemas into one shape,\n// keep tell-role keyword matches inside the lookback window, and\n// attach per-company signal counts.\n// Date caveat: Greenhouse exposes updated_at (last edit), NOT a posted\n// date — treat it as a freshness hint only. The Sheets dedupe in\n// STEP 3 is the source of truth for \"new\".\nconst cfg = $('CONFIG — Target Accounts & Alerts').first().json;\nconst lookbackDays = parseInt(cfg.lookback_days || '14', 10);\nconst cutoff = Date.now() - lookbackDays * 24 * 60 * 60 * 1000;\nconst keywords = String(cfg.tell_role_keywords || '')\n  .split(',').map(k => k.trim().toLowerCase()).filter(Boolean);\nconst accounts = $('Code — Split Target Accounts').all().map(i => i.json);\nconst boards = $input.all();\n\nconst escapeRe = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst matchKeyword = title => {\n  const t = ' ' + String(title || '').toLowerCase() + ' ';\n  for (const k of keywords) {\n    if (new RegExp('\\\\b' + escapeRe(k) + '\\\\b').test(t)) return k;\n  }\n  return '';\n};\nconst functionOf = (title, dept) => {\n  const s = (title + ' ' + dept).toLowerCase();\n  if (/revops|revenue operations|sales operations/.test(s)) return 'revops';\n  if (/marketing|demand generation|growth/.test(s)) return 'marketing';\n  if (/customer success|support/.test(s)) return 'customer_success';\n  if (/sales|sdr|account executive|business development/.test(s)) return 'sales';\n  return 'other';\n};\nconst hashKey = s => { // FNV-1a style hash, stable across runs\n  let h = 0x811c9dc5;\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'job_' + h.toString(16).padStart(8, '0');\n};\nconst parseDate = v => {\n  if (v === null || v === undefined || v === '') return null;\n  const d = typeof v === 'number' ? new Date(v) : new Date(v); // Lever createdAt = ms epoch\n  return isNaN(d.getTime()) ? null : d;\n};\n\nconst out = [];\nboards.forEach((item, idx) => {\n  const paired = item.pairedItem && typeof item.pairedItem.item === 'number' ? item.pairedItem.item : idx;\n  const acct = accounts[paired] || {};\n  const body = item.json || {};\n  if (acct.config_error || body.error || body.message && !body.jobs && !Array.isArray(body)) {\n    // Wrong slug / unknown ATS / fetch failure: skip this board, keep the run alive.\n    return;\n  }\n  let raw = [];\n  if (acct.ats === 'greenhouse') raw = Array.isArray(body.jobs) ? body.jobs : [];\n  else if (acct.ats === 'lever') raw = Array.isArray(body) ? body : [];\n  else if (acct.ats === 'ashby') raw = Array.isArray(body.jobs) ? body.jobs : [];\n\n  const jobs = raw.map(j => {\n    if (acct.ats === 'greenhouse') return {\n      title: j.title || '',\n      department: (j.departments && j.departments[0] && j.departments[0].name) || '',\n      location: (j.location && j.location.name) || '',\n      date: parseDate(j.updated_at), date_type: 'updated_at (freshness hint, not posted date)',\n      url: j.absolute_url || '',\n    };\n    if (acct.ats === 'lever') return {\n      title: j.text || '',\n      department: (j.categories && (j.categories.team || j.categories.department)) || '',\n      location: (j.categories && j.categories.location) || '',\n      date: parseDate(j.createdAt), date_type: 'createdAt (posted)',\n      url: j.hostedUrl || j.applyUrl || '',\n    };\n    return { // ashby\n      title: j.title || '',\n      department: j.departmentName || j.teamName || '',\n      location: j.locationName || (typeof j.location === 'string' ? j.location : '') || '',\n      date: parseDate(j.publishedAt), date_type: 'publishedAt (posted)',\n      url: j.jobUrl || j.applyUrl || '',\n    };\n  }).filter(j => j.title && j.url);\n\n  const tell = jobs.map(j => ({ ...j, keyword: matchKeyword(j.title) })).filter(j => j.keyword);\n  const byFunction = {};\n  for (const j of tell) { const f = functionOf(j.title, j.department); byFunction[f] = (byFunction[f] || 0) + 1; }\n  const maxSameFunction = Math.max(0, ...Object.values(byFunction));\n\n  for (const j of tell) {\n    // Recency: unknown dates pass (dedupe decides); dated jobs must be inside lookback.\n    if (j.date && j.date.getTime() < cutoff) continue;\n    const fn = functionOf(j.title, j.department);\n    out.push({ json: {\n      job_key: hashKey((acct.company + '|' + j.title + '|' + j.url).toLowerCase()),\n      date_found: new Date().toISOString().slice(0, 10),\n      company: acct.company, domain: acct.domain, expected_domain: acct.expected_domain,\n      ats: acct.ats, board_slug: acct.board_slug,\n      job_title: j.title, department: j.department, location: j.location,\n      posted_or_updated_at: j.date ? j.date.toISOString() : '',\n      date_type: j.date_type, job_url: j.url,\n      tell_keyword: j.keyword, function: fn,\n      total_open_roles: jobs.length,\n      tell_roles_on_board: tell.length,\n      same_function_count: byFunction[fn] || 1,\n      surge_flag: (maxSameFunction >= 3 || tell.length >= 4) ? 'SURGE_CANDIDATE' : '',\n      // Public board payloads rarely expose the company domain, so this\n      // stays MANUAL_VERIFY unless you verified the board yourself.\n      board_check: 'MANUAL_VERIFY: confirm board ' + acct.board_slug + ' links back to ' + acct.expected_domain,\n      status: 'NEW',\n    }});\n  }\n});\nreturn out;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "93bbf2c8-b295-4a44-bd8e-6d8d00897d6a",
+      "name": "Code — Normalize Jobs & Filter Tell-Roles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.sheet_name }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "af682082-737b-428b-a15e-4c82e2c56110",
+      "name": "Sheets — Read Signal Log (Dedupe)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only postings whose job_key is not already in the sheet.\n// This dedupe — not the ATS date — decides what counts as \"new\".\nconst seen = new Set(\n  $input.all().map(i => String(i.json.job_key || '').trim()).filter(Boolean)\n);\nconst candidates = $('Code — Normalize Jobs & Filter Tell-Roles').all().map(i => i.json);\nconst fresh = [];\nconst inRun = new Set();\nfor (const j of candidates) {\n  if (seen.has(j.job_key) || inRun.has(j.job_key)) continue;\n  inRun.add(j.job_key);\n  fresh.push(j);\n}\nreturn fresh.map(j => ({ json: j }));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "20fa0671-9941-490c-9ecd-fdb4e73bb4b9",
+      "name": "Code — Dedupe New Signals Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "job_key": "={{ $json.job_key }}",
+            "date_found": "={{ $json.date_found }}",
+            "company": "={{ $json.company }}",
+            "domain": "={{ $json.domain }}",
+            "expected_domain": "={{ $json.expected_domain }}",
+            "ats": "={{ $json.ats }}",
+            "board_slug": "={{ $json.board_slug }}",
+            "job_title": "={{ $json.job_title }}",
+            "department": "={{ $json.department }}",
+            "location": "={{ $json.location }}",
+            "posted_or_updated_at": "={{ $json.posted_or_updated_at }}",
+            "date_type": "={{ $json.date_type }}",
+            "job_url": "={{ $json.job_url }}",
+            "tell_keyword": "={{ $json.tell_keyword }}",
+            "function": "={{ $json.function }}",
+            "total_open_roles": "={{ $json.total_open_roles }}",
+            "tell_roles_on_board": "={{ $json.tell_roles_on_board }}",
+            "same_function_count": "={{ $json.same_function_count }}",
+            "surge_flag": "={{ $json.surge_flag }}",
+            "board_check": "={{ $json.board_check }}",
+            "status": "={{ $json.status }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "5a3a6956-330b-42ce-8782-d86f25fe190f",
+      "name": "Sheets — Append Signals (NEW)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Group today's new tell-roles per company for one AI score per account.\n// Reads the dedupe output directly (the Sheets append output is sheet rows).\nconst rows = $('Code — Dedupe New Signals Only').all().map(i => i.json);\nconst byCompany = new Map();\nfor (const r of rows) {\n  const key = r.company + '|' + r.domain;\n  if (!byCompany.has(key)) byCompany.set(key, []);\n  byCompany.get(key).push(r);\n}\nreturn [...byCompany.values()].map(jobs => {\n  const first = jobs[0];\n  return { json: {\n    company: first.company, domain: first.domain, expected_domain: first.expected_domain,\n    ats: first.ats, board_slug: first.board_slug,\n    new_tell_role_count: jobs.length,\n    total_open_roles: first.total_open_roles,\n    tell_roles_on_board: first.tell_roles_on_board,\n    surge_flag: first.surge_flag,\n    board_check: first.board_check,\n    new_tell_roles_text: jobs.map(j =>\n      '- ' + j.job_title +\n      (j.department ? ' (' + j.department + ')' : '') +\n      (j.location ? ' — ' + j.location : '') +\n      ' [' + j.date_type + ': ' + (j.posted_or_updated_at || 'unknown') + '] ' + j.job_url\n    ).join('\\n'),\n    jobs,\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "15a840a2-5835-460e-b713-0e7a28764725",
+      "name": "Code — Group New Signals By Company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a B2B sales-signal analyst. You score how strongly a target account's NEW job postings signal buying intent for this offer: {{ $('CONFIG — Target Accounts & Alerts').first().json.your_offer_summary }}\n\nRules:\n- Use ONLY the postings and counts provided. Never invent funding, headcount, tools, or facts not in the input.\n- A surge (several same-function hires at once) or a first leadership hire in the function your offer serves is a strong signal. A single junior backfill-style role is weak.\n- contact_role must be the hiring manager's role (e.g. VP Sales, Head of RevOps) — NEVER a recruiter or talent-acquisition role.\n- outreach_angle: one line tying what these new hires will need to the offer. No generic fluff.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Company: {{ $json.company }} ({{ $json.domain }})\nNew tell-roles today: {{ $json.new_tell_role_count }}\nTell-roles on whole board: {{ $json.tell_roles_on_board }}\nTotal open roles on board: {{ $json.total_open_roles }}\nSurge flag: {{ $json.surge_flag || 'none' }}\n\nNew postings:\n{{ $json.new_tell_roles_text }}"
+      },
+      "id": "ee7b88e0-d6f6-466d-b6e3-fe86c3025147",
+      "name": "AI Agent — Score Hiring Signal",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      },
+      "id": "189e9076-1373-4814-8e72-f741c259daff",
+      "name": "OpenAI Chat Model — Signal Scoring",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"signal_score\": 0,\n  \"signal_type\": \"SURGE / FIRST_HIRE / BACKFILL_RISK / WEAK\",\n  \"contact_role\": \"hiring manager role to contact, never a recruiter\",\n  \"outreach_angle\": \"one-line angle based on what the new hires will need\",\n  \"reasoning\": \"one or two sentences grounded only in the postings and counts\"\n}"
+      },
+      "id": "75167408-28ed-490a-8e2c-25edae10595b",
+      "name": "Structured Output Parser — Signal Score",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Re-attach each AI verdict to its company item (paired by index).\nconst companies = $('Code — Group New Signals By Company').all().map(i => i.json);\nreturn $input.all().map((item, idx) => {\n  const paired = item.pairedItem && typeof item.pairedItem.item === 'number' ? item.pairedItem.item : idx;\n  const company = companies[paired] || {};\n  const o = item.json.output || {};\n  const score = Math.max(0, Math.min(100, Number(o.signal_score) || 0));\n  return { json: { ...company,\n    signal_score: score,\n    signal_type: o.signal_type || 'WEAK',\n    contact_role: o.contact_role || '',\n    outreach_angle: o.outreach_angle || '',\n    reasoning: o.reasoning || '',\n  }};\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "54e6486d-fc11-4670-abe5-99058dd1659c",
+      "name": "Code — Merge AI Score With Company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per job row so the sheet can flip each row to SCORED.\nconst out = [];\nfor (const item of $input.all()) {\n  const c = item.json;\n  for (const j of (c.jobs || [])) {\n    out.push({ json: { ...j,\n      signal_score: c.signal_score, signal_type: c.signal_type,\n      contact_role: c.contact_role, outreach_angle: c.outreach_angle,\n      status: 'SCORED',\n    }});\n  }\n}\nreturn out;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "03f2db94-6ba1-4819-9aeb-9ba8d6f39d80",
+      "name": "Code — Explode Scored Jobs For Sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "job_key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "job_key": "={{ $json.job_key }}",
+            "signal_score": "={{ $json.signal_score }}",
+            "signal_type": "={{ $json.signal_type }}",
+            "contact_role": "={{ $json.contact_role }}",
+            "outreach_angle": "={{ $json.outreach_angle }}",
+            "status": "SCORED"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "022f20de-d5c3-478e-8aa7-dcb8832d7ac3",
+      "name": "Sheets — Update Signals (SCORED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Back to one item per company for the threshold gate.\n// Reads the merged AI output (the Sheets update output is sheet rows).\nreturn $('Code — Merge AI Score With Company').all().map(i => ({ json: i.json }));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b288913c-0dda-45ce-b52a-5bd6fe3ac0e1",
+      "name": "Code — Regroup Scored Companies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "if-signal-score",
+              "leftValue": "={{ $json.signal_score }}",
+              "rightValue": "={{ $('CONFIG — Target Accounts & Alerts').first().json.min_signal_score }}",
+              "operator": {
+                "type": "number",
+                "operation": "largerEqual",
+                "name": "filter.operator.number.largerEqual"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "64d3a1b5-8f36-45b2-9027-e439c39ab1c6",
+      "name": "IF — Signal Score ≥ Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Above-threshold companies only: one item per job row for ALERTED update.\nconst out = [];\nfor (const item of $input.all()) {\n  const c = item.json;\n  for (const j of (c.jobs || [])) out.push({ json: { ...j, status: 'ALERTED' } });\n}\nreturn out;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "970feda3-8083-45a1-a30c-259c749e2fa0",
+      "name": "Code — Explode Alerted Jobs For Sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Target Accounts & Alerts').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "job_key"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "job_key": "={{ $json.job_key }}",
+            "status": "ALERTED",
+            "alerted_at": "={{ $now.toISO() }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "id": "7eea52dc-c271-4eab-a7bc-1a0b6b06036e",
+      "name": "Sheets — Update Signals (ALERTED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3840,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One Telegram message per alerted company. Reads the IF node's true\n// branch directly (the Sheets update output is sheet rows).\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst companies = $('IF — Signal Score ≥ Threshold').all().map(i => i.json)\n  .filter(c => Number(c.signal_score) >= Number($('CONFIG — Target Accounts & Alerts').first().json.min_signal_score));\nreturn companies.map(c => {\n  const lines = [\n    '📡 <b>Hiring signal: ' + esc(c.company) + '</b> (' + esc(c.domain) + ')',\n    'Score <b>' + c.signal_score + '/100</b> · ' + esc(c.signal_type) +\n      ' · ' + c.new_tell_role_count + ' new tell-role(s), ' + c.total_open_roles + ' open roles total',\n    '',\n    '<b>New tell-roles:</b>',\n    ...(c.jobs || []).map(j => '• <a href=\"' + esc(j.job_url) + '\">' + esc(j.job_title) + '</a>' +\n      (j.location ? ' — ' + esc(j.location) : '')),\n    '',\n    '<b>Contact:</b> ' + esc(c.contact_role),\n    '<b>Angle:</b> ' + esc(c.outreach_angle),\n  ];\n  return { json: { ...c, alert_message: lines.join('\\n') } };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "fb853b0b-6f94-42f2-a71a-3fa0d814f039",
+      "name": "Code — Build Telegram Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "aaf43d6a-4bf3-4e50-b92d-183053775033",
+      "name": "Merge — Combine Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Below-threshold companies arrive here without an alert_message and are\n// dropped. On a zero-signal day nothing reaches Telegram — no spam.\nreturn $input.all().filter(i => i.json.alert_message).map(i => ({ json: i.json }));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "390bdff3-df3e-443d-8fbc-c4d3392ed335",
+      "name": "Code — Keep Alerts Only (No-Spam Gate)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Target Accounts & Alerts').first().json.telegram_chat_id }}",
+        "text": "={{ $json.alert_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      },
+      "id": "51363b54-3e05-4895-b020-9e42236fa456",
+      "name": "Telegram — Hiring Signal Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 8AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Target Accounts & Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Target Accounts & Alerts": {
+      "main": [
+        [
+          {
+            "node": "Code — Split Target Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Split Target Accounts": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Fetch Public ATS Board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Fetch Public ATS Board": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Jobs & Filter Tell-Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Jobs & Filter Tell-Roles": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Signal Log (Dedupe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Signal Log (Dedupe)": {
+      "main": [
+        [
+          {
+            "node": "Code — Dedupe New Signals Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Dedupe New Signals Only": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Append Signals (NEW)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append Signals (NEW)": {
+      "main": [
+        [
+          {
+            "node": "Code — Group New Signals By Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Group New Signals By Company": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Score Hiring Signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Score Hiring Signal": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge AI Score With Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge AI Score With Company": {
+      "main": [
+        [
+          {
+            "node": "Code — Explode Scored Jobs For Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Explode Scored Jobs For Sheet": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Signals (SCORED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Signals (SCORED)": {
+      "main": [
+        [
+          {
+            "node": "Code — Regroup Scored Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Regroup Scored Companies": {
+      "main": [
+        [
+          {
+            "node": "IF — Signal Score ≥ Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Signal Score ≥ Threshold": {
+      "main": [
+        [
+          {
+            "node": "Code — Explode Alerted Jobs For Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge — Combine Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code — Explode Alerted Jobs For Sheet": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Signals (ALERTED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Signals (ALERTED)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Telegram Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge — Combine Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — Combine Branches": {
+      "main": [
+        [
+          {
+            "node": "Code — Keep Alerts Only (No-Spam Gate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Keep Alerts Only (No-Spam Gate)": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Hiring Signal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Signal Scoring": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Score Hiring Signal",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Signal Score": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Score Hiring Signal",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

@@ -39,6 +39,8 @@ You'll need:
 
 ## Customize it
 
+- **Find accounts before they enquire** — pair this pipeline with our [n8n hiring signal monitor for target accounts](/templates/b2b-hiring-signal-monitor/), which watches target companies' public job boards for tell-role postings that signal a buying window.
+
 - **Move the threshold** — edit the *IF Hot Lead* condition (currently 70) to match your definition of a hot lead.
 - **Change the scoring criteria** — edit the system prompt in *Score Lead* to describe your ideal customer profile.
 - **Route to a real CRM** — swap the Google Sheets nodes for HubSpot, Salesforce, or Pipedrive nodes, or add them after the Slack alert.

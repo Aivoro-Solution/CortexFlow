@@ -119,6 +119,8 @@ Indirectly. OpenCode automations fire on timers, cron, or MCP events. An n8n wor
 
 The browser keeps sign-ins in a persistent desktop profile so the agent can open pages as you. Treat that profile like a logged-in session: scope it to the job, and never let an unapproved run send, delete, or pay from it.
 
+Update, December 31, 2026: OpenCode 2.7 moved API calls out of shell rules, so a restricted agent can delegate work unless you add the new rule — see [OpenCode 2.7 agent permissions](/blog/opencode-27-agent-permissions-n8n-audit-pattern/) before upgrading.
+
 ## Key Takeaways
 
 1. **OpenCode 2.4.0 (November 23, 2026) turns scheduled agent runs on by default** — four triggers, three actions, one approval at creation.

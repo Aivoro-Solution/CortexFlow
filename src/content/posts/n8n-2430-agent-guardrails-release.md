@@ -111,6 +111,6 @@ Yes — 2.43.0 is the next release after the 2.42.x beta line we covered when [2
 - **Azure OpenAI Responses-only deployments** are now supported in the Azure OpenAI node — relevant for Azure-standardized enterprises.
 - **Upgrade is low-risk** if you're already on 2.x; back up first, and use the security advisory triage template to prioritize across a fleet.
 
-The bigger story: n8n is quietly rebuilding itself around production agents, one guardrail at a time. [How n8n's AI Assistant and Agents fit together](/blog/n8n-agents-explained/) is the right context piece if you want to see where this hardening trend points next.
+The same default-closed lesson showed up in coding agents this week: [OpenCode 2.7 agent permissions](/blog/opencode-27-agent-permissions-n8n-audit-pattern/) moved API calls out of shell rules, and only allowlist-style agents stayed closed. The bigger story: n8n is quietly rebuilding itself around production agents, one guardrail at a time. [How n8n's AI Assistant and Agents fit together](/blog/n8n-agents-explained/) is the right context piece if you want to see where this hardening trend points next.
 
 *Images: Pexels*

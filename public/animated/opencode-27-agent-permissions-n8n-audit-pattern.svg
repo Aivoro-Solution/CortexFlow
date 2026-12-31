@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract two-lane permission gate: one lane barred, one lane open with a token passing through">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- lane rails -->
+  <g stroke="#111111" stroke-width="4">
+    <line x1="150" y1="90" x2="150" y2="380"/>
+    <line x1="330" y1="90" x2="330" y2="380"/>
+    <line x1="470" y1="90" x2="470" y2="380"/>
+    <line x1="650" y1="90" x2="650" y2="380"/>
+  </g>
+  <!-- gate beams -->
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="5">
+    <rect x="130" y="80" width="220" height="34"/>
+    <rect x="450" y="80" width="220" height="34"/>
+  </g>
+  <!-- left deny bar, locked across -->
+  <rect x="150" y="200" width="180" height="22" fill="#111111"/>
+  <!-- right bar swung open, slowly breathing -->
+  <g>
+    <rect x="628" y="130" width="22" height="150" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 639 130; -6 639 130; 0 639 130" dur="9s" repeatCount="indefinite"/>
+  </g>
+  <!-- stopped token, left lane -->
+  <circle cx="240" cy="160" r="26" fill="#FFFDF5" stroke="#111111" stroke-width="5"/>
+  <circle cx="240" cy="160" r="10" fill="none" stroke="#111111" stroke-width="3"/>
+  <!-- passing token, right lane, slow loop -->
+  <g>
+    <circle cx="560" cy="0" r="26" fill="#FF4D00" stroke="#111111" stroke-width="5"/>
+    <circle cx="560" cy="0" r="10" fill="#FFFDF5" stroke="#111111" stroke-width="3"/>
+    <animateTransform attributeName="transform" type="translate" values="0 120; 0 350; 0 350; 0 120" keyTimes="0;0.55;0.8;1" dur="12s" repeatCount="indefinite"/>
+  </g>
+  <!-- session cards at the bottom -->
+  <g fill="#FFFDF5" stroke="#111111" stroke-width="4">
+    <rect x="170" y="392" width="90" height="34"/>
+    <rect x="285" y="392" width="90" height="34"/>
+    <rect x="425" y="392" width="90" height="34"/>
+  </g>
+  <rect x="540" y="392" width="90" height="34" fill="#FF4D00" stroke="#111111" stroke-width="4"/>
+  <!-- slow dial sweep -->
+  <g>
+    <circle cx="400" cy="240" r="34" fill="#FFFDF5" stroke="#111111" stroke-width="5"/>
+    <line x1="400" y1="240" x2="400" y2="214" stroke="#FF4D00" stroke-width="5">
+      <animateTransform attributeName="transform" type="rotate" values="-50 400 240; 50 400 240; -50 400 240" dur="14s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="400" cy="240" r="5" fill="#111111"/>
+  </g>
+</svg>

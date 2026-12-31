@@ -117,3 +117,5 @@ Start from deny-everything and allow named actions one by one. An allowlist surv
 5. **Check the webfetch trap too** — agents that deny `execute` lost direct web fetching in 2.7, silently.
 
 Next step: run `opencode debug agents` in your busiest project today and look at what your most restricted agent actually resolves to. If `opencode_api` is not denied, you have found the gap before an upgrade finds it for you.
+
+Related, same week: [Claude's Umber Finch fingerprinting test](/blog/claude-umber-finch-spyware-n8n-audit-pattern/) is the disclosure version of this lesson — a silent change under existing trust, found by outsiders first.

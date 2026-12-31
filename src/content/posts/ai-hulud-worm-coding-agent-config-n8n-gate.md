@@ -124,6 +124,8 @@ Because the loader installs a token monitor whose handler wipes the home and Doc
 
 That is unproven for the developer path: AIR found ten "Abra Teams Live" exfiltration repositories, all empty except a README, and the server domain stopped resolving between December 8 and 10. The loader did run inside CI pipelines holding secrets in December, and AIR found no evidence of what, if anything, reached the server. Treat "unproven" as "unknown," not "safe" — if you find the files, rotate as if theft happened.
 
+The same audit instinct applies to the vendor's own app: [Claude's Umber Finch device-fingerprinting test](/blog/claude-umber-finch-spyware-n8n-audit-pattern/) shows why capability, not claimed collection, is what a teardown will judge.
+
 ## Key Takeaways
 
 1. **Agent config is executable code.** Four small files — two session-start hooks, one always-apply rule, one folder-open task — ran a 7 MB credential stealer with zero clicks. Review `.claude/`, `.gemini/`, `.cursor/` and `.vscode/` changes like source code.

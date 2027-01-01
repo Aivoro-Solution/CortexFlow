@@ -66,6 +66,7 @@ Demand-research picks for the n8n templates library. The daily-workflow-research
 | 2026-12-21 | artwork-proof-approval-reminder | n8n Artwork Proof Approval Reminder | n8n forum Help-me-Build Dec 14–19 "How do you track artwork approval status without duplicate reminders?" (10 replies / 144 views, active Dec 19 — custom artwork orders: proof → approval/revision/no-reply, one sheet row per order, daily reminder after 2 days, approved/revision rows drop out; replies converged on claim-first pattern: reminder_claimed_at + run ID written before send, re-read to verify ownership, dedupe key order+revision+reminder number in a separate log tab, cap 3 then human flag, daily claimed-but-unsent sweep, revision resets the reminder round) |
 
 | 2026-12-31 | b2b-hiring-signal-monitor | n8n Hiring Signal Monitor for Target Accounts | n8n forum Dec 19 "Daily B2B Hiring Signals & AI Job Alerts across 123 Tech Companies" + Dec 24 multi-ATS hiring tracker into Sheets + dev.to Dec 15-28 hiring-signals cluster (78/100 B2B SaaS domains on public ATS boards, 8,995 open jobs) |
+| 2027-01-01 | cleaning-booking-reminder-automator | n8n Cleaning Booking Reminder Workflow | n8n forum Help-me-Build Dec 27-31 "How would you automate booking reminders for a local cleaning team?" (21 replies / 311 views — form to Sheets, confirmation, 24h reminder, reminder_for reschedule-safe stamp, cancelled skip, attempts cap) |
 
 ## Skipped days (no strong demand — never force a weak topic)
 

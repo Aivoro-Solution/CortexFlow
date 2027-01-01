@@ -120,4 +120,6 @@ No — that is progress. The node loaded and ran; the binary it calls (ffmpeg, p
 4. **On n8n Cloud there is no switch** — replace the shell step with an HTTP Request to a service you control.
 5. **Re-enabling the node is a security decision,** not just a config change: every workflow author gains a shell on the n8n host.
 
+Still on 1.x? The Python Code node there has its own host-command flaw — see [fixing the n8n 1.x Python Code node host command flaw](/blog/fix-n8n-1x-python-code-node-host-commands/) before 1.x support ends January 31, 2027.
+
 Next: if your Execute Command step runs ffmpeg or Python inside Docker, work through [running Python and FFmpeg inside dockerized n8n](/blog/run-python-ffmpeg-dockerized-n8n/) — it builds the custom image this fix assumes.

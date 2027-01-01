@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract sandbox box with a snake-like ribbon escaping toward a server, a gate slowly closing">
+<defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+<rect width="800" height="450" fill="#FFFDF5"/><rect width="800" height="450" fill="url(#g)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="110" y="150" width="220" height="190" fill="#fff"/>
+<path d="M110 150 L165 105 H385 L330 150 M385 105 V295 L330 340" fill="#fff"/>
+<rect x="560" y="110" width="150" height="250" fill="#fff"/>
+<line x1="560" y1="175" x2="710" y2="175"/><line x1="560" y1="240" x2="710" y2="240"/><line x1="560" y1="305" x2="710" y2="305"/>
+<circle cx="590" cy="142" r="8" fill="#FF4D00" stroke="none"><animate attributeName="opacity" values="1;.25;1" dur="6s" repeatCount="indefinite"/></circle>
+<circle cx="590" cy="207" r="8" fill="#111" stroke="none"/>
+<circle cx="590" cy="272" r="8" fill="#111" stroke="none"/>
+</g>
+<path d="M300 245 C380 180 420 320 500 245 S610 200 650 235" fill="none" stroke="#FF4D00" stroke-width="14" stroke-linecap="round" stroke-dasharray="26 18">
+<animate attributeName="stroke-dashoffset" values="0;-176" dur="12s" repeatCount="indefinite"/>
+</path>
+<g stroke="#111" stroke-width="6">
+<line x1="465" y1="120" x2="465" y2="360"><animateTransform attributeName="transform" type="translate" values="0 -70;0 0;0 -70" dur="14s" repeatCount="indefinite"/></line>
+<line x1="495" y1="120" x2="495" y2="360"><animateTransform attributeName="transform" type="translate" values="0 -70;0 0;0 -70" dur="14s" repeatCount="indefinite"/></line>
+<line x1="525" y1="120" x2="525" y2="360"><animateTransform attributeName="transform" type="translate" values="0 -70;0 0;0 -70" dur="14s" repeatCount="indefinite"/></line>
+</g>
+<circle cx="220" cy="245" r="42" fill="none" stroke="#111" stroke-width="5" stroke-dasharray="10 12">
+<animateTransform attributeName="transform" type="rotate" from="0 220 245" to="360 220 245" dur="40s" repeatCount="indefinite"/>
+</circle>
+<rect x="90" y="375" width="620" height="10" fill="#111"/>
+</svg>

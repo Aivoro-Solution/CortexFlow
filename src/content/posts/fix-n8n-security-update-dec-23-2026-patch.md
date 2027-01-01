@@ -121,4 +121,6 @@ Only if your MySQL or MariaDB server has `NO_BACKSLASH_ESCAPES` in its `sql_mode
 4. **If you cannot patch, restrict members first** — remove workflow-building rights from anyone not fully trusted, then apply the per-flaw controls.
 5. **Verify after upgrading** — version string at or above the fixed version, plus one credentialed workflow run, on every process in queue mode.
 
+One flaw a 1.x patch cannot close: the Pyodide Python Code node — see [fixing the n8n 1.x Python Code node host command flaw](/blog/fix-n8n-1x-python-code-node-host-commands/).
+
 Next step: run the version check now, and if you are below your line's fixed version, schedule the backup-and-bump before you do anything else with the instance today.

@@ -176,6 +176,8 @@ It was not verified by the reporter, and the completion expression would need re
 
 Reported against 2.46.6 (Docker, Postgres, Node.js 26.12.1) and reproduced from 2.41.3 through master (2.48.0). No fixed version exists as of November 15, 2026.
 
+If your paginated HTTP loop was fetching Google search results, note that [the Custom Search JSON API was discontinued on January 1, 2027](/blog/fix-n8n-google-custom-search-api-discontinued/) — the replacement search API pages by number instead of `start` offset.
+
 ## Key Takeaways
 
 1. **A 204 empty page crashes n8n's built-in HTTP pagination with `ERR_INVALID_ARG_TYPE`** — the duplicate-page hash receives `undefined` because `JSON.stringify(undefined)` returns `undefined`, and the crash happens before your completion expression is evaluated.

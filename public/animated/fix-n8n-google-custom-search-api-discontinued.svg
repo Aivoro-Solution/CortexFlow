@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="A magnifying glass scanning search result rows">
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <!-- result card -->
+  <g stroke="#111111" stroke-width="4" fill="#FFFFFF">
+    <rect x="150" y="70" width="500" height="310" rx="10"/>
+  </g>
+  <g stroke="#111111" stroke-width="3" stroke-linecap="round">
+    <line x1="190" y1="125" x2="470" y2="125"/>
+    <line x1="190" y1="155" x2="610" y2="155" stroke-opacity="0.45"/>
+    <line x1="190" y1="180" x2="560" y2="180" stroke-opacity="0.45"/>
+    <line x1="190" y1="230" x2="440" y2="230"/>
+    <line x1="190" y1="260" x2="610" y2="260" stroke-opacity="0.45"/>
+    <line x1="190" y1="285" x2="530" y2="285" stroke-opacity="0.45"/>
+    <line x1="190" y1="335" x2="490" y2="335"/>
+  </g>
+  <!-- broken endpoint ring, fading -->
+  <g fill="none" stroke="#111111" stroke-width="4" stroke-dasharray="14 10">
+    <circle cx="610" cy="105" r="26">
+      <animate attributeName="stroke-opacity" values="0.9;0.25;0.9" dur="8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 610 105" to="360 610 105" dur="40s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <line x1="592" y1="123" x2="628" y2="87" stroke="#FF4D00" stroke-width="5" stroke-linecap="round">
+    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="8s" repeatCount="indefinite"/>
+  </line>
+  <!-- magnifying glass scanning the rows -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 90 55; 0 110; -60 55; 0 0" dur="16s" repeatCount="indefinite"/>
+    <circle cx="330" cy="170" r="72" fill="#FF4D00" fill-opacity="0.08" stroke="#111111" stroke-width="7"/>
+    <circle cx="330" cy="170" r="58" fill="none" stroke="#FF4D00" stroke-width="3"/>
+    <line x1="384" y1="224" x2="452" y2="292" stroke="#111111" stroke-width="16" stroke-linecap="round"/>
+    <line x1="384" y1="224" x2="452" y2="292" stroke="#FF4D00" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- slow orbit dot -->
+  <circle r="6" fill="#FF4D00">
+    <animateMotion dur="24s" repeatCount="indefinite" path="M150,405 A300,28 0 1,1 650,405 A300,28 0 1,1 150,405"/>
+  </circle>
+</svg>

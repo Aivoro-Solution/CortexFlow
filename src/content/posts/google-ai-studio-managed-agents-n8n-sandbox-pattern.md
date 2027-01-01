@@ -131,6 +131,6 @@ An idle environment snapshots after 15 minutes and is retained for seven days si
 4. **Secrets never enter the box.** The egress proxy injects credentials at the boundary; keep everything else in n8n.
 5. **n8n keeps the gate.** Google runs the worker; your workflow owns the schedule, the approval and the receipt.
 
-Next step: pick one recurring job you already do by hand — a research digest, a weekly data cleanup — and rebuild it as the five-step pattern above with a token cap on the first call. If the approval card cannot tell you exactly what will change and what it cost, the card is not ready.
+Next step: pick one recurring job you already do by hand — a research digest, a weekly data cleanup — and rebuild it as the five-step pattern above with a token cap on the first call. If the approval card cannot tell you exactly what will change and what it cost, the card is not ready. Related: [Gemini 3.5 Flash Is Deprecated: Fix 3 Breaking Changes](/blog/gemini-35-flash-deprecated-routing-36-breaking-changes-n8n/) explains why calls to the old model string now run on 3.6 Flash.
 
 *Sources: Google, "Build managed agents with the Gemini API" (May 19, 2026), blog.google; Paul Lovelace, "Gemini API Managed Agents Now Spin Up a Hosted Linux Sandbox" (Dec 18, 2026), dev.to — checked against Google's official Managed Agents docs and pricing pages Dec 18; TechOrCoffee, "Gemini Managed Agents Get a Hosted Linux Sandbox Now" (Dec 19, 2026). Trend signal: Google Trends Explore, "n8n" rising queries, US past 7 days (Dec 21, 2026 scan).*

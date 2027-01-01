@@ -1,0 +1,1280 @@
+{
+  "name": "Cleaning Booking Reminder Automator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🧹 CLEANING BOOKING REMINDER AUTOMATOR\n**What it does:** Booking form webhook → Google Sheets (source of truth) → AI-personalized confirmation email → a check every 15 minutes sends a reminder ~24h before each confirmed cleaning. Reschedules get a fresh reminder, cancelled bookings are never reminded, duplicate form submits create no second row or confirmation.\n\n**You'll need:**\n- A booking form that can POST JSON to a webhook (or your own form endpoint forwarding to it)\n- Google Sheets OAuth2 credential (created inside n8n) + a sheet with the exact headers in the guide\n- OpenAI API key (platform.openai.com) · Gmail OAuth2 credential · Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` → `CONFIRMED` → `REMINDER_DUE` (claimed) → `REMINDED`. You set `CANCELLED` / `RESCHEDULED` by hand in the sheet; repeated send failures end at `FAILED_ALERTED`. All updates key on `booking_id`, never row number.",
+        "height": 300,
+        "width": 5200,
+        "color": 5
+      },
+      "id": "0d5d557c-7889-4a57-b4eb-dec47e023ac0",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — BOOKING INTAKE (top branch)\nForm POSTs to `Webhook — Booking Form Intake` → `CONFIG — Booking Intake` holds every editable value → `Code — Normalize Booking & Booking ID` cleans the fields, converts `appointment_at` to a timezone-aware ISO instant, and derives a deterministic `booking_id` hash (same email + phone + time + service = same ID).",
+        "height": 220,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "8981de6c-38e0-4eef-987d-c95380beb55b",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — DEDUPE, THEN LOG NEW\n`Sheets — Read Bookings (Dedupe Check)` + `Code — Dedupe Check` look the `booking_id` up in the sheet. Already there? The duplicate stops — no second row, no second confirmation. New? `Sheets — Append Booking (NEW)` writes the full row with status `NEW`.",
+        "height": 220,
+        "width": 1300,
+        "color": 4
+      },
+      "id": "a6991d95-0c91-43b0-b446-7adb4253535b",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — AI CONFIRMATION EMAIL\n`AI Agent — Personalize Confirmation` (gpt-4o-mini + Structured Output Parser) writes only the greeting, prep tip and closing. `Code — Build Confirmation Message (Guard)` assembles the email with the exact date/time/address from the booking data and drops any AI line containing a price or time. Gmail sends it; the row flips to `CONFIRMED` keyed by `booking_id`; you get a Telegram summary.",
+        "height": 220,
+        "width": 2300,
+        "color": 4
+      },
+      "id": "209a9f4f-3add-4fb4-8d4e-4287484fc4a6",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2900,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — 15-MINUTE REMINDER CHECK (bottom branch)\n`Schedule Trigger — Every 15 Minutes` → `Sheets — Read Bookings (Reminder Check)` → `Code — Find Due Reminders` keeps only `CONFIRMED`/`RESCHEDULED` rows whose appointment falls inside the next `reminder_window_hours` AND whose `reminder_for` differs from `appointment_at` — that one comparison is what makes reschedules re-remind and repeats impossible. `CANCELLED` rows are never selected.",
+        "height": 220,
+        "width": 2300,
+        "color": 4
+      },
+      "id": "6a943a92-b0df-4448-a573-9199fca4af98",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — CLAIM, AI COPY, SEND\nDue rows are claimed first (`REMINDER_DUE`) so overlapping runs cannot double-send. The AI personalizes the reminder the same guarded way as the confirmation, Gmail sends it, and only a successful send stamps `reminder_for = appointment_at` + `reminder_sent_at` and flips the row to `REMINDED`.",
+        "height": 220,
+        "width": 1700,
+        "color": 4
+      },
+      "id": "0c9e2c59-43fd-4f87-aa59-526693867362",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 6 — FAILURES RETRY, THEN ALERT YOU\nA failed send never stamps `reminder_for`. It increments `attempts`, records `last_error`, and returns the row to `CONFIRMED` for the next 15-minute check. At `max_send_attempts` the row becomes `FAILED_ALERTED` and Telegram alerts you to contact the customer manually. Quiet checks send nothing.",
+        "height": 220,
+        "width": 1500,
+        "color": 4
+      },
+      "id": "79a5fa3b-3da2-4d34-8f00-8b9e1a72d2fa",
+      "name": "STICKY — STEP 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4200,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cleaning-booking",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "2c666e8d-d900-4119-86af-80386552fc07",
+      "name": "Webhook — Booking Form Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12cc495a-c905-417e-9dd1-4b0557a63c63",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "ce0e659e-8dbc-4b4e-98e7-753fed55b5ad",
+              "name": "business_timezone",
+              "type": "string",
+              "value": "Asia/Kolkata"
+            },
+            {
+              "id": "c3c8da26-3020-4775-9452-f8e3d8df5860",
+              "name": "reminder_window_hours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "8b96b120-55a7-466b-a903-00b48cc17965",
+              "name": "max_send_attempts",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "da87b9a2-0b72-4575-a2fb-56bd328af6f2",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "cfc16aef-b1df-4f57-a305-8bd2d40e157c",
+              "name": "sheet_name",
+              "type": "string",
+              "value": "Bookings"
+            },
+            {
+              "id": "ea65a384-16fd-4923-97c4-1f1c4580e093",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "33cf0634-8552-42c5-8bc9-c75a84c2b663",
+              "name": "message_tone",
+              "type": "string",
+              "value": "warm, brief and professional"
+            },
+            {
+              "id": "6932ea4a-8efe-4b8a-adcb-6d5080e0ce71",
+              "name": "reschedule_contact",
+              "type": "string",
+              "value": "PASTE_YOUR_PHONE_OR_BOOKING_LINK (customers use this to reschedule or cancel)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db6f85e7-58e0-48a5-b44f-797dca063347",
+      "name": "CONFIG — Booking Intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean the form payload, convert appointment_at to a timezone-aware ISO\n// instant, and derive a deterministic booking_id so a double-submitted form\n// produces the SAME id and can be deduped against the sheet.\nconst cfg = $input.first().json;\nconst raw = $('Webhook — Booking Form Intake').first().json;\nconst body = raw.body || raw;\nconst pick = (...keys) => {\n  for (const k of keys) {\n    if (body[k] !== undefined && String(body[k]).trim() !== '') return String(body[k]).trim();\n  }\n  return '';\n};\nconst tz = cfg.business_timezone || 'UTC';\n\n// Offset (ms) of a timezone at a given instant, via Intl — no library needed.\nfunction tzOffsetMs(date, timeZone) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit',\n    day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',\n  }).formatToParts(date);\n  const p = {};\n  for (const x of parts) p[x.type] = x.value;\n  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);\n  return asUtc - Math.floor(date.getTime() / 1000) * 1000;\n}\n// Interpret a naive local datetime (\"2027-01-02T10:00\") as wall time in tz.\nfunction zonedToUtc(local, timeZone) {\n  const m = local.match(/(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{2}):(\\d{2})(?::(\\d{2}))?/);\n  if (!m) return new Date(local);\n  const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));\n  try {\n    let utc = guess - tzOffsetMs(new Date(guess), timeZone);\n    utc = guess - tzOffsetMs(new Date(utc), timeZone); // second pass settles DST edges\n    return new Date(utc);\n  } catch (e) {\n    return new Date(guess); // unknown timezone name: fall back to UTC, never crash intake\n  }\n}\n\nconst apptRaw = pick('appointment_at', 'appointment_time', 'start_time', 'date_time');\nif (!apptRaw) throw new Error('Missing appointment_at. Send ISO 8601, e.g. 2027-01-02T10:00:00+05:30, or a naive local time which is read in business_timezone.');\nconst hasOffset = /Z$/i.test(apptRaw) || /[+-]\\d{2}:?\\d{2}$/.test(apptRaw);\nconst appt = hasOffset ? new Date(apptRaw) : zonedToUtc(apptRaw, tz);\nif (isNaN(appt.getTime())) throw new Error('appointment_at is not a parseable datetime: ' + apptRaw);\nconst appointment_at = appt.toISOString();\n\nconst customer_name = pick('customer_name', 'name', 'full_name');\nconst email = pick('email', 'customer_email').toLowerCase();\nconst phone = pick('phone', 'customer_phone', 'mobile');\nconst service_type = pick('service_type', 'service', 'cleaning_type') || 'Standard clean';\nconst address = pick('address', 'service_address');\nconst access_notes = pick('access_notes', 'notes', 'access');\nif (!email) throw new Error('Missing email — the confirmation and reminder are sent by email.');\n\n// Deterministic id: identical resubmits hash to the same booking_id.\nfunction hash53(str, seed = 0) {\n  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;\n  for (let i = 0; i < str.length; i++) {\n    const ch = str.charCodeAt(i);\n    h1 = Math.imul(h1 ^ ch, 2654435761);\n    h2 = Math.imul(h2 ^ ch, 1597334677);\n  }\n  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);\n  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);\n  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');\n}\nconst booking_id = pick('booking_id') ||\n  'bk_' + hash53([email, phone.replace(/\\D/g, ''), appointment_at, service_type.toLowerCase()].join('|'));\n\nconst now = new Date().toISOString();\nreturn [{ json: {\n  booking_id, customer_name, email, phone, service_type, address, access_notes,\n  appointment_at, timezone: tz, status: 'NEW',\n  confirmation_sent_at: '', reminder_for: '', reminder_sent_at: '',\n  attempts: 0, last_error: '', created_at: now, updated_at: now,\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "84ebab0b-94e9-4cc0-8ef9-27ea85b14703",
+      "name": "Code — Normalize Booking & Booking ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.sheet_name }}"
+        },
+        "options": {}
+      },
+      "id": "9d918e2a-6fec-410f-a4fd-6e4ec31adec5",
+      "name": "Sheets — Read Bookings (Dedupe Check)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Duplicate guard: if this booking_id is already in the sheet, the form was\n// submitted twice. Stop here — no second row, no second confirmation email.\nconst booking = $('Code — Normalize Booking & Booking ID').first().json;\nconst rows = $input.all().map(i => i.json);\nconst existing = rows.find(r => String(r.booking_id || '').trim() === booking.booking_id);\nreturn [{ json: {\n  ...booking,\n  is_duplicate: !!existing,\n  existing_status: existing ? String(existing.status || '') : '',\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "df75224f-5e38-4bd5-a7c4-d0e601363bce",
+      "name": "Code — Dedupe Check (Duplicate?)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "dup-check",
+              "leftValue": "={{ $json.is_duplicate }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "21277792-10ba-48ca-9e2d-09d244ab0279",
+      "name": "IF — Duplicate Submission?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Answer the form politely and stop. The original row and its confirmation\n// already exist; nothing new is written or sent.\nconst b = $input.first().json;\nreturn [{ json: {\n  duplicate: true,\n  booking_id: b.booking_id,\n  status: b.existing_status,\n  message: 'This booking was already received — no duplicate row or confirmation was created.',\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "eb1c1983-dc3a-496f-aba3-f710be971f5d",
+      "name": "Code — Build Duplicate Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "booking_id": "={{ $json.booking_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "service_type": "={{ $json.service_type }}",
+            "address": "={{ $json.address }}",
+            "access_notes": "={{ $json.access_notes }}",
+            "appointment_at": "={{ $json.appointment_at }}",
+            "timezone": "={{ $json.timezone }}",
+            "status": "={{ $json.status }}",
+            "confirmation_sent_at": "={{ $json.confirmation_sent_at }}",
+            "reminder_for": "={{ $json.reminder_for }}",
+            "reminder_sent_at": "={{ $json.reminder_sent_at }}",
+            "attempts": "={{ $json.attempts }}",
+            "last_error": "={{ $json.last_error }}",
+            "created_at": "={{ $json.created_at }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "b09f2c4f-8a9b-456a-b185-4544d6bc9ba8",
+      "name": "Sheets — Append Booking (NEW)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        420
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You write short booking-confirmation copy for {{ $('CONFIG — Booking Intake').first().json.business_name }}, a local cleaning service. Tone: {{ $('CONFIG — Booking Intake').first().json.message_tone }}.\n\nRules:\n- Personalize ONLY from the service type and access notes provided.\n- NEVER state or invent a price, date, time, address, duration or cleaner name — the workflow adds the exact booking details itself.\n- email_subject: short, no date/time. opening_line: one sentence naming the service. prep_tip: one practical tip (e.g. clear counters, secure pets, parking/access). closing_line: one short sentence.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Customer first name: {{ $('Code — Normalize Booking & Booking ID').first().json.customer_name.split(' ')[0] }}\nService type: {{ $('Code — Normalize Booking & Booking ID').first().json.service_type }}\nAccess notes: {{ $('Code — Normalize Booking & Booking ID').first().json.access_notes || 'none provided' }}"
+      },
+      "id": "e0fe352c-3d0f-4919-81b7-159238adb9b4",
+      "name": "AI Agent — Personalize Confirmation",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1680,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "ea4a958f-133b-4aed-902d-b8dc60c0776a",
+      "name": "OpenAI Chat Model — Confirmation",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        660
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"email_subject\": \"short subject line, no date or time in it\",\n  \"opening_line\": \"one warm opening sentence naming the service type only\",\n  \"prep_tip\": \"one practical prep tip based only on the service type and access notes\",\n  \"closing_line\": \"one short closing sentence, no price, date, time or address\"\n}"
+      },
+      "id": "c2a78f39-4ec2-49ee-9067-7421af855d4e",
+      "name": "Structured Output Parser — Confirmation Copy",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assemble the confirmation. Deterministic fields (date, time, address) come\n// from the booking data and always win; the AI only supplied greeting/prep/\n// closing lines. Guard: any AI line mentioning money or a clock time is\n// dropped and replaced with a safe fallback.\nconst cfg = $('CONFIG — Booking Intake').first().json;\nconst b = $('Code — Normalize Booking & Booking ID').first().json;\nconst ai = ($input.first().json.output) || {};\nconst risky = /(\\$|€|£|₹|\\bprice\\b|\\bcost\\b|\\btotal\\b|\\d{1,2}:\\d{2}|\\b(am|pm)\\b)/i;\nconst safe = (text, fallback) => {\n  const t = String(text || '').trim();\n  return (t && !risky.test(t)) ? t : fallback;\n};\nlet when = b.appointment_at;\ntry {\n  when = new Intl.DateTimeFormat('en-GB', {\n    timeZone: b.timezone || cfg.business_timezone, weekday: 'long', day: 'numeric',\n    month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true,\n  }).format(new Date(b.appointment_at));\n} catch (e) { /* keep ISO string */ }\nconst firstName = (b.customer_name || 'there').split(' ')[0];\nconst subject = safe(ai.email_subject, 'Your cleaning is booked — ' + cfg.business_name);\nconst body = [\n  'Hi ' + firstName + ',',\n  '',\n  safe(ai.opening_line, 'Thanks for booking your ' + b.service_type + ' with ' + cfg.business_name + '.'),\n  '',\n  'Your cleaning is confirmed for ' + when + ' (' + (b.timezone || cfg.business_timezone) + ').',\n  b.address ? 'Address: ' + b.address : '',\n  b.access_notes ? 'Access notes we have: ' + b.access_notes : '',\n  '',\n  safe(ai.prep_tip, 'A quick tidy of surfaces beforehand helps our team focus on the deep cleaning.'),\n  '',\n  'Need to reschedule or cancel? Contact us: ' + cfg.reschedule_contact,\n  '',\n  safe(ai.closing_line, 'We look forward to seeing you.'),\n  '— ' + cfg.business_name,\n].filter(line => line !== '').join('\\n');\nreturn [{ json: { ...b, email_subject: subject, email_body: body } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e126a902-970a-4850-8389-90544e3df847",
+      "name": "Code — Build Confirmation Message (Guard)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "emailType": "text",
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "2015d2c3-fd21-4567-84fb-52a71e2cc7c1",
+      "name": "Gmail — Send Confirmation Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        420
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Record the confirmation outcome. Success flips the row to CONFIRMED (which\n// arms the reminder branch); failure leaves it NEW and alerts the owner, so\n// no reminder is ever promised for an unconfirmed booking.\nconst b = $('Code — Build Confirmation Message (Guard)').first().json;\nconst res = $input.first().json;\nconst failed = !!(res.error || res.message && /error/i.test(String(res.message)) && !res.id);\nconst now = new Date().toISOString();\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn [{ json: {\n  booking_id: b.booking_id,\n  status: failed ? 'NEW' : 'CONFIRMED',\n  confirmation_sent_at: failed ? '' : now,\n  last_error: failed ? String((res.error && res.error.message) || res.message || 'Confirmation email failed') : '',\n  updated_at: now,\n  owner_message: failed\n    ? '⚠️ <b>Confirmation email FAILED</b>\\n' + esc(b.customer_name) + ' · ' + esc(b.service_type) + '\\n' + esc(b.appointment_at) + '\\nBooking ' + esc(b.booking_id) + ' is still NEW — please contact ' + esc(b.email) + ' manually.'\n    : '✅ <b>New booking confirmed</b>\\n' + esc(b.customer_name) + ' · ' + esc(b.service_type) + '\\n' + esc(b.appointment_at) + (b.address ? '\\n' + esc(b.address) : '') + '\\nBooking ' + esc(b.booking_id),\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "355f0e4f-bda4-4a8c-a47d-bd62fd4cff28",
+      "name": "Code — Mark Confirmation Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Booking Intake').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "booking_id": "={{ $json.booking_id }}",
+            "status": "={{ $json.status }}",
+            "confirmation_sent_at": "={{ $json.confirmation_sent_at }}",
+            "last_error": "={{ $json.last_error }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "66bb7ae3-ed7b-49a6-ae38-62314711cf3a",
+      "name": "Sheets — Update Booking (CONFIRMED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        420
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sheets update output replaces the item, so re-emit the owner summary built\n// in the previous step for the final Telegram node.\nconst m = $('Code — Mark Confirmation Result').first().json;\nreturn [{ json: { booking_id: m.booking_id, owner_message: m.owner_message } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e847a63c-29cc-46b2-b651-4c6c499f174d",
+      "name": "Code — Build Owner Alert (New Booking)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Booking Intake').first().json.telegram_chat_id }}",
+        "text": "={{ $json.owner_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "1e232911-38c0-4aa8-b4dc-402ed7dbe6c2",
+      "name": "Telegram — Owner: New Booking",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        420
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "759bd1db-3c94-4129-8eba-8e5e25900984",
+      "name": "Schedule Trigger — Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10721f08-0407-4317-be75-e1ee78fbea16",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "70a5c4fb-8958-42b9-b886-78ce5849027a",
+              "name": "business_timezone",
+              "type": "string",
+              "value": "Asia/Kolkata"
+            },
+            {
+              "id": "d5cfb168-7a5b-491b-8c4c-5dee8ec9a4ba",
+              "name": "reminder_window_hours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "61f58e4a-ff2c-4cf0-a79e-fda4bd545248",
+              "name": "max_send_attempts",
+              "type": "string",
+              "value": "3"
+            },
+            {
+              "id": "032b6e3f-29a9-466e-9331-413f7c193751",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "b3efb341-b2dc-438f-a29d-f15202272709",
+              "name": "sheet_name",
+              "type": "string",
+              "value": "Bookings"
+            },
+            {
+              "id": "d116bfae-589e-420d-9ecd-b7bafd2f6c88",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "3b886abf-cb11-4b35-aa51-97808d8210a3",
+              "name": "message_tone",
+              "type": "string",
+              "value": "warm, brief and professional"
+            },
+            {
+              "id": "deba5154-a7c1-46d9-9234-50c04113222e",
+              "name": "reschedule_contact",
+              "type": "string",
+              "value": "PASTE_YOUR_PHONE_OR_BOOKING_LINK (customers use this to reschedule or cancel)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a1c8fd4-9ac0-4f43-82c6-56342c67ebcc",
+      "name": "CONFIG — Reminder Check",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.sheet_name }}"
+        },
+        "options": {}
+      },
+      "id": "4232fdba-5daf-4194-bf21-9e3f965008cf",
+      "name": "Sheets — Read Bookings (Reminder Check)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        1200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The heart of the workflow. A booking is due a reminder when ALL hold:\n//  - status is CONFIRMED or RESCHEDULED (CANCELLED is never selected)\n//  - appointment_at is in the future and inside the reminder window\n//  - reminder_for !== appointment_at  ← reschedules change appointment_at,\n//    so a stale reminder_for automatically earns a fresh reminder, while an\n//    already-reminded appointment can never fire twice\n//  - failed attempts are below the cap\nconst cfg = $('CONFIG — Reminder Check').first().json;\nconst windowMs = (parseFloat(cfg.reminder_window_hours) || 24) * 3600 * 1000;\nconst maxAttempts = parseInt(cfg.max_send_attempts, 10) || 3;\nconst now = Date.now();\nconst sameInstant = (a, b) => {\n  const ta = Date.parse(a || ''), tb = Date.parse(b || '');\n  return !isNaN(ta) && !isNaN(tb) && ta === tb;\n};\nconst due = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  const status = String(r.status || '').trim().toUpperCase();\n  if (status !== 'CONFIRMED' && status !== 'RESCHEDULED') continue;\n  const appt = Date.parse(r.appointment_at || '');\n  if (isNaN(appt) || appt <= now || appt > now + windowMs) continue;\n  if (sameInstant(r.reminder_for, r.appointment_at)) continue; // already reminded for this exact time\n  const attempts = parseInt(r.attempts, 10) || 0;\n  if (attempts >= maxAttempts) continue;\n  due.push({ json: { ...r, status: 'REMINDER_DUE', attempts, updated_at: new Date().toISOString() } });\n}\nreturn due; // empty = quiet check, nothing downstream runs, no spam",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "be1ad9e4-639a-4151-9be6-da38f4233b93",
+      "name": "Code — Find Due Reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "booking_id": "={{ $json.booking_id }}",
+            "status": "={{ $json.status }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "a6fefd7e-36de-43ff-9f06-17080bb6bdba",
+      "name": "Sheets — Claim Due Bookings (REMINDER_DUE)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        1200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claiming first (REMINDER_DUE) stops an overlapping 15-minute run from\n// selecting the same booking. Sheets update output replaces the items, so\n// re-emit the full due bookings for the AI + send steps.\nreturn $('Code — Find Due Reminders').all().map(i => ({ json: i.json }));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "1a3ee58c-9226-47fc-9387-c6394c7b1ddc",
+      "name": "Code — Restore Due Booking Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You write short appointment-reminder copy for {{ $('CONFIG — Reminder Check').first().json.business_name }}, a local cleaning service. Tone: {{ $('CONFIG — Reminder Check').first().json.message_tone }}.\n\nRules:\n- Personalize ONLY from the service type and access notes provided.\n- NEVER state or invent a price, date, time, address, duration or cleaner name — the workflow adds the exact booking details itself.\n- email_subject: short, no date/time. opening_line: one friendly sentence naming the service. prep_tip: one practical tip (e.g. clear counters, secure pets, parking/access). closing_line: one short sentence.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Customer first name: {{ $json.customer_name.split(' ')[0] }}\nService type: {{ $json.service_type }}\nAccess notes: {{ $json.access_notes || 'none provided' }}"
+      },
+      "id": "fd607db3-8e73-4ce5-b105-200874ed2ba8",
+      "name": "AI Agent — Personalize Reminder",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1440,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "ffbfd440-185b-4c12-9b3f-0b680aac1d50",
+      "name": "OpenAI Chat Model — Reminder",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1440
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"email_subject\": \"short subject line, no date or time in it\",\n  \"opening_line\": \"one warm opening sentence naming the service type only\",\n  \"prep_tip\": \"one practical prep tip based only on the service type and access notes\",\n  \"closing_line\": \"one short closing sentence, no price, date, time or address\"\n}"
+      },
+      "id": "c77423f6-3f4b-4f7f-b50d-75f65350b882",
+      "name": "Structured Output Parser — Reminder Copy",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pair each AI copy block back to its booking (same order) and assemble the\n// reminder. Deterministic date/time/address from the sheet always win; any\n// AI line mentioning money or a clock time is dropped for a safe fallback.\nconst cfg = $('CONFIG — Reminder Check').first().json;\nconst due = $('Code — Restore Due Booking Details').all().map(i => i.json);\nconst risky = /(\\$|€|£|₹|\\bprice\\b|\\bcost\\b|\\btotal\\b|\\d{1,2}:\\d{2}|\\b(am|pm)\\b)/i;\nconst safe = (text, fallback) => {\n  const t = String(text || '').trim();\n  return (t && !risky.test(t)) ? t : fallback;\n};\nreturn $input.all().map((item, idx) => {\n  const b = due[idx] || {};\n  const ai = item.json.output || {};\n  let when = b.appointment_at;\n  try {\n    when = new Intl.DateTimeFormat('en-GB', {\n      timeZone: b.timezone || cfg.business_timezone, weekday: 'long', day: 'numeric',\n      month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true,\n    }).format(new Date(b.appointment_at));\n  } catch (e) { /* keep ISO string */ }\n  const firstName = (b.customer_name || 'there').split(' ')[0];\n  const subject = safe(ai.email_subject, 'Reminder: your cleaning is coming up — ' + cfg.business_name);\n  const body = [\n    'Hi ' + firstName + ',',\n    '',\n    safe(ai.opening_line, 'Just a friendly reminder about your upcoming ' + b.service_type + '.'),\n    '',\n    'Your cleaning is scheduled for ' + when + ' (' + (b.timezone || cfg.business_timezone) + ').',\n    b.address ? 'Address: ' + b.address : '',\n    b.access_notes ? 'Access notes we have: ' + b.access_notes : '',\n    '',\n    safe(ai.prep_tip, 'A quick tidy of surfaces beforehand helps our team focus on the deep cleaning.'),\n    '',\n    'Need to reschedule or cancel? Contact us: ' + cfg.reschedule_contact,\n    '',\n    safe(ai.closing_line, 'See you soon.'),\n    '— ' + cfg.business_name,\n  ].filter(line => line !== '').join('\\n');\n  return { json: { ...b, email_subject: subject, email_body: body } };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b1975fae-a719-46da-955a-0977fa6a87eb",
+      "name": "Code — Build Reminder Message (Guard)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "emailType": "text",
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "f73fafed-a139-497f-80a0-28cd497c145c",
+      "name": "Gmail — Send Reminder Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        1200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only a SUCCESSFUL send stamps reminder_for (= the appointment instant it\n// was sent for) and flips the row to REMINDED. A failure leaves reminder_for\n// untouched, increments attempts, and returns the row to CONFIRMED for the\n// next 15-minute check — until the cap, when it becomes FAILED_ALERTED and\n// the owner is alerted to contact the customer manually.\nconst cfg = $('CONFIG — Reminder Check').first().json;\nconst maxAttempts = parseInt(cfg.max_send_attempts, 10) || 3;\nconst sent = $('Code — Build Reminder Message (Guard)').all().map(i => i.json);\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst now = new Date().toISOString();\nreturn $input.all().map((item, idx) => {\n  const b = sent[idx] || {};\n  const res = item.json;\n  const failed = !!(res.error || (res.message && /error/i.test(String(res.message)) && !res.id));\n  if (!failed) {\n    return { json: {\n      booking_id: b.booking_id, status: 'REMINDED',\n      reminder_for: b.appointment_at, reminder_sent_at: now,\n      attempts: parseInt(b.attempts, 10) || 0, last_error: '', updated_at: now,\n      owner_message: '🔔 <b>Reminder sent</b>\\n' + esc(b.customer_name) + ' · ' + esc(b.service_type) + '\\n' + esc(b.appointment_at) + '\\nBooking ' + esc(b.booking_id),\n    } };\n  }\n  const attempts = (parseInt(b.attempts, 10) || 0) + 1;\n  const exhausted = attempts >= maxAttempts;\n  const err = String((res.error && res.error.message) || res.message || 'Reminder email failed');\n  return { json: {\n    booking_id: b.booking_id,\n    status: exhausted ? 'FAILED_ALERTED' : 'CONFIRMED',\n    reminder_for: b.reminder_for || '',          // never stamped on failure\n    reminder_sent_at: b.reminder_sent_at || '',  // unchanged\n    attempts, last_error: err, updated_at: now,\n    owner_message: exhausted\n      ? '🚨 <b>Reminder FAILED ' + attempts + ' times — action needed</b>\\n' + esc(b.customer_name) + ' · ' + esc(b.service_type) + '\\n' + esc(b.appointment_at) + '\\nBooking ' + esc(b.booking_id) + ' · ' + esc(b.email) + '\\nLast error: ' + esc(err)\n      : '', // intermediate failures stay quiet; next check retries\n  } };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "9b35a349-8b0b-4023-af49-e1a899ce64f4",
+      "name": "Code — Evaluate Reminder Send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Reminder Check').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "booking_id": "={{ $json.booking_id }}",
+            "status": "={{ $json.status }}",
+            "reminder_for": "={{ $json.reminder_for }}",
+            "reminder_sent_at": "={{ $json.reminder_sent_at }}",
+            "attempts": "={{ $json.attempts }}",
+            "last_error": "={{ $json.last_error }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "5ad413a4-a43f-4d2f-aefd-2072d56c6114",
+      "name": "Sheets — Update Booking (Reminder Result)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        1200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// One owner summary per check, only when something actually happened\n// (reminder sent or attempts exhausted). Intermediate retries stay quiet.\nconst lines = $('Code — Evaluate Reminder Send').all()\n  .map(i => i.json.owner_message).filter(Boolean);\nif (!lines.length) return [];\nreturn [{ json: { owner_message: lines.join('\\n\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "51b180ef-fd11-48e2-94ba-424ccc63c8c0",
+      "name": "Code — Build Reminder Owner Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Reminder Check').first().json.telegram_chat_id }}",
+        "text": "={{ $json.owner_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "35a6f3f8-f561-4684-9a79-2f378288db93",
+      "name": "Telegram — Owner: Reminder Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        1200
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook — Booking Form Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Booking Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Booking Intake": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Booking & Booking ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Booking & Booking ID": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Bookings (Dedupe Check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Bookings (Dedupe Check)": {
+      "main": [
+        [
+          {
+            "node": "Code — Dedupe Check (Duplicate?)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Dedupe Check (Duplicate?)": {
+      "main": [
+        [
+          {
+            "node": "IF — Duplicate Submission?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Duplicate Submission?": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Duplicate Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Append Booking (NEW)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append Booking (NEW)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Personalize Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Confirmation": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Personalize Confirmation",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Confirmation Copy": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Personalize Confirmation",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Personalize Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Confirmation Message (Guard)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Confirmation Message (Guard)": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Confirmation Email": {
+      "main": [
+        [
+          {
+            "node": "Code — Mark Confirmation Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Mark Confirmation Result": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Booking (CONFIRMED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Booking (CONFIRMED)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Owner Alert (New Booking)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Owner Alert (New Booking)": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner: New Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger — Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Reminder Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Reminder Check": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Bookings (Reminder Check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Bookings (Reminder Check)": {
+      "main": [
+        [
+          {
+            "node": "Code — Find Due Reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Find Due Reminders": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Claim Due Bookings (REMINDER_DUE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Claim Due Bookings (REMINDER_DUE)": {
+      "main": [
+        [
+          {
+            "node": "Code — Restore Due Booking Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Restore Due Booking Details": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Personalize Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Reminder": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Personalize Reminder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Reminder Copy": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Personalize Reminder",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Personalize Reminder": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Reminder Message (Guard)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Reminder Message (Guard)": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Send Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Send Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "Code — Evaluate Reminder Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Evaluate Reminder Send": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Booking (Reminder Result)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Booking (Reminder Result)": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Reminder Owner Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Reminder Owner Summary": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner: Reminder Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

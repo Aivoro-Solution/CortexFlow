@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract looped drum and balance scale animation: task cards circle a ring, a scale beam tilts slowly, and a gate opens">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FFFDF5"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect x="42" y="42" width="716" height="366" fill="none" stroke="#111111" stroke-width="3"/>
+
+  <!-- looped drum, left -->
+  <g transform="translate(215 215)">
+    <circle r="105" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <circle r="78" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="5 9"/>
+    <circle r="34" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="48s" repeatCount="indefinite"/>
+      <rect x="-16" y="-118" width="32" height="24" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+      <rect x="92" y="-12" width="24" height="32" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <rect x="-16" y="94" width="32" height="24" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <rect x="-116" y="-12" width="24" height="32" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <path d="M0 -78 L0 -34 M78 0 L34 0 M0 78 L0 34 M-78 0 L-34 0" stroke="#111111" stroke-width="3"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="36s" repeatCount="indefinite"/>
+      <circle cx="0" cy="-34" r="7" fill="#111111"/>
+      <circle cx="34" cy="0" r="7" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <circle cx="0" cy="34" r="7" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <circle cx="-34" cy="0" r="7" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    </g>
+    <circle r="9" fill="#FF4D00" stroke="#111111" stroke-width="3"/>
+  </g>
+
+  <!-- conveyor from drum to scale -->
+  <g stroke="#111111" stroke-width="3">
+    <path d="M330 300 H470" fill="none"/>
+    <path d="M330 330 H470" fill="none"/>
+    <circle cx="360" cy="315" r="9" fill="#FFFFFF"/>
+    <circle cx="410" cy="315" r="9" fill="#FFFFFF"/>
+    <circle cx="455" cy="315" r="9" fill="#FFFFFF"/>
+    <rect x="382" y="258" width="46" height="34" fill="#FFFFFF">
+      <animate attributeName="x" values="340;430;340" dur="14s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- balance scale, right -->
+  <g transform="translate(600 150)">
+    <path d="M0 0 V190" stroke="#111111" stroke-width="4"/>
+    <path d="M-55 205 H55" stroke="#111111" stroke-width="4"/>
+    <path d="M-35 190 L0 160 L35 190" fill="none" stroke="#111111" stroke-width="3"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="12s" repeatCount="indefinite"/>
+      <path d="M-115 0 H115" stroke="#111111" stroke-width="4"/>
+      <circle r="10" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+      <g stroke="#111111" stroke-width="3">
+        <path d="M-115 0 L-140 58 M-115 0 L-90 58" fill="none"/>
+        <path d="M-148 58 A34 20 0 0 0 -82 58 Z" fill="#FF4D00"/>
+        <rect x="-128" y="30" width="26" height="20" fill="#FFFFFF"/>
+        <path d="M115 0 L90 58 M115 0 L140 58" fill="none"/>
+        <path d="M82 58 A34 20 0 0 0 148 58 Z" fill="#FFFFFF"/>
+        <rect x="102" y="22" width="26" height="20" fill="#FFFFFF"/>
+        <rect x="102" y="2" width="26" height="20" fill="#FFFFFF"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- gate, bottom right -->
+  <g stroke="#111111" stroke-width="3">
+    <rect x="520" y="368" width="16" height="40" fill="#111111"/>
+    <rect x="664" y="368" width="16" height="40" fill="#111111"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 528 372;-38 528 372;0 528 372" dur="16s" repeatCount="indefinite"/>
+      <rect x="528" y="364" width="140" height="14" fill="#FFFFFF"/>
+      <rect x="560" y="364" width="18" height="14" fill="#FF4D00"/>
+      <rect x="612" y="364" width="18" height="14" fill="#111111"/>
+    </g>
+  </g>
+
+  <!-- rising arc, top -->
+  <path d="M90 120 Q400 20 720 110" fill="none" stroke="#111111" stroke-width="3" stroke-dasharray="8 10">
+    <animate attributeName="stroke-dashoffset" values="0;-180" dur="18s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="720" cy="110" r="8" fill="#FF4D00" stroke="#111111" stroke-width="3">
+    <animate attributeName="r" values="8;11;8" dur="8s" repeatCount="indefinite"/>
+  </circle>
+</svg>

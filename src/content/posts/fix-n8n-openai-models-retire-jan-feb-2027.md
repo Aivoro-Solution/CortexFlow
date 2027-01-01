@@ -125,6 +125,8 @@ Only if no Model field is expression-fed. A model ID stored in a Set node *is* c
 
 OpenAI names `gpt-6-luna` for the whole `gpt-4o`/`gpt-4.1` wave. Test tool calling after the swap and remove any Sampling Temperature option, which GPT-6 reasoning models reject.
 
+The same dated-shutdown pattern hit search this week: [Google discontinued the Custom Search JSON API on January 1, 2027](/blog/fix-n8n-google-custom-search-api-discontinued/), so scan for `customsearch/v1` alongside your model IDs.
+
 ## Key Takeaways
 
 1. **Four dates, not one:** TTS models retire Jan 6, 2027; `gpt-4o`/`gpt-4.1` families Jan 14; realtime/audio Jan 20; `whisper-1` and transcribe models Feb 26.

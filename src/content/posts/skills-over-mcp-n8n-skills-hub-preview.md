@@ -122,3 +122,5 @@ In Claude Code, no: fields such as `allowed-tools`, `hooks`, `model`, and `shell
 5. **Keep writes behind a gate the skill cannot move** — instructions sequence the work; your gate decides what actually runs.
 
 Next: pick one skill your team already copies between clients, move it into the hub on a non-production n8n instance, and run the by-name then unnamed discovery test. If the second test fails, you have learned something real about your client's discovery timing before production depends on it.
+
+The same format shift is now forced inside Google's own products: our [Gemini skills update audit](/blog/gemini-gems-to-skills-migration-audit-n8n-pattern/) covers what Gems-to-skills conversion drops before the March 2027 Workspace deadline.

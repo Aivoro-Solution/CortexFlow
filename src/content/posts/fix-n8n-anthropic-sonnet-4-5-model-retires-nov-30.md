@@ -68,7 +68,7 @@ One scope note: Anthropic's retirement dates apply to Anthropic-operated platfor
 - **Never leave a model on its node default.** Pick the model explicitly when you build the node. A default you chose is a decision you can revisit; a default you inherited is a surprise with a date on it.
 - **Check the deprecations page quarterly.** Anthropic gives at least 60 days' notice before retiring a public model — Sonnet 4.5 was announced September 30 for a November 30 retirement. A quarterly check of the [model deprecations page](https://platform.claude.com/docs/en/about-claude/model-deprecations) catches every retirement with time to spare.
 - **Audit by API key, not by memory.** The Console usage export shows exactly which models your keys actually called. Run it whenever a retirement is announced instead of guessing which workflows are exposed.
-- **Note the next one now:** `claude-opus-4-5-20251101` retires January 22, 2027, replaced by `claude-opus-5-5`. If any node uses Opus 4.5, schedule that migration today while the pattern is fresh.
+- **Note the next one now:** `claude-opus-4-5-20251101` retires January 22, 2027, replaced by `claude-opus-5-6` or `claude-opus-5-5`. If any node uses Opus 4.5, follow [the Opus 4.5 retirement fix](/blog/fix-n8n-claude-opus-4-5-retires-jan-22-2027/) while the pattern is fresh.
 
 ## Honest limits
 

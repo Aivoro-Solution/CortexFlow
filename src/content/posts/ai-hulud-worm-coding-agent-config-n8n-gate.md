@@ -135,3 +135,5 @@ The same audit instinct applies to the vendor's own app: [Claude's Umber Finch d
 5. **Build the choke point before the open.** An n8n scan-and-approve gate in front of every agent session, plus CODEOWNERS on config paths and short-lived scoped tokens, turns a worm's best trick into a reviewed diff.
 
 *Sources: AIR Research Lab (December 10, 2026), TechCrunch (December 15, 2026), IT Daily (December 16, 2026) — all read directly for this article. Pattern verified against AIR's published indicators and response guidance; not live-tested against an infected repository.*
+
+Related: when the entry point is a credential instead of a repo, see [Gemini Code Theft: Audit n8n Credentials Now](/blog/gemini-4-code-theft-n8n-credential-audit-pattern/).

@@ -151,3 +151,5 @@ Yes. The seven skills are free and open source (MIT), and the Obsidian app remai
 ### Why is "obsidian" trending for n8n users?
 
 Obsidian's November 25 announcement of official agent connectors landed in the same weeks that agent skills became the standard way to teach agents new tools — the same shift behind Skills over MCP in n8n. The search spike tracks builders asking how to point their agents, including n8n workflows, at the vault they already keep.
+
+Keeping skill instructions as files you own matters most when a platform migrates you: see our [Gemini Gems-to-skills migration audit](/blog/gemini-gems-to-skills-migration-audit-n8n-pattern/) for what automatic conversion silently drops.

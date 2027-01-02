@@ -183,6 +183,8 @@ A WhatsApp message dies silently when any of three registrations disagrees: n8n'
 - The trigger node owns the verify-token handshake — never type your own token into Meta's dashboard.
 - One WABA, one webhook URL: stale registrations from old setups keep stealing your events until you DELETE them.
 
+If your trigger fires but sends from an Indian business stopped on January 1, 2027, check billing before webhooks: [the WhatsApp India INR billing fix](/blog/fix-n8n-whatsapp-india-inr-billing-messages-stopped/) covers Meta's rupee-billing rule.
+
 **Next step:** if your trigger is now firing and you want to turn it into something useful, build the actual bot — our [WhatsApp AI chatbot guide](/blog/whatsapp-ai-chatbot-n8n-meta-cloud-api/) walks through the Meta Cloud API setup with n8n end to end.
 
 *Images: none — no license-verified stock images were available for this topic, so none were used rather than an unrelated one.*

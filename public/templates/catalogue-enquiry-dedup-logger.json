@@ -1,0 +1,858 @@
+{
+  "name": "Catalogue Enquiry Dedup Logger",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📒 CATALOGUE ENQUIRY DEDUP LOGGER\n**What it does:** Catalogue enquiry form/webhook → normalize phone + product → check Google Sheets for the same phone+product in the last 7 days → only then append a new row, AI-classify it, and send ONE Telegram notification. A repeat of an unanswered enquiry raises a capped “still waiting” alert (max once per cooldown, default 24h) instead of being silently dropped; a different product is always a new enquiry, and after the dedup window it logs fresh.\n\n**You'll need:**\n- A form/catalogue page that can POST JSON to a webhook (name, phone, product, city, message)\n- Google Sheets OAuth2 credential (created inside n8n) + a sheet with the exact headers in the guide — set the phone columns to Plain Text\n- OpenAI API key (platform.openai.com) · Telegram bot token + chat ID (@BotFather → /newbot)\n\n**Status flow in Sheets:** `NEW` (appended, AI classify pending) → `LOGGED` (classified + owner notified). Repeats set `DUPLICATE_SUPPRESSED` or `STILL_WAITING`; you set `answered` = `true` (and status `ANSWERED`) when you reply — `answered` is the column the dedup decision trusts. All updates key on `enquiry_id`, never row number.",
+        "height": 300,
+        "width": 4600,
+        "color": 5
+      },
+      "id": "d6055b78-e12b-40bc-bfac-ebc3ce84bcdb",
+      "name": "STICKY — Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 — Intake + config\n`Webhook — Catalogue Enquiry Intake` receives the form POST. Fill in `CONFIG — Enquiry Logger`: business name, spreadsheet ID/tab, `dedup_window_days` (7), `default_country_code` (digits only, e.g. `92`), `still_waiting_cooldown_hours` (24), Telegram chat ID.",
+        "height": 240,
+        "width": 680,
+        "color": 4
+      },
+      "id": "27324b27-aae5-44cc-84a0-b8c3ff721369",
+      "name": "STICKY — STEP 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 — Normalize + dedupe key\n`Code — Normalize Phone, Product & Dedupe Key` turns `+92…`, `0092…` and `03…` into one canonical phone, lower-cases/trims the product, builds `dedupe_key = phone|product`, keeps the raw payload, and stamps an ISO `received_at`. Missing phone/product → invalid response, nothing logged.",
+        "height": 240,
+        "width": 680,
+        "color": 4
+      },
+      "id": "26a25e73-58ad-4ddc-bd04-01bbf9879ece",
+      "name": "STICKY — STEP 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 — Look up, then decide\n`Sheets — Read Enquiries (Lookup)` reads the log (Always Output Data, so an empty sheet still continues). `Code — Decide: New, Duplicate or Still Waiting` matches `dedupe_key` inside the window: no match = NEW · answered or alerted within cooldown = DUPLICATE · unanswered and cooldown passed = STILL_WAITING.",
+        "height": 240,
+        "width": 680,
+        "color": 4
+      },
+      "id": "3ad0326f-2e97-46a3-96c0-614ad7f7338f",
+      "name": "STICKY — STEP 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 — New: append first, then AI\nOrder is check → append → notify. `Sheets — Append Enquiry (NEW)` writes the row BEFORE the AI runs, so logging never depends on OpenAI. `AI Agent — Classify Enquiry` adds intent/urgency + a reply suggestion for YOU to review (never auto-sent); if it fails, `Code — Merge AI Classification (Fallback)` fills deterministic defaults and the row still flips to `LOGGED`.",
+        "height": 240,
+        "width": 680,
+        "color": 4
+      },
+      "id": "c4335637-5b9b-432c-ba26-96c8f698acd2",
+      "name": "STICKY — STEP 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 — Notify once / update repeats\n`Telegram — Owner: New Enquiry` fires exactly once per new enquiry. Repeats only update the matched row (`last_seen_at`, `times_seen`) via `Sheets — Update Matched Row`; a STILL_WAITING repeat also pings you once per cooldown via `Telegram — Owner: Still Waiting`. Duplicates inside the cooldown stay silent.",
+        "height": 240,
+        "width": 680,
+        "color": 4
+      },
+      "id": "f226c691-f205-4e8a-8503-589623e45efc",
+      "name": "STICKY — STEP 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "catalogue-enquiry",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "562881f2-c0ae-463e-9613-0e00b4398745",
+      "name": "Webhook — Catalogue Enquiry Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "64813e33-361e-4fed-958a-cb9357dda7d2",
+              "name": "business_name",
+              "type": "string",
+              "value": "PASTE_YOUR_BUSINESS_NAME"
+            },
+            {
+              "id": "867be809-9f1a-4484-9845-ca51b3a9a3f4",
+              "name": "spreadsheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_SPREADSHEET_ID"
+            },
+            {
+              "id": "53c4f402-dcd3-4f5b-b81c-27b880c836d7",
+              "name": "sheet_name",
+              "type": "string",
+              "value": "Enquiries"
+            },
+            {
+              "id": "584f2a90-e3cc-4ad7-93ac-8daab4583f54",
+              "name": "dedup_window_days",
+              "type": "string",
+              "value": "7"
+            },
+            {
+              "id": "674312e6-c8e4-44a9-93fb-35912b0e6072",
+              "name": "default_country_code",
+              "type": "string",
+              "value": "92"
+            },
+            {
+              "id": "40ab2495-3bc7-4f4f-b95d-8eeccfcd1ff0",
+              "name": "still_waiting_cooldown_hours",
+              "type": "string",
+              "value": "24"
+            },
+            {
+              "id": "771b7f04-bbed-4445-8529-fe71b25c3652",
+              "name": "telegram_chat_id",
+              "type": "string",
+              "value": "PASTE_YOUR_TELEGRAM_CHAT_ID"
+            },
+            {
+              "id": "41c62c5c-af56-427f-a63c-2ffb2e936709",
+              "name": "message_tone",
+              "type": "string",
+              "value": "warm, brief and helpful"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "acfc2590-be57-44fb-b3cc-f98d83b94b2d",
+      "name": "CONFIG — Enquiry Logger",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize the enquiry so the SAME person + SAME product always produce the\n// SAME dedupe_key, however they typed it: +92 3xx..., 0092..., 03... and\n// \"Blue Widget \" / \"blue widget\" must all collide. Raw values are kept too.\nconst cfg = $input.first().json;\nconst raw = $('Webhook — Catalogue Enquiry Intake').first().json;\nconst body = raw.body || raw;\nconst pick = (...keys) => {\n  for (const k of keys) {\n    if (body[k] !== undefined && String(body[k]).trim() !== '') return String(body[k]).trim();\n  }\n  return '';\n};\nconst cc = String(cfg.default_country_code || '').replace(/\\D/g, '');\n\nfunction normalizePhone(input) {\n  let s = String(input || '').trim();\n  const hadPlus = s.startsWith('+');\n  let digits = s.replace(/\\D/g, '');\n  if (!digits) return '';\n  if (digits.startsWith('00')) digits = digits.slice(2);        // 0092... -> 92...\n  else if (!hadPlus && digits.startsWith('0')) digits = cc + digits.slice(1); // 03... -> 923...\n  else if (!hadPlus && cc && !digits.startsWith(cc) && digits.length <= 10) digits = cc + digits; // bare local number\n  return '+' + digits;\n}\nfunction normalizeProduct(input) {\n  return String(input || '').toLowerCase().trim()\n    .replace(/[^\\p{L}\\p{N}\\s-]/gu, ' ')\n    .replace(/\\s+/g, ' ').trim();\n}\n\nconst name = pick('name', 'customer_name', 'full_name');\nconst phoneRaw = pick('phone', 'mobile', 'whatsapp', 'phone_number');\nconst productRaw = pick('product', 'product_name', 'item', 'sku');\nconst city = pick('city', 'town');\nconst message = pick('message', 'notes', 'question');\nconst source = pick('source', 'page', 'channel') || 'catalogue-form';\nconst phone = normalizePhone(phoneRaw);\nconst product = normalizeProduct(productRaw);\nconst receivedAt = new Date().toISOString();\nconst dedupeKey = phone + '|' + product;\n// Short stable-ish id for this row (updates key on it, never row number).\nlet h = 0; const seed = dedupeKey + '|' + receivedAt;\nfor (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;\nconst enquiryId = 'enq_' + Math.abs(h).toString(36) + '_' + Date.now().toString(36);\n\nreturn [{ json: {\n  enquiry_id: enquiryId,\n  received_at: receivedAt,\n  name, phone_raw: phoneRaw, phone_normalized: phone,\n  product_raw: productRaw, product_normalized: product,\n  dedupe_key: dedupeKey, city, message, source,\n  status: 'NEW', answered: 'false',\n  intent: 'unclassified', urgency: 'normal', reply_suggestion: '',\n  times_seen: 1, first_seen_at: receivedAt, last_seen_at: receivedAt,\n  last_alert_at: '', updated_at: receivedAt,\n  raw_payload: JSON.stringify(body).slice(0, 2000),\n  is_valid: Boolean(phone && product),\n  invalid_reason: !phone ? 'missing or unusable phone' : (!product ? 'missing product' : ''),\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "9134678a-2408-430f-9e78-884acd094f41",
+      "name": "Code — Normalize Phone, Product & Dedupe Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "valid-check",
+              "leftValue": "={{ $json.is_valid }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "7c236127-3671-490c-aadf-4779ee650563",
+      "name": "IF — Valid Enquiry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nreturn [{ json: { ok: false, decision: 'INVALID', reason: e.invalid_reason || 'missing phone or product',\n  message: 'Please include a phone number and the product you are asking about.' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b16bbfa6-ff7d-4bb0-9dc5-c6fcb9595426",
+      "name": "Code — Build Invalid Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.sheet_name }}"
+        },
+        "options": {}
+      },
+      "id": "60156e58-196d-4ee3-8920-b98a27839bdb",
+      "name": "Sheets — Read Enquiries (Lookup)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide NEW / DUPLICATE / STILL_WAITING from the sheet rows.\n// Match = same dedupe_key with first_seen_at (fallback received_at) inside\n// the dedup window. Different product => different key => NEW. A match older\n// than the window is history, not a duplicate => NEW row.\nconst cfg = $('CONFIG — Enquiry Logger').first().json;\nconst e = $('Code — Normalize Phone, Product & Dedupe Key').first().json;\nconst windowMs = (parseFloat(cfg.dedup_window_days) || 7) * 24 * 60 * 60 * 1000;\nconst cooldownMs = (parseFloat(cfg.still_waiting_cooldown_hours) || 24) * 60 * 60 * 1000;\nconst now = Date.now();\nconst rows = $input.all().map(i => i.json).filter(r => r && (r.dedupe_key || r.enquiry_id));\nconst truthy = v => ['true', 'yes', '1'].includes(String(v ?? '').trim().toLowerCase());\nconst timeOf = r => {\n  const t = Date.parse(r.first_seen_at || r.received_at || '');\n  return Number.isNaN(t) ? null : t;\n};\nconst matches = rows.filter(r => {\n  const key = String(r.dedupe_key || ((r.phone_normalized || '') + '|' + (r.product_normalized || ''))).trim();\n  if (key !== e.dedupe_key) return false;\n  const t = timeOf(r);\n  return t === null || (now - t) <= windowMs; // unparseable date: treat as inside window (safer)\n}).sort((a, b) => (timeOf(b) || 0) - (timeOf(a) || 0));\nconst match = matches[0];\n\nif (!match) {\n  return [{ json: { ...e, decision: 'NEW', decision_reason: 'no matching phone+product inside the dedup window' } }];\n}\nconst timesSeen = (parseInt(match.times_seen, 10) || 1) + 1;\nconst base = { ...e,\n  matched_enquiry_id: match.enquiry_id || '',\n  enquiry_id: match.enquiry_id || e.enquiry_id, // updates key on the EXISTING row\n  first_seen_at: match.first_seen_at || match.received_at || e.received_at,\n  times_seen: timesSeen,\n  last_seen_at: e.received_at, updated_at: e.received_at,\n  matched_name: match.name || e.name, matched_city: match.city || e.city,\n  matched_message: match.message || '', matched_received_at: match.received_at || '',\n  matched_last_alert_at: match.last_alert_at || '',\n};\nif (truthy(match.answered)) {\n  return [{ json: { ...base, decision: 'DUPLICATE', status: 'DUPLICATE_SUPPRESSED',\n    last_alert_at: match.last_alert_at || '',\n    decision_reason: 'same phone+product already answered inside the window' } }];\n}\nconst lastAlert = Date.parse(match.last_alert_at || match.received_at || '');\nconst cooldownPassed = Number.isNaN(lastAlert) || (now - lastAlert) >= cooldownMs;\nif (cooldownPassed) {\n  return [{ json: { ...base, decision: 'STILL_WAITING', status: 'STILL_WAITING',\n    last_alert_at: e.received_at,\n    decision_reason: 'repeat of an unanswered enquiry; cooldown passed, alert owner once' } }];\n}\nreturn [{ json: { ...base, decision: 'DUPLICATE', status: 'DUPLICATE_SUPPRESSED',\n  last_alert_at: match.last_alert_at || '',\n  decision_reason: 'repeat of an unanswered enquiry inside the still-waiting cooldown; stay silent' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e996ec9f-7336-4c25-858d-12c35cb618a6",
+      "name": "Code — Decide: New, Duplicate or Still Waiting",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cf406075-41fb-4aad-bafc-d4d7e4f84368",
+              "leftValue": "={{ $json.decision }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "NEW"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "20dbd2cd-4bdc-4c27-9cb7-a20945e1468a",
+      "name": "IF — New Enquiry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "name": "={{ $json.name }}",
+            "phone_raw": "={{ $json.phone_raw }}",
+            "phone_normalized": "={{ $json.phone_normalized }}",
+            "product_raw": "={{ $json.product_raw }}",
+            "product_normalized": "={{ $json.product_normalized }}",
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "city": "={{ $json.city }}",
+            "message": "={{ $json.message }}",
+            "source": "={{ $json.source }}",
+            "status": "={{ $json.status }}",
+            "answered": "={{ $json.answered }}",
+            "intent": "={{ $json.intent }}",
+            "urgency": "={{ $json.urgency }}",
+            "reply_suggestion": "={{ $json.reply_suggestion }}",
+            "times_seen": "={{ $json.times_seen }}",
+            "first_seen_at": "={{ $json.first_seen_at }}",
+            "last_seen_at": "={{ $json.last_seen_at }}",
+            "last_alert_at": "={{ $json.last_alert_at }}",
+            "raw_payload": "={{ $json.raw_payload }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "bfbefea1-82a6-4587-95e9-d95a79d70705",
+      "name": "Sheets — Append Enquiry (NEW)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        180
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You classify catalogue enquiries for {{ $('CONFIG — Enquiry Logger').first().json.business_name }} and draft a reply suggestion for the OWNER to review. Tone: {{ $('CONFIG — Enquiry Logger').first().json.message_tone }}.\n\nRules:\n- intent: one of price_quote, availability, bulk_order, delivery, other.\n- urgency: low, normal or high (high only if the message itself signals urgency, e.g. bulk quantity, deadline, repeat chasing).\n- summary: one short sentence describing what the customer wants.\n- reply_suggestion: a short draft the owner can copy, edit and send themselves. NEVER invent or state a price, stock level, delivery date or discount — use a bracketed placeholder like [price] where the owner must fill a fact in.\n- This suggestion is never sent to the customer automatically.\n- Output ONLY via the structured output parser."
+        },
+        "text": "=Customer name: {{ $('Code — Decide: New, Duplicate or Still Waiting').first().json.name || 'not given' }}\nProduct: {{ $('Code — Decide: New, Duplicate or Still Waiting').first().json.product_raw }}\nCity: {{ $('Code — Decide: New, Duplicate or Still Waiting').first().json.city || 'not given' }}\nMessage: {{ $('Code — Decide: New, Duplicate or Still Waiting').first().json.message || 'no message — catalogue enquiry only' }}"
+      },
+      "id": "46226888-88b4-4ecc-a6b6-dcc2474cd5f7",
+      "name": "AI Agent — Classify Enquiry",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1920,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "8cd7d840-f4fc-4633-b18b-3f40aef7d7c8",
+      "name": "OpenAI Chat Model — Classify",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        420
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"intent\": \"one of: price_quote, availability, bulk_order, delivery, other\",\n  \"urgency\": \"one of: low, normal, high\",\n  \"summary\": \"one short sentence describing what the customer wants\",\n  \"reply_suggestion\": \"short draft reply for the owner to review and send; bracketed placeholders like [price] for any fact, never an invented price, stock level or date\"\n}"
+      },
+      "id": "c9e062cd-1e14-43d4-a4ac-457e48e8619f",
+      "name": "Structured Output Parser — Classification",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge the AI classification onto the enquiry. The row is ALREADY appended,\n// so if the agent errored or returned junk, deterministic defaults keep the\n// flow (and the owner notification) moving — logging never waits on OpenAI.\nconst e = $('Code — Decide: New, Duplicate or Still Waiting').first().json;\nconst cfg = $('CONFIG — Enquiry Logger').first().json;\nconst ai = ($input.first() && $input.first().json) || {};\nconst out = ai.output && typeof ai.output === 'object' ? ai.output : ai;\nconst intents = ['price_quote', 'availability', 'bulk_order', 'delivery', 'other'];\nconst urgencies = ['low', 'normal', 'high'];\nconst intent = intents.includes(out.intent) ? out.intent : 'unclassified';\nconst urgency = urgencies.includes(out.urgency) ? out.urgency : 'normal';\nconst summary = String(out.summary || '').trim();\nconst reply = String(out.reply_suggestion || '').trim();\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst lines = [\n  '🆕 <b>New catalogue enquiry</b> — ' + esc(cfg.business_name),\n  '<b>' + esc(e.name || 'No name') + '</b> · ' + esc(e.phone_normalized) + (e.city ? ' · ' + esc(e.city) : ''),\n  'Product: <b>' + esc(e.product_raw) + '</b>',\n];\nif (e.message) lines.push('Message: ' + esc(e.message));\nlines.push('Intent: ' + esc(intent) + ' · Urgency: ' + esc(urgency));\nif (summary) lines.push(esc(summary));\nif (reply) lines.push('', 'Suggested reply (review before sending):', esc(reply));\nlines.push('', 'Logged in Sheets as ' + esc(e.enquiry_id) + ' — set answered=true once you reply.');\nreturn [{ json: { ...e, status: 'LOGGED', intent, urgency,\n  reply_suggestion: reply, ai_summary: summary,\n  last_alert_at: e.received_at, updated_at: new Date().toISOString(),\n  owner_message: lines.join('\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "808005d4-85e4-464e-b204-0d65a18b2060",
+      "name": "Code — Merge AI Classification (Fallback)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "status": "={{ $json.status }}",
+            "intent": "={{ $json.intent }}",
+            "urgency": "={{ $json.urgency }}",
+            "reply_suggestion": "={{ $json.reply_suggestion }}",
+            "last_alert_at": "={{ $json.last_alert_at }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "9f36dbe1-cd7e-4c39-946c-0759533338f0",
+      "name": "Sheets — Update Enquiry (LOGGED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        180
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Enquiry Logger').first().json.telegram_chat_id }}",
+        "text": "={{ $('Code — Merge AI Classification (Fallback)').first().json.owner_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "627e3196-00b4-470e-a8c1-c3ebe9ad0691",
+      "name": "Telegram — Owner: New Enquiry",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "resource": "sheetWithinDocument",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('CONFIG — Enquiry Logger').first().json.sheet_name }}"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "enquiry_id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "enquiry_id": "={{ $json.enquiry_id }}",
+            "status": "={{ $json.status }}",
+            "times_seen": "={{ $json.times_seen }}",
+            "last_seen_at": "={{ $json.last_seen_at }}",
+            "last_alert_at": "={{ $json.last_alert_at }}",
+            "updated_at": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "48b6693c-c0d2-40de-85c8-7ca65e1710ef",
+      "name": "Sheets — Update Matched Row (Repeat)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1d9fe150-deaa-436c-8a80-3fe5f46b7905",
+              "leftValue": "={{ $('Code — Decide: New, Duplicate or Still Waiting').first().json.decision }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "STILL_WAITING"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "c4c61ce9-ba00-49e3-87a4-d0517bd91188",
+      "name": "IF — Still Waiting?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $('Code — Decide: New, Duplicate or Still Waiting').first().json;\nconst cfg = $('CONFIG — Enquiry Logger').first().json;\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst lines = [\n  '⏳ <b>Still waiting</b> — ' + esc(cfg.business_name),\n  '<b>' + esc(e.name || e.matched_name || 'No name') + '</b> · ' + esc(e.phone_normalized) + (e.city ? ' · ' + esc(e.city) : ''),\n  'Product: <b>' + esc(e.product_raw) + '</b>',\n  'First asked: ' + esc(e.matched_received_at || e.first_seen_at) + ' · seen ' + esc(e.times_seen) + ' times, still unanswered.',\n];\nif (e.message) lines.push('Latest message: ' + esc(e.message));\nlines.push('', 'No new row was created. Reply, then set answered=true on ' + esc(e.enquiry_id) + ' in Sheets.');\nreturn [{ json: { ...e, owner_message: lines.join('\\n') } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "11033d30-8f5f-4829-8230-c022d58c47f3",
+      "name": "Code — Build Still-Waiting Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG — Enquiry Logger').first().json.telegram_chat_id }}",
+        "text": "={{ $json.owner_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "256d855e-87d5-4498-818a-96c1de5530eb",
+      "name": "Telegram — Owner: Still Waiting",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        460
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $('Code — Decide: New, Duplicate or Still Waiting').first().json;\nreturn [{ json: { ok: true, decision: 'DUPLICATE', enquiry_id: e.enquiry_id,\n  message: 'Thanks — we already have your enquiry for this product and will get back to you.' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "e44e2e34-ade3-4176-a089-ea1b2074056f",
+      "name": "Code — Build Duplicate Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        640
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — Catalogue Enquiry Intake": {
+      "main": [
+        [
+          {
+            "node": "CONFIG — Enquiry Logger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG — Enquiry Logger": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize Phone, Product & Dedupe Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize Phone, Product & Dedupe Key": {
+      "main": [
+        [
+          {
+            "node": "IF — Valid Enquiry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Valid Enquiry?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Read Enquiries (Lookup)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Build Invalid Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Read Enquiries (Lookup)": {
+      "main": [
+        [
+          {
+            "node": "Code — Decide: New, Duplicate or Still Waiting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Decide: New, Duplicate or Still Waiting": {
+      "main": [
+        [
+          {
+            "node": "IF — New Enquiry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — New Enquiry?": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Append Enquiry (NEW)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets — Update Matched Row (Repeat)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Append Enquiry (NEW)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent — Classify Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Classify": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent — Classify Enquiry",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser — Classification": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent — Classify Enquiry",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent — Classify Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Code — Merge AI Classification (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Merge AI Classification (Fallback)": {
+      "main": [
+        [
+          {
+            "node": "Sheets — Update Enquiry (LOGGED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Enquiry (LOGGED)": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner: New Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets — Update Matched Row (Repeat)": {
+      "main": [
+        [
+          {
+            "node": "IF — Still Waiting?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Still Waiting?": {
+      "main": [
+        [
+          {
+            "node": "Code — Build Still-Waiting Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code — Build Duplicate Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Build Still-Waiting Alert": {
+      "main": [
+        [
+          {
+            "node": "Telegram — Owner: Still Waiting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}

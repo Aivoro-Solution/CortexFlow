@@ -79,3 +79,5 @@ No. Anthropic says it is deleting data collected during the test without any act
 5. **Ship the narrow collector** — inventory signals, gate them behind disclosure, and make removal and deletion verifiable by version and date.
 
 Next step: check your Claude Desktop version today, then write the one-page signal inventory for your own busiest agent workflow. If a field on that list would embarrass you in a teardown thread, remove the collection before someone else finds it.
+
+Related: the same week, Google disclosed a credential-led theft of Gemini 4 code — see [Gemini Code Theft: Audit n8n Credentials Now](/blog/gemini-4-code-theft-n8n-credential-audit-pattern/).

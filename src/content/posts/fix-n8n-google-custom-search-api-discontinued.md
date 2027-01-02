@@ -114,3 +114,5 @@ Swap the tool for an HTTP Request tool node and let the model supply the query t
 5. **Press Publish after the repair** and retry the failed executions; keep the node name unchanged so expressions still resolve.
 
 Next step: run the export-and-grep scan today, list every `customsearch/v1` call site, and rebuild the first one with the mapping table above before the next scheduled run fails.
+
+Another January 1, 2027 cutoff hit a different channel the same day: [WhatsApp messages from Indian businesses stopped where billing is not in INR](/blog/fix-n8n-whatsapp-india-inr-billing-messages-stopped/) — same dated-shutdown pattern, same one-node check to diagnose it.

@@ -67,6 +67,7 @@ Demand-research picks for the n8n templates library. The daily-workflow-research
 
 | 2026-12-31 | b2b-hiring-signal-monitor | n8n Hiring Signal Monitor for Target Accounts | n8n forum Dec 19 "Daily B2B Hiring Signals & AI Job Alerts across 123 Tech Companies" + Dec 24 multi-ATS hiring tracker into Sheets + dev.to Dec 15-28 hiring-signals cluster (78/100 B2B SaaS domains on public ATS boards, 8,995 open jobs) |
 | 2027-01-01 | cleaning-booking-reminder-automator | n8n Cleaning Booking Reminder Workflow | n8n forum Help-me-Build Dec 27-31 "How would you automate booking reminders for a local cleaning team?" (21 replies / 311 views — form to Sheets, confirmation, 24h reminder, reminder_for reschedule-safe stamp, cancelled skip, attempts cap) |
+| 2027-01-02 | catalogue-enquiry-dedup-logger | n8n Catalogue Enquiry Dedup Logger | n8n forum Help-me-Build Dec 22-Jan 1 "Beginner: workflow to log catalogue enquiries without duplicates?" (17 replies / 302 views — form name+phone+product+city, same phone+product within 7 days suppressed, normalized phone/product dedupe_key, still-waiting alert for unanswered repeats) |
 
 ## Skipped days (no strong demand — never force a weak topic)
 

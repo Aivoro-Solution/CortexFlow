@@ -125,7 +125,7 @@ Only if no Model field is expression-fed. A model ID stored in a Set node *is* c
 
 OpenAI names `gpt-6-luna` for the whole `gpt-4o`/`gpt-4.1` wave. Test tool calling after the swap and remove any Sampling Temperature option, which GPT-6 reasoning models reject.
 
-The same dated-shutdown pattern hit search this week: [Google discontinued the Custom Search JSON API on January 1, 2027](/blog/fix-n8n-google-custom-search-api-discontinued/), so scan for `customsearch/v1` alongside your model IDs.
+The same dated-shutdown pattern hit search this week: [Google discontinued the Custom Search JSON API on January 1, 2027](/blog/fix-n8n-google-custom-search-api-discontinued/), so scan for `customsearch/v1` alongside your model IDs. Anthropic has a January date too: [Claude Opus 4.5 retires on January 22, 2027](/blog/fix-n8n-claude-opus-4-5-retires-jan-22-2027/), so grep for `claude-opus-4-5` in the same pass.
 
 ## Key Takeaways
 

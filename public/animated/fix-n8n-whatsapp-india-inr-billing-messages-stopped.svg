@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Abstract animated billing gate with a message envelope">
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#111" stroke-opacity="0.08"/></pattern></defs>
+<rect width="800" height="450" fill="#FFFDF5"/><rect width="800" height="450" fill="url(#grid)"/>
+<g fill="none" stroke="#111" stroke-width="5">
+<rect x="90" y="330" width="620" height="14" fill="#111"/>
+<rect x="470" y="110" width="26" height="220" fill="#FFFDF5"/>
+<rect x="620" y="110" width="26" height="220" fill="#FFFDF5"/>
+<rect x="450" y="84" width="216" height="30" fill="#FFFDF5"/>
+<circle cx="215" cy="170" r="72" fill="#FFFDF5"/>
+</g>
+<g stroke="#111" stroke-width="4">
+<line x1="215" y1="170" x2="215" y2="112"><animateTransform attributeName="transform" type="rotate" from="0 215 170" to="360 215 170" dur="36s" repeatCount="indefinite"/></line>
+</g>
+<circle cx="215" cy="170" r="10" fill="#FF4D00"/>
+<g>
+<rect x="0" y="0" width="120" height="76" rx="8" fill="#FFFDF5" stroke="#111" stroke-width="5"/>
+<path d="M4 6 L60 48 L116 6" fill="none" stroke="#111" stroke-width="5"/>
+<circle cx="96" cy="56" r="12" fill="#FF4D00"/>
+<animateTransform attributeName="transform" type="translate" values="120 240;330 240;330 240;120 240" keyTimes="0;0.4;0.6;1" dur="12s" repeatCount="indefinite"/>
+</g>
+<rect x="496" y="114" width="124" height="18" fill="#FF4D00">
+<animate attributeName="y" values="114;210;210;114" keyTimes="0;0.4;0.6;1" dur="12s" repeatCount="indefinite"/>
+</rect>
+<circle cx="558" cy="64" r="16" fill="none" stroke="#FF4D00" stroke-width="5">
+<animate attributeName="r" values="12;20;12" dur="6s" repeatCount="indefinite"/>
+</circle>
+</svg>
